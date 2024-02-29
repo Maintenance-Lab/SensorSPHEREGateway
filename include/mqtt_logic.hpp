@@ -1,8 +1,27 @@
 #ifndef MOSQUITTO_HPP
 #define MOSQUITTO_HPP
 
-// Include any necessary headers here
+#include "mqtt/client.h"
 
 void helloMqtt();
+
+class mqtt_logic {
+private:
+    std::string host;
+    std::string client_id;
+    const std::vector<std::string> TOPICS{"data/#"};
+    const std::vector<int> QOS{0};
+    mqtt::client* cli;
+    mqtt::connect_options conn_opts;
+    bool stay_connected = false;
+public:
+    void set_options(
+        std::string user_name,
+        std::string password
+        );
+    void set_client(mqtt::client *client);
+    void connect();
+    void disconnect();
+};
 
 #endif  // MOSQUITTO_HPP
