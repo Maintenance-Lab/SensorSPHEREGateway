@@ -1,1 +1,1 @@
-add_library(mqtt STATIC mqtt.cpp)
+add_library(mqtt_logic STATIC mqtt.cpp)

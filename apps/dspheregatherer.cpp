@@ -61,10 +61,9 @@ int main() {
                 }
 
                 // Echo all incoming messages on data/#
+                cout << msg->get_topic() << ": " << msg->to_string() << endl;
             }
         }
-
-        // Handle disconnect
 
         cout << "Bridge disconnectiing from mqtt client" << endl;
         cli.disconnect();
