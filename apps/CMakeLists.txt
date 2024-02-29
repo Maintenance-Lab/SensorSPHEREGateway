@@ -5,4 +5,5 @@ target_link_libraries(
     paho-mqtt3as 
     pthread
     mqtt_logic
+    sqlite3
 )
