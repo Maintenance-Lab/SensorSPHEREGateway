@@ -14,9 +14,11 @@ const std::string CLIENT_ID{"paho-cpp-data-publish"};
 
 int main() {
     mqtt::client client(DFLT_ADDRESS, CLIENT_ID);
-    mqtt_logic mqttLogic{};
-    mqttLogic.set_client(&client);
+    mqtt_logic mqttLogic{&client};
     mqttLogic.set_options("admin", "coolrobot");
     mqttLogic.connect();
+//    mqttLogic.start();
+    std::thread thread(&mqtt_logic::handle_messages, &mqttLogic);
+    thread.join();
     return 0;
 }

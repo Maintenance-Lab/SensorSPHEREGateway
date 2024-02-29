@@ -11,9 +11,10 @@ private:
     std::string client_id;
     const std::vector<std::string> TOPICS{"data/#"};
     const std::vector<int> QOS{0};
-    mqtt::client* cli;
+    mqtt::client* cli = nullptr;
     mqtt::connect_options conn_opts;
     bool stay_connected = false;
+
 public:
     void set_options(
         std::string user_name,
@@ -21,7 +22,15 @@ public:
         );
     void set_client(mqtt::client *client);
     void connect();
+
+    // Main logic for handling the messages
+    void handle_messages();
+
+    // Start the thread for handling the messages (calls handle_messages() )
+    void start();
+
     void disconnect();
+    mqtt_logic(mqtt::client *client);
 };
 
 #endif  // MOSQUITTO_HPP

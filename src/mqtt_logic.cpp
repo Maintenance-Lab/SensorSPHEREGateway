@@ -15,6 +15,10 @@ void mqtt_logic::set_options(std::string user_name, std::string password) {
 }
 
 void mqtt_logic::connect() {
+    if (cli == nullptr) {
+        std::cerr << "No client set, call `set_client()` before calling connect" << std::endl;
+        return;
+    }
     this->stay_connected = true;
     try {
         std::cout << "Connecting to the MQTT server..." << std::endl;
@@ -27,32 +31,38 @@ void mqtt_logic::connect() {
         } else {
             std::cout << "Session already present" << std::endl;
         }
-
-        while (this->stay_connected) {
-            auto msg = cli->consume_message();
-            if (msg) {
-                if (msg->get_topic() == "command" &&
-                    msg->to_string() == "exit") {
-                    std::cout << "Exit command received" << std::endl;
-                    break;
-                }
-
-                // Echo all incoming messages on data/#
-                std::cout << msg->get_topic() << ": " << msg->to_string() << std::endl;
-            }
-        }
-        std::cout << "Bridge disconnectiing from mqtt client" << std::endl;
-        cli->disconnect();
-        std::cout << "OK" << std::endl;
     } catch (const mqtt::exception& e) {
         std::cerr << e.what() << std::endl;
     }
 }
 
+void mqtt_logic::handle_messages() {
+    while (this->stay_connected) {
+        auto msg = cli->consume_message();
+        if (msg) {
+            if (msg->get_topic() == "command" &&
+                msg->to_string() == "exit") {
+                std::cout << "Exit command received" << std::endl;
+                break;
+            }
+
+            // Echo all incoming messages on data/#
+            std::cout << msg->get_topic() << ": " << msg->to_string() << std::endl;
+        }
+    }
+}
+
 void mqtt_logic::disconnect() {
     this->stay_connected = false;
+    std::cout << "Bridge disconnectiing from mqtt client" << std::endl;
+    cli->disconnect();
+    std::cout << "OK" << std::endl;
 }
 
 void mqtt_logic::set_client(mqtt::client* client) {
     this->cli = client;
+}
+
+mqtt_logic::mqtt_logic(mqtt::client *client) {
+    this->set_client(client);
 }
