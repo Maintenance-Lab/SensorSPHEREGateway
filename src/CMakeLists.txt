@@ -5,3 +5,9 @@ target_link_libraries(
         paho-mqtt3as
         pthread
 )
+
+add_library(dbinterface STATIC dbinterface.cpp)
+target_link_libraries(
+        dbinterface PUBLIC
+        sqlite3
+)
