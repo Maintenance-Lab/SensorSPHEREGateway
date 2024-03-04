@@ -1,6 +1,7 @@
 #ifndef MOSQUITTO_HPP
 #define MOSQUITTO_HPP
 
+#include "dbinterface.hpp"
 #include "mqtt/client.h"
 
 void helloMqtt();
@@ -13,6 +14,7 @@ private:
     const std::vector<int> QOS{0};
     mqtt::client* cli = nullptr;
     mqtt::connect_options conn_opts;
+    dbinterface *dbinterface1;
     bool stay_connected = false;
 
 public:
@@ -21,6 +23,7 @@ public:
         std::string password
         );
     void set_client(mqtt::client *client);
+    void set_db(dbinterface *dbinterface);
     void connect();
 
     // Main logic for handling the messages

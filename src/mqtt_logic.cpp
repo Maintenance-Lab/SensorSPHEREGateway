@@ -48,6 +48,7 @@ void mqtt_logic::handle_messages() {
 
             // Echo all incoming messages on data/#
             std::cout << msg->get_topic() << ": " << msg->to_string() << std::endl;
+            dbinterface1->addData(msg->get_topic(), msg->to_string());
         }
     }
 }
@@ -65,4 +66,8 @@ void mqtt_logic::set_client(mqtt::client* client) {
 
 mqtt_logic::mqtt_logic(mqtt::client *client) {
     this->set_client(client);
+}
+
+void mqtt_logic::set_db(dbinterface *dbinterface) {
+    this->dbinterface1 = dbinterface;
 }
