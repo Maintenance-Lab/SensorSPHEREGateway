@@ -45,13 +45,36 @@ void dbinterface::addData(const std::string& topic, const std::string& data){
 
 void dbinterface::getAllMeasurements() {
     std::string get_data_query = "SELECT topic, data FROM measurements;";
-    auto callback = [](void* data, int argc, char** argv, char** azColName) -> int {
-        for (int i = 0; i < argc; ++i) {
-            printf("%s = %s", azColName[i], argv[i] ? argv[i] : "NULL");
+    sqlite3_stmt* stmt;
+    int rc = sqlite3_prepare_v2(this->sqlitedb, get_data_query.c_str(), -1, &stmt, nullptr);
+
+    if (rc != SQLITE_OK) {
+        std::cerr << "Cannot prepare query: " << sqlite3_errmsg(this->sqlitedb) << std::endl;
+    }
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        int columnCount = sqlite3_column_count(stmt);
+
+        dbentry_t dbentry;
+        for (int i = 0; i < columnCount; ++i) {
+            const char* columnName = sqlite3_column_name(stmt, i);
+            const char* columnValue = reinterpret_cast<const char*>(sqlite3_column_text(stmt, i));
+            switch (i) {
+                case 0:
+                    dbentry.topic = std::string(columnValue);
+                    break;
+                case 1:
+                    dbentry.data = std::string(columnValue);
+                    break;
+                default:
+                    break;
+            }
         }
-        return 0;
-    };
-    sqlite3_exec(this->sqlitedb, get_data_query.c_str(), callback, nullptr, nullptr);
+        std::cout << "topic: " << dbentry.topic << " | data: " << dbentry.data;
+        std::cout << std::endl;
+    }
+
+    sqlite3_finalize(stmt);
 
 }
 

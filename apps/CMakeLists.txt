@@ -1,4 +1,4 @@
-add_executable(${GATHERER} dspheregatherer.cpp)
+add_executable(${GATHERER} bridge.cpp)
 target_link_libraries(
         ${GATHERER} PUBLIC
         paho-mqttpp3
