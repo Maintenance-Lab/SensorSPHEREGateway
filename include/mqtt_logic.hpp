@@ -1,6 +1,8 @@
 #ifndef MOSQUITTO_HPP
 #define MOSQUITTO_HPP
 
+#include <thread>
+
 #include "dbinterface.hpp"
 #include "mqtt/client.h"
 
@@ -27,7 +29,7 @@ public:
     void connect();
 
     // Main logic for handling the messages
-    void handle_messages();
+    void handle_messages(std::stop_token stoken);
 
     // Start the thread for handling the messages (calls handle_messages() )
     void start();

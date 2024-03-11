@@ -36,8 +36,13 @@ void mqtt_logic::connect() {
     }
 }
 
-void mqtt_logic::handle_messages() {
+void mqtt_logic::handle_messages(std::stop_token stoken) {
     while (this->stay_connected) {
+        if (stoken.stop_requested()) {
+            std::cout << "Stop requested for handle_messages" << std::endl;
+            break;
+        }
+
         auto msg = cli->consume_message();
         if (msg) {
             if (msg->get_topic() == "command" &&
