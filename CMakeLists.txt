@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.12)
 
-project(datashpheregateway)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+project(sensorshpheregateway)
 
 set(GATHERER "dspheregatherer")
-
-set (CMAKE_CXX_STANDARD 20)
 
 find_package(Threads REQUIRED)
 find_package(PahoMqttCpp REQUIRED)

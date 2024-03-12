@@ -23,12 +23,15 @@ int main() {
     mqttLogic.connect();
     dbinterface.getAllMeasurements();
 
-    std::thread thread(&mqtt_logic::handle_messages, &mqttLogic);
+    mqttLogic.start();
     while (int c = getchar()) {
         if (c == 'l') {
             dbinterface.getAllMeasurements();
+        } else if (c == 'q') {
+            mqttLogic.stop();
+            break;
         }
     }
-    thread.join();
+    std::cout << "EXIT" << std::endl;
     return 0;
 }
