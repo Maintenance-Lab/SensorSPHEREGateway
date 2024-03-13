@@ -17,7 +17,9 @@ jobs:
 
     steps:
     - name: Install Packages
-      run: sudo apt install cmake build-essential gcc g++ make rsync libssl-dev git libsqlite3-0 libsqlite3-dev
+      run: |
+        sudo apt update && sudo apt upgrade
+        sudo apt install cmake build-essential gcc g++ make rsync libssl-dev git libsqlite3-0 libsqlite3-dev
     - name: Clone Paho MQTT C++
       run: |
         git clone https://github.com/eclipse/paho.mqtt.cpp
@@ -27,7 +29,7 @@ jobs:
         git checkout v1.3.x
         git submodule update --init --recursive
         cmake -Bbuild -H. -DPAHO_WITH_MQTT_C=ON -DPAHO_BUILD_STATIC=ON
-        sudo cmake --build build/ --target install
+        sudo cmake --build build/ -j8 --target install
         sudo ldconfig
     - uses: actions/checkout@v3
 
@@ -41,7 +43,7 @@ jobs:
       run: | 
         cmake --version
         g++ --version
-        cmake --build ${{github.workspace}}/build
+        cmake --build ${{github.workspace}}/build -j8
 
     - name: Test
       working-directory: ${{github.workspace}}/build
