@@ -84,5 +84,5 @@ void mqtt_logic::set_db(dbinterface *dbinterface) {
 }
 
 void mqtt_logic::start() {
-    this->thread = std::jthread(&mqtt_logic::handle_messages, this);
+    this->thread = std::jthread(&mqtt_logic::handle_messages, this, std::stop_token());
 }
