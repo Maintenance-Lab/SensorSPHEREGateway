@@ -19,6 +19,7 @@ jobs:
     - name: Install dependancies for library
       working-directory: ./paho.mqtt.cpp
       run: |
+        git checkout v1.3.x
         git submodule update --init --recursive
         cmake -Bbuild -H. -DPAHO_WITH_MQTT_C=ON -DPAHO_BUILD_STATIC=ON
         sudo cmake --build build/ --target install
