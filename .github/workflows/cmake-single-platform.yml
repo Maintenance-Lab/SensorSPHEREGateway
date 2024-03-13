@@ -8,11 +8,28 @@ on:
     branches: [ "main" ]
 
 jobs:
+  config:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install Packages
+      run: sudo apt install cmake build-essential gcc g++ make rsync libssl-dev git libsqlite3-0 libsqlite3-dev
+    - name: Clone Paho MQTT C++
+      run: |
+        git clone https://github.com/eclipse/paho.mqtt.cpp
+    - name: Install dependancies for library
+      working-directory: ./paho.mqtt.cpp
+      run: |
+        git submodule update --init --recursive
+        cmake -Bbuild -H. -DPAHO_WITH_MQTT_C=ON -DPAHO_BUILD_STATIC=ON
+        sudo cmake --build build/ --target install
+        sudo ldconfig
+       
   build:
     # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
     # You can convert this to a matrix build if you need cross-platform coverage.
     # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
     runs-on: ubuntu-latest
+    needs: [config]
 
     steps:
     - uses: actions/checkout@v3
@@ -28,7 +45,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    needs: [ build ]
+    needs: [ build, config ]
     
     steps:
     - uses: actions/checkout@v3
