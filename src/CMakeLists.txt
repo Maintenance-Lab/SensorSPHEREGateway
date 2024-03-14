@@ -6,7 +6,7 @@ target_link_libraries(
         pthread
 )
 
-add_library(dbinterface STATIC dbinterface.cpp)
+add_library(dbinterface STATIC dbinterface_sqlite.cpp)
 target_link_libraries(
         dbinterface PUBLIC
         sqlite3

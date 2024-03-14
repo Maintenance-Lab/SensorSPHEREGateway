@@ -16,7 +16,7 @@ private:
     const std::vector<int> QOS{0, 0};
     mqtt::client* cli = nullptr;
     mqtt::connect_options conn_opts;
-    dbinterface *dbinterface1;
+    dbinterface *dbinterface1{};
     bool stay_connected = false;
     std::jthread thread;
 

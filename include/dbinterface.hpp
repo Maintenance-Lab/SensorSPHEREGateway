@@ -12,11 +12,9 @@ public:
     virtual void getAllMeasurements() = 0;
     virtual void clearMeasurements() = 0;
     virtual void close() = 0;
-    dbinterface();
-    ~dbinterface();
 };
 
-class sqlite_interface : public dbinterface {
+class dbinterface_sqlite : public dbinterface {
 private:
     sqlite3 *sqlitedb;
 
