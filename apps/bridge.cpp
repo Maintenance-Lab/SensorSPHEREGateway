@@ -16,8 +16,15 @@ const std::string CLIENT_ID{"paho-cpp-data-publish"};
 int main() {
     dbinterface_sqlite dbinterface{};
     dbinterface.initDB();
+
+    // Create SYNC client
     mqtt::client client(DFLT_ADDRESS, CLIENT_ID);
     mqtt_logic mqttLogic{&client};
+
+    // Create ASYNC client
+    mqtt::async_client asyncClient(DFLT_ADDRESS, CLIENT_ID);
+    mqtt_logic_async mqttLogicAsync("admin", "coolrobot", dbinterface, asyncClient);
+
     mqttLogic.set_options("admin", "coolrobot");
     mqttLogic.set_db(&dbinterface);
     mqttLogic.connect();

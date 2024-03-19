@@ -8,13 +8,16 @@
 
 void helloMqtt();
 
+const std::string TOPIC{"data/#"};
+const int QOS = 0;
+
 class mqtt_logic {
 private:
     std::string host;
     std::string client_id;
     const std::vector<std::string> TOPICS{"data/#", "ctrl/command"};
     const std::vector<int> QOS{0, 0};
-    mqtt::client* cli = nullptr;
+    mqtt::client *cli = nullptr;
     mqtt::connect_options conn_opts;
     dbinterface *dbinterface1{};
     bool stay_connected = false;
@@ -25,18 +28,79 @@ private:
 
 public:
     void set_options(
-        std::string user_name,
-        std::string password
-        );
+            std::string user_name,
+            std::string password
+    );
+
     void set_client(mqtt::client *client);
+
     void set_db(dbinterface *dbinterface);
+
     void connect();
 
     // Start the thread for handling the messages (calls handle_messages() )
     void start();
 
     void stop();
+
     mqtt_logic(mqtt::client *client);
+};
+
+class mqtt_logic_async {
+private:
+    mqtt::async_client &cli;
+    dbinterface &dbinterface1;
+    std::string CLI{"192.168.0.6"};
+
+public:
+    mqtt_logic_async(const std::string &user, const std::string &passwd,
+                     dbinterface &dbinterface, mqtt::async_client &cli);
+
+    void start();
+};
+
+class action_listener : public virtual mqtt::iaction_listener {
+    std::string name_;
+
+    void on_failure(const mqtt::token &asyncActionToken) override;
+
+    void on_success(const mqtt::token &asyncActionToken) override;
+
+public:
+    action_listener(const std::string &name) : name_(name) {}
+};
+
+class callback : public virtual mqtt::callback,
+                 public virtual mqtt::iaction_listener {
+    // Counter for the number of connection retries
+	int nretry_;
+	// The MQTT client
+	mqtt::async_client& cli_;
+	// Options to use if we need to reconnect
+	mqtt::connect_options& connOpts_;
+	// An action listener to display the result of actions.
+	action_listener subListener_;
+
+    void reconnect();
+
+    // Re-connection failure
+    void on_failure(const mqtt::token& tok) override;
+
+    // (Re)connection success
+    // Either this or connected() can be used for callbacks.
+    void on_success(const mqtt::token& tok) override {}
+
+    // (Re)connection success
+    void connected(const std::string& cause) override;
+
+    void message_arrived(mqtt::const_message_ptr msg) override {
+        std::cout << "Message arrived" << std::endl;
+        std::cout << "\ttopic: '" << msg->get_topic() << "'" << std::endl;
+        std::cout << "\tpayload: '" << msg->to_string() << "'\n" << std::endl;
+    }
+public:
+    callback(mqtt::async_client& cli, mqtt::connect_options& connOpts)
+            : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {}
 };
 
 #endif  // MOSQUITTO_HPP
