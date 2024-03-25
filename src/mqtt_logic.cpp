@@ -88,15 +88,24 @@ void mqtt_logic::start() {
 }
 
 mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &passwd,
-                                   dbinterface &dbinterface, mqtt::async_client &cli) :
-        cli(cli),
-        dbinterface1(dbinterface) {
-    mqtt::connect_options connOpts;
+                                   dbinterface &dbinterface,
+                                   mqtt::async_client &cli) : cli(cli),
+                                                              dbinterface1(dbinterface) {
     connOpts.set_clean_session(false);
     connOpts.set_user_name(user);
     connOpts.set_password(passwd);
-    callback cb(this->cli, connOpts);
+    callback cb(cli, connOpts);
     cli.set_callback(cb);
+    cli.connect(connOpts, nullptr, cb);
+}
+
+void mqtt_logic_async::start() {
+    try {
+        std::cout << "Connecting to the MQTT server..." << std::flush;
+        //cli.connect(connOpts, nullptr, cb);
+    } catch (const mqtt::exception &exc) {
+        std::cout << "Could not connect to server: " << exc << std::endl;
+    }
 }
 
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
@@ -120,8 +129,7 @@ void callback::reconnect() {
     std::this_thread::sleep_for(std::chrono::milliseconds(2500));
     try {
         cli_.connect(connOpts_, nullptr, *this);
-    }
-    catch (const mqtt::exception &exc) {
+    } catch (const mqtt::exception &exc) {
         std::cerr << "Error: " << exc.what() << std::endl;
         exit(1);
     }
@@ -142,4 +150,10 @@ void callback::connected(const std::string &cause) {
               << "\nPress Q<Enter> to quit\n" << std::endl;
 
     cli_.subscribe(TOPIC, QOS, nullptr, subListener_);
+}
+
+void callback::message_arrived(mqtt::const_message_ptr msg) {
+    std::cout << "Message arrived" << std::endl;
+    std::cout << "\ttopic: '" << msg->get_topic() << "'" << std::endl;
+    std::cout << "\tpayload: '" << msg->to_string() << "'\n" << std::endl;
 }

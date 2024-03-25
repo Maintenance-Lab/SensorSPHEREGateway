@@ -8,7 +8,7 @@
 
 void helloMqtt();
 
-const std::string TOPIC{"data/#"};
+const std::string TOPIC{"#"};
 const int QOS = 0;
 
 class mqtt_logic {
@@ -46,19 +46,6 @@ public:
     mqtt_logic(mqtt::client *client);
 };
 
-class mqtt_logic_async {
-private:
-    mqtt::async_client &cli;
-    dbinterface &dbinterface1;
-    std::string CLI{"192.168.0.6"};
-
-public:
-    mqtt_logic_async(const std::string &user, const std::string &passwd,
-                     dbinterface &dbinterface, mqtt::async_client &cli);
-
-    void start();
-};
-
 class action_listener : public virtual mqtt::iaction_listener {
     std::string name_;
 
@@ -73,13 +60,13 @@ public:
 class callback : public virtual mqtt::callback,
                  public virtual mqtt::iaction_listener {
     // Counter for the number of connection retries
-	int nretry_;
-	// The MQTT client
-	mqtt::async_client& cli_;
-	// Options to use if we need to reconnect
-	mqtt::connect_options& connOpts_;
-	// An action listener to display the result of actions.
-	action_listener subListener_;
+    int nretry_;
+    // The MQTT client
+    mqtt::async_client& cli_;
+    // Options to use if we need to reconnect
+    mqtt::connect_options& connOpts_;
+    // An action listener to display the result of actions.
+    action_listener subListener_;
 
     void reconnect();
 
@@ -93,14 +80,23 @@ class callback : public virtual mqtt::callback,
     // (Re)connection success
     void connected(const std::string& cause) override;
 
-    void message_arrived(mqtt::const_message_ptr msg) override {
-        std::cout << "Message arrived" << std::endl;
-        std::cout << "\ttopic: '" << msg->get_topic() << "'" << std::endl;
-        std::cout << "\tpayload: '" << msg->to_string() << "'\n" << std::endl;
-    }
+    void message_arrived(mqtt::const_message_ptr msg) override;
 public:
     callback(mqtt::async_client& cli, mqtt::connect_options& connOpts)
             : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {}
+};
+
+class mqtt_logic_async {
+private:
+    mqtt::async_client &cli;
+    mqtt::connect_options connOpts;
+    dbinterface &dbinterface1;
+
+public:
+    mqtt_logic_async(const std::string &user, const std::string &passwd,
+                     dbinterface &dbinterface, mqtt::async_client &cli);
+
+    void start();
 };
 
 #endif  // MOSQUITTO_HPP
