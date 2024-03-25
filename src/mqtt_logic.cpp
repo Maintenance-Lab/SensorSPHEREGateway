@@ -88,9 +88,15 @@ void mqtt_logic::start() {
 }
 
 mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &passwd,
-                                   dbinterface &dbinterface, mqtt::async_client &cli) : cli(cli),
-                                                                                        dbinterface1(dbinterface) {
-
+                                   dbinterface &dbinterface, mqtt::async_client &cli) :
+        cli(cli),
+        dbinterface1(dbinterface) {
+    mqtt::connect_options connOpts;
+    connOpts.set_clean_session(false);
+    connOpts.set_user_name(user);
+    connOpts.set_password(passwd);
+    callback cb(this->cli, connOpts);
+    cli.set_callback(cb);
 }
 
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
