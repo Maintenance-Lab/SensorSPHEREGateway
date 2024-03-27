@@ -88,7 +88,7 @@ void mqtt_logic::start() {
 }
 
 mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &passwd,
-                                   dbinterface &dbinterface,
+                                   dbinterface_sqlite *dbinterface,
                                    mqtt::async_client &cli) : cli(cli),
                                                               dbinterface1(dbinterface) {
     connOpts.set_clean_session(false);
@@ -96,7 +96,14 @@ mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &p
     connOpts.set_password(passwd);
     callback cb(cli, connOpts);
     cli.set_callback(cb);
-    cli.connect(connOpts, nullptr, cb);
+    try {
+        std::cout << "Connecting to the MQTT server..." << std::flush;
+        cli.connect(connOpts, nullptr, cb);
+    }
+    catch (const mqtt::exception& exc) {
+        std::cerr << "\nERROR: Unable to connect to MQTT server: '"
+                  <<  "localhost" << "'" << exc << std::endl;
+    }
 }
 
 void mqtt_logic_async::start() {

@@ -7,10 +7,7 @@ project(sensorshpheregateway VERSION 1)
 
 set(GATHERER "dspheregatherer")
 
-find_package(Threads REQUIRED)
-
 include_directories(include/)
-
 
 enable_testing()
 include(FetchContent)

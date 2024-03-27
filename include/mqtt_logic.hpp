@@ -34,7 +34,7 @@ public:
 
     void set_client(mqtt::client *client);
 
-    void set_db(dbinterface *dbinterface);
+        void set_db(dbinterface *dbinterface);
 
     void connect();
 
@@ -67,7 +67,7 @@ class callback : public virtual mqtt::callback,
     mqtt::connect_options& connOpts_;
     // An action listener to display the result of actions.
     action_listener subListener_;
-    dbinterface *dbinterface_ = nullptr;
+    dbinterface_sqlite *dbinterface_ = nullptr;
 
     void reconnect();
 
@@ -86,7 +86,7 @@ public:
     callback(mqtt::async_client& cli, mqtt::connect_options& connOpts)
             : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {}
 
-    void setDBInterface(dbinterface *dbinterface) {
+    void setDBInterface(dbinterface_sqlite *dbinterface) {
         this->dbinterface_ = dbinterface;
     }
 };
@@ -95,11 +95,11 @@ class mqtt_logic_async {
 private:
     mqtt::async_client &cli;
     mqtt::connect_options connOpts;
-    dbinterface &dbinterface1;
+    dbinterface_sqlite *dbinterface1 = nullptr;
 
 public:
     mqtt_logic_async(const std::string &user, const std::string &passwd,
-                     dbinterface &dbinterface, mqtt::async_client &cli);
+                     dbinterface_sqlite *dbinterface, mqtt::async_client &cli);
 
     void start();
 };
