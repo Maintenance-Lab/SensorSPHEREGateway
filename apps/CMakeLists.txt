@@ -8,3 +8,10 @@ target_link_libraries(
         sqlite3
         dbinterface
 )
+
+add_executable(gatewaycli gatewaycli.cpp)
+target_link_libraries(
+        gatewaycli PUBLIC
+        sqlite3
+        dbinterface
+)
