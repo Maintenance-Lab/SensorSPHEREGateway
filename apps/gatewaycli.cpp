@@ -2,6 +2,8 @@
 
 #include <getopt.h>
 
+#include <mqtt/client.h>
+
 static const char short_options[] = "H:lh";
 
 static struct option long_options[] = {
@@ -11,7 +13,31 @@ static struct option long_options[] = {
     {nullptr, 0, nullptr, 0},
 };
 
-static int opts_parse(int argc, char *argv[], int *num, int *up);
+typedef enum COMMANDS {
+    NOOP = 0,
+    LIST = 1,
+    SEND_CONFIG,
+} COMMANDS_T;
+
+typedef struct cli_parse_results {
+    std::string host = "localhost";
+    COMMANDS_T command = NOOP;
+} cli_parse_results_t;
+
+static int opts_parse(int argc, char *argv[], cli_parse_results_t &cli_parse_results);
+
+std::string get_full_URI(std::string &host);
+
+const std::string CMD_TOPIC{"data/system/cmd"};
+
+void cmd_list(mqtt::client &cli) {
+    cli.subscribe("data/system/devicelist", 0);
+    const auto request_msg = mqtt::make_message(CMD_TOPIC, "list");
+    cli.publish(request_msg);
+    auto return_msg = cli.consume_message();
+    printf("List: %s", return_msg->get_payload_str().c_str());
+}
+
 
 void printhelp(char *argv[]) {
     std::cout << "Usage: " << argv[0] << " [Options] " << std::endl
@@ -22,26 +48,57 @@ void printhelp(char *argv[]) {
 }
 
 int main(const int argc, char *argv[]) {
-    int number = 1;
-    int until = 10;
-    opts_parse(argc, argv, &number, &until);
-    for (int i = 1; i <= until; i++)
-        printf("%d x %d = %d\n", number, i, number * i);
+    cli_parse_results_t cli_parse_results;
+    opts_parse(argc, argv, cli_parse_results);
+
+    std::string full_URI = get_full_URI(cli_parse_results.host);
+    std::cout << full_URI << std::endl;
+    mqtt::client client(full_URI, "cli");
+    mqtt::connect_options connOpts;
+    connOpts.set_clean_start(true);
+    connOpts.set_user_name("admin");
+    connOpts.set_password("coolrobot");
+    mqtt::connect_response connect_response = client.connect(connOpts);
+    if (!connect_response.is_session_present()) {
+        std::cout << "No MQTT session present";
+        exit(1);
+    }
+
+    if (cli_parse_results.command == NOOP) {
+        std::cout << "No command given... " << std::endl;
+        printhelp(argv);
+    } else if (cli_parse_results.command == LIST) {
+        std::cout << "Listing all devices of host " << cli_parse_results.host << ": " << std::endl;
+    } else if (cli_parse_results.command == SEND_CONFIG) {
+
+    }
 
     return 0;
 }
 
-int opts_parse(int argc, char *argv[], int *num, int *up) {
+int opts_parse(const int argc, char *argv[], cli_parse_results_t &cli_parse_results) {
     int opt;
-    while ((opt = getopt_long(argc, argv, short_options, long_options, nullptr)) != 1) {
+    while ((opt = getopt_long(argc, argv, short_options, long_options, nullptr)) != -1) {
         switch (opt) {
             case 'h':
                 printhelp(argv);
                 exit(0);
+            case 'l':
+                cli_parse_results.command = LIST;
+                break;
+            case 'H':
+                cli_parse_results.host = optarg;
+                break;
             default:
                 std::cout << "Arguments not recognized" << std::endl;
                 exit(0);
         }
     }
-    return opt;
+    return optind;
+}
+
+std::string get_full_URI(std::string &host) {
+    std::string ret;
+    ret += std::string("mqtt://") + host + std::string(":1883");
+    return ret;
 }
