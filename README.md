@@ -17,30 +17,21 @@ The application is built to run on an ubuntu system, so the installation guide i
 
 Use apt (or another package manager) to install the necessary dependencies.
 ```bash
-sudo apt install cmake build-essential gcc g++ make rsync libssl-dev git
+sudo apt install -y cmake build-essential gcc g++ make rsync libssl-dev git libsqlite3-0 libsqlite3-dev
 ```
 
 The project is built on top of the Paho MQTT C++ library.
 To install it, the Paho MQTT C library is needed.
 For further reference, check the [Paho MQTT C++ Github page](https://github.com/eclipse/paho.mqtt.cpp/tree/master).
 
-```bash
-git clone https://github.com/eclipse/paho.mqtt.c.git
-cd paho.mqtt.c
-git checkout v1.3.13
-
-cmake -Bbuild -H. -DPAHO_ENABLE_TESTING=OFF -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_SSL=ON -DPAHO_HIGH_PERFORMANCE=ON
-sudo cmake --build build/ --target install
-sudo ldconfig
-```
-
 After installing the C library, the C++ library can be installed
 
 ```bash
 git clone https://github.com/eclipse/paho.mqtt.cpp
 cd paho.mqtt.cpp
-
-cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_BUILD_DOCUMENTATION=ON -DPAHO_BUILD_SAMPLES=ON
+git checkout v1.3.x
+git submodule update --init --recursive
+cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
 sudo cmake --build build/ --target install
 sudo ldconfig
 ```

@@ -3,17 +3,11 @@ cmake_minimum_required(VERSION 3.12)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-project(sensorshpheregateway)
+project(sensorshpheregateway VERSION 1)
 
 set(GATHERER "dspheregatherer")
 
-find_package(Threads REQUIRED)
-find_package(PahoMqttCpp REQUIRED)
-
 include_directories(include/)
-
-add_subdirectory(apps/)
-add_subdirectory(src/)
 
 enable_testing()
 include(FetchContent)
@@ -26,4 +20,8 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
+find_package(PahoMqttCpp REQUIRED)
+
 add_subdirectory(test/)
+add_subdirectory(apps/)
+add_subdirectory(src/)
