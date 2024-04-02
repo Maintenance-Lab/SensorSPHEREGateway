@@ -4,12 +4,14 @@
 
 #include <mqtt/client.h>
 
-static const char short_options[] = "H:lh";
+static const char short_options[] = "H:lhc:d:";
 
 static struct option long_options[] = {
     {"host", required_argument, nullptr, 'H'},
     {"list", no_argument, nullptr, 'l'},
     {"help", no_argument, nullptr, 'h'},
+    {"config", required_argument, nullptr, 'c'},
+    {"device", required_argument, nullptr, 'd'},
     {nullptr, 0, nullptr, 0},
 };
 
@@ -21,6 +23,8 @@ typedef enum COMMANDS {
 
 typedef struct cli_parse_results {
     std::string host = "localhost";
+    std::string config;
+    std::string device;
     COMMANDS_T command = NOOP;
 } cli_parse_results_t;
 
@@ -58,11 +62,16 @@ int main(const int argc, char *argv[]) {
     connOpts.set_clean_start(true);
     connOpts.set_user_name("admin");
     connOpts.set_password("coolrobot");
-    mqtt::connect_response connect_response = client.connect(connOpts);
-    if (!connect_response.is_session_present()) {
-        std::cout << "No MQTT session present";
-        exit(1);
+    try {
+        mqtt::connect_response connect_response = client.connect(connOpts);
+        if (!connect_response.is_session_present()) {
+            std::cout << "No MQTT session present";
+            exit(1);
+        }
+    } catch (mqtt::exception &exception) {
+        std::cerr << exception.get_message() << std::endl;
     }
+
 
     if (cli_parse_results.command == NOOP) {
         std::cout << "No command given... " << std::endl;
@@ -70,7 +79,7 @@ int main(const int argc, char *argv[]) {
     } else if (cli_parse_results.command == LIST) {
         std::cout << "Listing all devices of host " << cli_parse_results.host << ": " << std::endl;
     } else if (cli_parse_results.command == SEND_CONFIG) {
-
+        std::cout << "Sending configuratio to device: " << std::endl;
     }
 
     return 0;
@@ -86,8 +95,15 @@ int opts_parse(const int argc, char *argv[], cli_parse_results_t &cli_parse_resu
             case 'l':
                 cli_parse_results.command = LIST;
                 break;
+            case 'c':
+                cli_parse_results.command = SEND_CONFIG;
+                cli_parse_results.config = std::string(optarg);
+                break;
             case 'H':
-                cli_parse_results.host = optarg;
+                cli_parse_results.host = std::string(optarg);
+                break;
+            case 'd':
+                cli_parse_results.device = std::string(optarg);
                 break;
             default:
                 std::cout << "Arguments not recognized" << std::endl;
