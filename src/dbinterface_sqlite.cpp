@@ -42,7 +42,6 @@ void dbinterface_sqlite::addData(const std::string &topic, const std::string &da
     char *errmsg = nullptr;
     int exitval = sqlite3_exec(this->sqlitedb, add_query.c_str(), callback, nullptr, &errmsg);
     if (errmsg != nullptr && exitval != SQLITE_OK) {
-//        printf("%s\n", errmsg);
         std::cerr << "Error adding data" << std::endl;
         std::cerr << errmsg << std::endl;
     }
