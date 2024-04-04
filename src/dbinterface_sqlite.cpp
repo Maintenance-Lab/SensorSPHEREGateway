@@ -14,11 +14,15 @@ void dbinterface_sqlite::initDB() {
     std::string init_query = "CREATE TABLE IF NOT EXISTS measurements("
                              "id INTEGER PRIMARY KEY AUTOINCREMENT,"
                              "topic TEXT NOT NULL,"
-                             "data TEXT NOT NULL);";
-    char* messaggeError;
+                             "data TEXT NOT NULL,"
+                             "macaddress TEXT NOT NULL,"
+                             "synced_flag INT DEFAULT(0),"
+                             "timestamp DATETIME DEFAULT(STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')));";
+    char *messaggeError;
     int exitval = sqlite3_exec(this->sqlitedb, init_query.c_str(), nullptr, nullptr, &messaggeError);
     if (exitval != SQLITE_OK) {
         std::cerr << "Error creating table" << std::endl;
+        std::cerr << messaggeError << std::endl;
     } else {
         std::cout << "Created Table" << std::endl;
     }
@@ -26,18 +30,18 @@ void dbinterface_sqlite::initDB() {
 }
 
 
-void dbinterface_sqlite::addData(const std::string& topic, const std::string& data){
-    std::string add_query = "INSERT INTO measurements(topic, data) VALUES(\"" + topic + "\", \"" + data + "\")";
-    auto callback = [](void* data, int argc, char** argv, char** azColName) -> int {
+void dbinterface_sqlite::addData(const std::string &topic, const std::string &data) {
+    std::string add_query = "INSERT INTO measurements(topic, data, macaddress) VALUES(\"" + topic + "\", \"" + data + R"(", "FF:FF:FF:FF:FF:FF"))";
+    auto callback = [](void *data, int argc, char **argv, char **azColName) -> int {
         for (int i = 0; i < argc; ++i) {
             printf("%s = %s", azColName[i], argv[i] ? argv[i] : "NULL");
         }
         return 0;
     };
 
-    char* errmsg = nullptr;
+    char *errmsg = nullptr;
     printf("Before Exec\n");
-    sqlite3_exec(this->sqlitedb, add_query.c_str(), callback, nullptr, &errmsg);
+    int exitval = sqlite3_exec(this->sqlitedb, add_query.c_str(), callback, nullptr, &errmsg);
     printf("After Exec\n");
     if (errmsg != nullptr) printf("%s\n", errmsg);
     sqlite3_free(errmsg);
@@ -45,7 +49,7 @@ void dbinterface_sqlite::addData(const std::string& topic, const std::string& da
 
 void dbinterface_sqlite::getAllMeasurements() {
     std::string get_data_query = "SELECT topic, data FROM measurements;";
-    sqlite3_stmt* stmt;
+    sqlite3_stmt *stmt;
     int rc = sqlite3_prepare_v2(this->sqlitedb, get_data_query.c_str(), -1, &stmt, nullptr);
 
     if (rc != SQLITE_OK) {
@@ -57,8 +61,8 @@ void dbinterface_sqlite::getAllMeasurements() {
 
         dbentry_t dbentry;
         for (int i = 0; i < columnCount; ++i) {
-            const char* columnName = sqlite3_column_name(stmt, i);
-            const char* columnValue = reinterpret_cast<const char*>(sqlite3_column_text(stmt, i));
+            const char *columnName = sqlite3_column_name(stmt, i);
+            const char *columnValue = reinterpret_cast<const char *>(sqlite3_column_text(stmt, i));
             switch (i) {
                 case 0:
                     dbentry.topic = std::string(columnValue);
