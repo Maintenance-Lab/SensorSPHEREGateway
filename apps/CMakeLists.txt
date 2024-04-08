@@ -1,6 +1,6 @@
-add_executable(${GATHERER} bridge.cpp)
+add_executable(bridge bridge.cpp)
 target_link_libraries(
-        ${GATHERER} PUBLIC
+        bridge PUBLIC
         ${PAHO_CPP_LIB}
         pthread
         mqtt_logic
@@ -13,4 +13,12 @@ target_link_libraries(
         async_test PUBLIC
         ${PAHO_CPP_LIB}
         mqtt_logic
+)
+
+add_executable(cloudsync cloudsync.cpp)
+target_link_libraries(
+        cloudsync PUBLIC
+        ${PAHO_CPP_LIB}
+        paho-mqttpp3
+        paho-mqtt3as
 )
