@@ -10,5 +10,7 @@ add_library(dbinterface STATIC dbinterface_sqlite.cpp)
 target_link_libraries(
         dbinterface PUBLIC
         sqlite3
+        fmt::fmt
+        utils
 )
 add_library(utils STATIC utils.cpp)

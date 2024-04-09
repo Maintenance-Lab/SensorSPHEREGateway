@@ -5,8 +5,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 project(sensorshpheregateway VERSION 1)
 
-set(GATHERER "dspheregatherer")
-
 include_directories(include/)
 
 enable_testing()
@@ -19,6 +17,12 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(googletest)
+
+FetchContent_Declare(fmt
+        GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+        GIT_TAG master
+)
+FetchContent_MakeAvailable(fmt)
 
 find_package(PahoMqttCpp REQUIRED)
 
