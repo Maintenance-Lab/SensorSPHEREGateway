@@ -11,7 +11,7 @@ const std::string CLIENT_ID{"gateway"};
 const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
 const std::string TEST_TOPIC{"test/msg"};
 
-std::atomic<bool> is_connected = false;
+std::atomic<bool> is_connected = true;
 
 class connection_sublistener : public virtual mqtt::iaction_listener {
     std::string name_;
@@ -96,10 +96,11 @@ int main() {
     }
 
     int counter = 0;
-    while (true) {
+    while (is_connected) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::printf("BRIDGE ONLINE\n");
         counter++;
         if (counter > 20) break;
     }
-    asyncClient.disconnect();
+    asyncClient.disconnect()->wait();
 }
