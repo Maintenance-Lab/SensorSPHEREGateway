@@ -1,6 +1,7 @@
 #include <iostream>
 #include <atomic>
 
+#include <cstdlib>
 #include "mqtt/async_client.h"
 
 //Ad $SYS/broker/connection
@@ -10,19 +11,19 @@ const std::string CLIENT_ID{"gateway"};
 const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
 const std::string TEST_TOPIC{"test/msg"};
 
-std::atomic<bool> connected = false;
+std::atomic<bool> is_connected = false;
 
 class connection_sublistener : public virtual mqtt::iaction_listener {
     std::string name_;
 
     void on_failure(const mqtt::token &asyncActionToken) override {
-        connected = false;
+        is_connected = false;
     }
 
     void on_success(const mqtt::token &asyncActionToken) override {
         auto topics = asyncActionToken.get_topics();
         std::cout <<  "\nOnsuccess callbakc, topic; " << (*topics)[0] << std::endl;
-        connected = true;
+        is_connected = true;
     }
 
 public:
@@ -45,6 +46,11 @@ class syncCallback : public virtual mqtt::callback,
         std::printf("MSG arrived\n");
         std::printf("\t Topic: %s\n", token->get_topic().c_str());
         std::printf("\t Payload: %s\n", token->get_payload_str().c_str());
+        if (strcmp(token->get_payload().c_str(), "1") == 0) {
+            is_connected = true;
+        } else {
+            is_connected = false;
+        }
     }
 
     void connected(const mqtt::string &cause) override {
@@ -54,7 +60,6 @@ class syncCallback : public virtual mqtt::callback,
                   << "\tfor client " << client_.get_client_id();
         try {
             client_.subscribe(CONNECT_TOPIC, 0);
-            client_.subscribe(TEST_TOPIC, 0);
         } catch (const mqtt::exception &exception) {
             std::fprintf(stderr, "subscribe Failed: %s\n", exception.what());
         }
@@ -93,8 +98,6 @@ int main() {
     int counter = 0;
     while (true) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
-        mqtt::message_ptr pubmsg = mqtt::make_message(TEST_TOPIC, std::to_string(counter));
-        asyncClient.publish(pubmsg);
         counter++;
         if (counter > 20) break;
     }
