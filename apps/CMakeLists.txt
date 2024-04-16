@@ -22,3 +22,9 @@ target_link_libraries(
         paho-mqttpp3
         paho-mqtt3as
 )
+add_executable(readconfig readconfig.cpp)
+target_link_libraries(
+	readconfig PUBLIC
+	tomlplusplus::tomlplusplus
+)
+
