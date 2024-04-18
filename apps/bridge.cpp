@@ -1,6 +1,7 @@
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <csignal>
 
 #include "mqtt/client.h"
 
@@ -11,26 +12,51 @@ using namespace std;
 using namespace std::chrono;
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
-const std::string CLIENT_ID{"paho-cpp-data-publish"};
+const std::string CLIENT_ID{"gateway"};
+atomic loop = true;
+
+void sig_handler(int sig) {
+    loop = false;
+}
 
 int main() {
+    std::signal(SIGINT, sig_handler);
+
     dbinterface_sqlite dbinterface{};
     dbinterface.initDB();
-    mqtt::client client(DFLT_ADDRESS, CLIENT_ID);
-    mqtt_logic mqttLogic{&client};
-    mqttLogic.set_options("admin", "coolrobot");
-    mqttLogic.set_db(&dbinterface);
-    mqttLogic.connect();
-    dbinterface.getAllMeasurements();
 
-    mqttLogic.start();
-    while (int c = getchar()) {
-        if (c == 'l') {
-            dbinterface.getAllMeasurements();
-        } else if (c == 'q') {
-            mqttLogic.stop();
-            break;
+    // Create ASYNC client
+    mqtt::async_client asyncClient(DFLT_ADDRESS, CLIENT_ID);
+    mqtt::connect_options connOpts;
+    connOpts.set_clean_session(true);
+    connOpts.set_user_name("admin");
+    connOpts.set_password("coolrobot");
+    callback callback{asyncClient, connOpts};
+    asyncClient.set_callback(callback);
+    callback.setDBInterface(&dbinterface);
+    //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
+    try {
+        std::cout << "Connecting to the MQTT server..." << std::flush;
+        asyncClient.connect(connOpts, nullptr, callback);
+    } catch (const mqtt::exception &exc) {
+        std::cerr << "\nERROR: Unable to connect to MQTT server: '"
+                << DFLT_ADDRESS << "'" << exc << std::endl;
+        return 1;
+    }
+
+    while (loop) {
+        int c = getchar();
+        switch (c) {
+            case 'l':
+                dbinterface.getAllMeasurements();
+                break;
+            case 'q':
+                loop = false;
+                break;
+            default:
+                break;
         }
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     std::cout << "EXIT" << std::endl;
     return 0;

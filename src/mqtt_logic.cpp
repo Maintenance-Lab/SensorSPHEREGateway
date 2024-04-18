@@ -6,12 +6,12 @@ void helloMqtt() { std::cout << "Hello, MQTT!" << std::endl; }
 
 void mqtt_logic::set_options(std::string user_name, std::string password) {
     this->conn_opts = mqtt::connect_options_builder()
-        .user_name(user_name)
-        .password(password)
-        .keep_alive_interval(std::chrono::seconds(20))
-        .automatic_reconnect(std::chrono::seconds(2), std::chrono::seconds(30))
-        .clean_session(false)
-        .finalize();
+            .user_name(user_name)
+            .password(password)
+            .keep_alive_interval(std::chrono::seconds(20))
+            .automatic_reconnect(std::chrono::seconds(2), std::chrono::seconds(30))
+            .clean_session(false)
+            .finalize();
 }
 
 void mqtt_logic::connect() {
@@ -31,7 +31,7 @@ void mqtt_logic::connect() {
         } else {
             std::cout << "Session already present" << std::endl;
         }
-    } catch (const mqtt::exception& e) {
+    } catch (const mqtt::exception &e) {
         std::cerr << e.what() << std::endl;
     }
 }
@@ -71,7 +71,7 @@ void mqtt_logic::stop() {
     std::cout << "OK" << std::endl;
 }
 
-void mqtt_logic::set_client(mqtt::client* client) {
+void mqtt_logic::set_client(mqtt::client *client) {
     this->cli = client;
 }
 
@@ -85,4 +85,88 @@ void mqtt_logic::set_db(dbinterface *dbinterface) {
 
 void mqtt_logic::start() {
     this->thread = std::jthread(&mqtt_logic::handle_messages, this, std::stop_token());
+}
+
+mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &passwd,
+                                   dbinterface_sqlite *dbinterface,
+                                   mqtt::async_client &cli) : cli(cli),
+                                                              dbinterface1(dbinterface) {
+    connOpts.set_clean_session(false);
+    connOpts.set_user_name(user);
+    connOpts.set_password(passwd);
+    callback cb(cli, connOpts);
+    cli.set_callback(cb);
+    try {
+        std::cout << "Connecting to the MQTT server..." << std::flush;
+        cli.connect(connOpts, nullptr, cb);
+    }
+    catch (const mqtt::exception& exc) {
+        std::cerr << "\nERROR: Unable to connect to MQTT server: '"
+                  <<  "localhost" << "'" << exc << std::endl;
+    }
+}
+
+void mqtt_logic_async::start() {
+    try {
+        std::cout << "Connecting to the MQTT server..." << std::flush;
+        //cli.connect(connOpts, nullptr, cb);
+    } catch (const mqtt::exception &exc) {
+        std::cout << "Could not connect to server: " << exc << std::endl;
+    }
+}
+
+void action_listener::on_failure(const mqtt::token &asyncActionToken) {
+    std::cout << name_ << " failure";
+    if (asyncActionToken.get_message_id() != 0)
+        std::cout << " for token: [" << asyncActionToken.get_message_id() << "]" << std::endl;
+    std::cout << std::endl;
+}
+
+void action_listener::on_success(const mqtt::token &asyncActionToken) {
+    std::cout << name_ << " success";
+    if (asyncActionToken.get_message_id() != 0)
+        std::cout << " for token: [" << asyncActionToken.get_message_id() << "]" << std::endl;
+    auto top = asyncActionToken.get_topics();
+    if (top && !top->empty())
+        std::cout << "\ttoken topic: '" << (*top)[0] << "', ..." << std::endl;
+    std::cout << std::endl;
+}
+
+void callback::reconnect() {
+    std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+    try {
+        cli_.connect(connOpts_, nullptr, *this);
+    } catch (const mqtt::exception &exc) {
+        std::cerr << "Error: " << exc.what() << std::endl;
+        exit(1);
+    }
+}
+
+void callback::on_failure(const mqtt::token &tok) {
+    std::cout << "Connection attempt failed" << std::endl;
+    if (++nretry_ > 5)
+        exit(1);
+    reconnect();
+}
+
+void callback::connected(const std::string &cause) {
+    std::cout << "\nConnection success" << std::endl;
+    std::cout << "\nSubscribing to topic '" << TOPIC << "'\n"
+              << "\tfor client " << cli_.get_client_id()
+              << " using QoS" << QOS << "\n"
+              << "\nPress Q<Enter> to quit\n" << std::endl;
+
+    cli_.subscribe(TOPIC, QOS, nullptr, subListener_);
+}
+
+void callback::message_arrived(mqtt::const_message_ptr msg) {
+    std::cout << "Message arrived" << std::endl;
+    std::cout << "\ttopic: '" << msg->get_topic() << "'" << std::endl;
+    std::cout << "\tpayload: '" << msg->to_string() << "'\n" << std::endl;
+    if (dbinterface_ != nullptr) {
+        std::cout << "Writing to db\n";
+        dbinterface_->addData(msg->get_topic(), msg->to_string());
+    } else {
+        std::cout << "No db, not updating db\n";
+    }
 }

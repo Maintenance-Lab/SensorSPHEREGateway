@@ -1,8 +1,7 @@
-add_executable(${GATHERER} bridge.cpp)
+add_executable(bridge bridge.cpp)
 target_link_libraries(
-        ${GATHERER} PUBLIC
-        paho-mqttpp3
-        paho-mqtt3as
+        bridge PUBLIC
+        ${PAHO_CPP_LIB}
         pthread
         mqtt_logic
         sqlite3
@@ -16,4 +15,19 @@ target_link_libraries(
         paho-mqtt3as
         sqlite3
         dbinterface
+)
+
+add_executable(async_test async_test.cpp)
+target_link_libraries(
+        async_test PUBLIC
+        ${PAHO_CPP_LIB}
+        mqtt_logic
+)
+
+add_executable(cloudsync cloudsync.cpp)
+target_link_libraries(
+        cloudsync PUBLIC
+        ${PAHO_CPP_LIB}
+        paho-mqttpp3
+        paho-mqtt3as
 )
