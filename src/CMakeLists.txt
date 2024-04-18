@@ -14,3 +14,8 @@ target_link_libraries(
         utils
 )
 add_library(utils STATIC utils.cpp)
+add_library(parseconfig STATIC parseconfig.cpp)
+target_link_libraries(
+		parseconfig PUBLIC
+		tomlplusplus::tomlplusplus
+)
