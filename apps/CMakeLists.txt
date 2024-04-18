@@ -8,6 +8,15 @@ target_link_libraries(
         dbinterface
 )
 
+add_executable(gatewaycli gatewaycli.cpp)
+target_link_libraries(
+        gatewaycli PUBLIC
+        paho-mqttpp3
+        paho-mqtt3as
+        sqlite3
+        dbinterface
+)
+
 add_executable(async_test async_test.cpp)
 target_link_libraries(
         async_test PUBLIC
