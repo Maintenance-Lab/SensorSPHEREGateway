@@ -5,6 +5,11 @@
 #include <sqlite3.h>
 #include <string>
 
+#include <mongocxx/client.hpp>
+#include <mongocxx/instance.hpp>
+#include <mongocxx/stdx.hpp>
+#include <mongocxx/uri.hpp>
+
 class dbinterface {
 private:
 public:
@@ -33,8 +38,12 @@ public:
 };
 
 class dbinterface_mongodb : public dbinterface {
+private:
+    mongocxx::database &database1;
 
 public:
+    dbinterface_mongodb(mongocxx::database &database) : database1(database) {};
+
     void initDB() override;
 
     void addData(const std::string &topic, const std::string &data) override;
