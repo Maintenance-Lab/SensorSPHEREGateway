@@ -39,6 +39,7 @@ sudo ldconfig
 When using the mongodb database, the mongocxx driver should be installed:
 ```bash
 git clone https://github.com/mongodb/mongo-cxx-driver.git && cd mongo-cxx-driver
+git checkout releases/v3.10
 mkdir -p build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
 cmake --build . -j3
