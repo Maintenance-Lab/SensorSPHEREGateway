@@ -1,14 +1,31 @@
 #include <gtest/gtest.h>
 #include "dbinterface.hpp"
 
-TEST(MongoDBTest, Init) {
-    mongocxx::instance instance{}; // This should be done only once.
+class MongoDBTest : public testing::Test {
+protected:
+    MongoDBTest() :
+            instance(mongocxx::instance()),
+            client(mongocxx::client(mongocxx::uri{})),
+            database1(client.database("sensorspheresensordata")),
+            dbinterfaceMongodb(dbinterface_mongodb{database1}) {
+        std::printf("Creating TestFixture\n");
+        dbinterfaceMongodb.initDB();
+    }
 
-    mongocxx::client client{mongocxx::uri{}};
-    mongocxx::database database = client["sensorspheresensordata"];
+    mongocxx::instance instance; // This should be done only once.
+    mongocxx::client client;
+    mongocxx::database database1;
+    dbinterface_mongodb dbinterfaceMongodb;
+};
 
-    dbinterface_mongodb mongodb{database};
-    mongodb.initDB();
-    mongodb.addData("test/data", "{Hello Guys, Welcome To My Youtube MongoDB Tutorial, Today Im Going To Show You How To Insert Docuement}");
-    mongodb.close();
+
+TEST_F(MongoDBTest, AddData) {
+    dbinterfaceMongodb.addData("test/data",
+                               "{Hello Guys, Welcome To My Youtube MongoDB Tutorial, Today Im Going To Show You How To Insert Docuement}"
+    );
+    dbinterfaceMongodb.close();
+}
+
+TEST_F(MongoDBTest, GetAllMeasurements) {
+    dbinterfaceMongodb.getAllMeasurements();
 }

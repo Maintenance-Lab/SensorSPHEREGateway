@@ -11,6 +11,7 @@ using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 
 void dbinterface_mongodb::initDB() {
+
 }
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
@@ -25,7 +26,14 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
 }
 
 void dbinterface_mongodb::getAllMeasurements() {
-
+    auto collection = database1.collection("test");
+    auto cursor_all = collection.find({});
+    std::vector<dbentry_t> entries{};
+    for (auto doc : cursor_all) {
+        // Do something with doc
+        std::cout << bsoncxx::to_json(doc, bsoncxx::ExtendedJsonMode::k_relaxed) << std::endl;
+        assert(doc["_id"].type() == bsoncxx::type::k_oid);
+    }
 }
 
 void dbinterface_mongodb::clearMeasurements() {
