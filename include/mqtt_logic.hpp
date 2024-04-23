@@ -67,7 +67,7 @@ class callback : public virtual mqtt::callback,
     mqtt::connect_options& connOpts_;
     // An action listener to display the result of actions.
     action_listener subListener_;
-    dbinterface_sqlite *dbinterface_ = nullptr;
+    dbinterface *dbinterface_ = nullptr;
 
     void reconnect();
 
@@ -86,7 +86,7 @@ public:
     callback(mqtt::async_client& cli, mqtt::connect_options& connOpts)
             : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {}
 
-    void setDBInterface(dbinterface_sqlite *dbinterface) {
+    void setDBInterface(dbinterface *dbinterface) {
         this->dbinterface_ = dbinterface;
     }
 };

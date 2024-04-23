@@ -32,16 +32,19 @@ void dbinterface_mongodb::getAllMeasurements() {
     std::vector<dbentry_t> entries{};
     for (auto doc: cursor_all) {
         // Do something with doc
+        dbentry dbentry;
         bsoncxx::document::element topic = doc["topic"];
         bsoncxx::document::element data = doc["data"];
         if (topic && topic.type() == type::k_string) {
-            std::string topic_str(doc["topic"].get_string().value);
-            std::cout << "topic: " << topic_str << std::endl;
+            dbentry.topic = std::string(topic.get_string().value);
         }
         if (data && data.type() == type::k_string) {
-            std::string data_str(doc["data"].get_string().value);
-            std::cout << "data: " << data_str << std::endl;
+            dbentry.data = std::string(data.get_string().value);
         }
+        entries.push_back(dbentry);
+    }
+    for (const dbentry &entry : entries) {
+        std::printf("topic: %.20s... | data: %.30s...\n", entry.topic.c_str(), entry.data.c_str());
     }
 }
 
