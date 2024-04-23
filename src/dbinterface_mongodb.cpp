@@ -9,6 +9,7 @@
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
+using bsoncxx::type;
 
 void dbinterface_mongodb::initDB() {
 
@@ -29,10 +30,18 @@ void dbinterface_mongodb::getAllMeasurements() {
     auto collection = database1.collection("test");
     auto cursor_all = collection.find({});
     std::vector<dbentry_t> entries{};
-    for (auto doc : cursor_all) {
+    for (auto doc: cursor_all) {
         // Do something with doc
-        std::cout << bsoncxx::to_json(doc, bsoncxx::ExtendedJsonMode::k_relaxed) << std::endl;
-        assert(doc["_id"].type() == bsoncxx::type::k_oid);
+        bsoncxx::document::element topic = doc["topic"];
+        bsoncxx::document::element data = doc["data"];
+        if (topic && topic.type() == type::k_string) {
+            std::string topic_str(doc["topic"].get_string().value);
+            std::cout << "topic: " << topic_str << std::endl;
+        }
+        if (data && data.type() == type::k_string) {
+            std::string data_str(doc["data"].get_string().value);
+            std::cout << "data: " << data_str << std::endl;
+        }
     }
 }
 
