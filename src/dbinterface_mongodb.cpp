@@ -17,13 +17,22 @@ void dbinterface_mongodb::initDB() {
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
     auto collection = database1.collection("test");
-    auto insert_one_result = collection.insert_one(make_document(
-            kvp("topic", topic),
-            kvp("data", data)
-    ));
-    assert(insert_one_result);
-    auto doc_id = insert_one_result->inserted_id();
-    assert(doc_id.type() == bsoncxx::type::k_oid);
+    bsoncxx::view_or_value<bsoncxx::document::view, bsoncxx::document::value> document = bsoncxx::document::value(
+            nullptr, 0, nullptr
+    );
+    try {
+        auto data_document = bsoncxx::from_json(data);
+        document = make_document(
+                kvp("topic", topic),
+                kvp("data", data_document)
+        );
+        auto insert_one_result = collection.insert_one(document);
+        assert(insert_one_result);
+        auto doc_id = insert_one_result->inserted_id();
+        assert(doc_id.type() == bsoncxx::type::k_oid);
+    } catch (std::exception &e) {
+        std::cerr << "Could not parse JSON to document: " << e.what() << " Data not formatted correctly" << std::endl;
+    }
 }
 
 void dbinterface_mongodb::getAllMeasurements() {
@@ -43,7 +52,7 @@ void dbinterface_mongodb::getAllMeasurements() {
         }
         entries.push_back(dbentry);
     }
-    for (const dbentry &entry : entries) {
+    for (const dbentry &entry: entries) {
         std::printf("topic: %.20s... | data: %.30s...\n", entry.topic.c_str(), entry.data.c_str());
     }
 }
