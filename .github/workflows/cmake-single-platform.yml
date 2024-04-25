@@ -44,7 +44,7 @@ jobs:
         git checkout releases/v3.10
         mkdir -p build && cd build
         cmake .. -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
-        cmake --build . -j3
+        cmake --build . -j
         sudo cmake --build . --target install
     - uses: actions/checkout@v3
 
