@@ -39,7 +39,7 @@ jobs:
         git clone https://github.com/mongodb/mongo-cxx-driver.git
 
     - name: Install mongocxx driver
-      working-directory: ./mongo-xcc-driver
+      working-directory: ./mongo-cxx-driver
       run: |
         git checkout releases/v3.10
         mkdir -p build && cd build
