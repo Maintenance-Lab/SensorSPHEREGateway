@@ -6,7 +6,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project(sensorshpheregateway VERSION 1)
 
-include_directories(include/)
+include_directories(
+		include/
+		/usr/local/include/
+		/usr/local/include/bsoncxx/v_noabi/
+		/usr/local/include/mongocxx/v_noabi/
+)
 
 enable_testing()
 

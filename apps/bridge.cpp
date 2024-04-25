@@ -22,7 +22,11 @@ void sig_handler(int sig) {
 int main() {
     std::signal(SIGINT, sig_handler);
 
-    dbinterface_sqlite dbinterface{};
+    // dbinterface_sqlite dbinterface{};
+    mongocxx::instance instance{};
+    mongocxx::client client(mongocxx::uri{});
+    mongocxx::database database1(client.database("sensorspheresensordata"));
+    dbinterface_mongodb dbinterface{database1};
     dbinterface.initDB();
 
     // Create ASYNC client
