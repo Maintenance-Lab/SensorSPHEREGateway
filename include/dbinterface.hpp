@@ -10,12 +10,17 @@
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
 
+typedef struct dbentry {
+    std::string topic;
+    std::string data;
+} dbentry_t;
+
 class dbinterface {
 private:
 public:
     virtual void initDB() = 0;
     virtual void addData(const std::string& topic, const std::string& data) = 0;
-    virtual void getAllMeasurements() = 0;
+    virtual void getAllMeasurements(std::vector<dbentry_t> &entries) = 0;
     virtual void clearMeasurements() = 0;
     virtual void close() = 0;
 };
@@ -30,7 +35,7 @@ public:
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements() override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries) override;
 
     void clearMeasurements() override;
 
@@ -48,16 +53,11 @@ public:
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements() override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries) override;
 
     void clearMeasurements() override;
 
     void close() override;
 };
-
-typedef struct dbentry {
-    std::string topic;
-    std::string data;
-} dbentry_t;
 
 #endif  // DATABASE_HPP
