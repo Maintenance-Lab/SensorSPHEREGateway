@@ -56,6 +56,7 @@ int main() {
                 for (auto &entry : entries) {
                     std::printf("top: %.20s... | data: %.20s...\n", entry.topic.c_str(), entry.data.c_str());
                 }
+                entries.clear();
                 break;
             case 'q':
                 loop = false;
