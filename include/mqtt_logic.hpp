@@ -81,11 +81,24 @@ class callback : public virtual mqtt::callback,
     // (Re)connection success
     void connected(const std::string& cause) override;
 
+    /**
+     * @brief Callback function that handles incoming messages and writing it to the database
+     * @param msg
+     */
     void message_arrived(mqtt::const_message_ptr msg) override;
 public:
+    /**
+     * @brief Create callback for the MQTT client
+     * @param cli MQTT asynchronous client
+     * @param connOpts MQTT connect options
+     */
     callback(mqtt::async_client& cli, mqtt::connect_options& connOpts)
             : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {}
 
+    /**
+     * @brief Set the database interface
+     * @param dbinterface pointer to a object of a subclass of dbinterface
+     */
     void setDBInterface(dbinterface *dbinterface) {
         this->dbinterface_ = dbinterface;
     }
