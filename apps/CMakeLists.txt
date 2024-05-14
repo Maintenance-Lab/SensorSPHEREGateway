@@ -30,6 +30,7 @@ target_link_libraries(
         ${PAHO_CPP_LIB}
         paho-mqttpp3
         paho-mqtt3as
+		dbinterface
 )
 add_executable(readconfig readconfig.cpp)
 target_link_libraries(

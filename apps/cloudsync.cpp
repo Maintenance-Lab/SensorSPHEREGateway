@@ -2,7 +2,10 @@
 #include <atomic>
 
 #include <cstdlib>
+#include <mongocxx/instance.hpp>
+#include <mongocxx/client.hpp>
 #include "mqtt/async_client.h"
+#include "dbinterface.hpp"
 
 //Ad $SYS/broker/connection
 
@@ -82,6 +85,12 @@ public:
 
 int main() {
     std::printf("Hello World\n");
+
+    mongocxx::instance instance{};
+    mongocxx::client client(mongocxx::uri{});
+    mongocxx::database database1(client.database("sensorspheresensordata"));
+    dbinterface_mongodb dbinterface{database1};
+
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
     connOpts.set_clean_session(true);
@@ -89,6 +98,7 @@ int main() {
     connOpts.set_password("coolrobot");
     syncCallback callback{asyncClient, connOpts};
     asyncClient.set_callback(callback);
+
     try {
         asyncClient.connect(connOpts, nullptr, callback);
     } catch (const mqtt::exception &exception) {
@@ -96,11 +106,14 @@ int main() {
     }
 
     int counter = 0;
+
+    std::vector<dbentry_t> entries;
     while (is_connected) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::this_thread::sleep_for(std::chrono::seconds(10));
+        dbinterface.getAllMeasurements(entries);
         std::printf("BRIDGE ONLINE\n");
+        entries.clear();
         counter++;
-        if (counter > 20) break;
     }
     asyncClient.disconnect()->wait();
 }
