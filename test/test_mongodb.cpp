@@ -27,5 +27,6 @@ TEST_F(MongoDBTest, AddData) {
 }
 
 TEST_F(MongoDBTest, GetAllMeasurements) {
-    dbinterfaceMongodb.getAllMeasurements();
+    std::vector<dbentry_t> entries;
+    dbinterfaceMongodb.getAllMeasurements(entries);
 }
