@@ -101,7 +101,8 @@ int main() {
 //    }
     mongocxx::instance instance{};
 
-    dbinterface_mongodb db{};
+//    dbinterface_mongodb db{};
+    std::unique_ptr<dbinterface> db(new dbinterface_mongodb()); // Use a smart pointer for memory management
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
@@ -122,7 +123,7 @@ int main() {
     std::vector<dbentry_t> entries;
     while (is_connected) {
         try {
-            db.getAllMeasurements(entries);
+            db->getAllMeasurements(entries);
         } catch (std::exception &e) {
             std::printf("Error occured: ");
             std::cout << e.what() << std::endl;
