@@ -12,7 +12,8 @@ using bsoncxx::builder::basic::make_document;
 using bsoncxx::type;
 
 void dbinterface_mongodb::initDB() {
-
+    mongocxx::client client(mongocxx::uri{});
+    mongocxx::database database1 = client.database("sensorspheresensordata");
 }
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
@@ -38,7 +39,7 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
 void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries) {
     auto collection = database1.collection("test");
     auto cursor_all = collection.find({});
-    for (auto doc: cursor_all) {
+    for (auto &&doc: cursor_all) {
         // Do something with doc
         dbentry dbentry;
         bsoncxx::document::element topic = doc["topic"];

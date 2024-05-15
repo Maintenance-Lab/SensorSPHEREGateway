@@ -6,6 +6,7 @@
 #include <mongocxx/client.hpp>
 #include "mqtt/async_client.h"
 #include "dbinterface.hpp"
+#include "parseconfig.hpp"
 
 //Ad $SYS/broker/connection
 
@@ -25,7 +26,7 @@ class connection_sublistener : public virtual mqtt::iaction_listener {
 
     void on_success(const mqtt::token &asyncActionToken) override {
         auto topics = asyncActionToken.get_topics();
-        std::cout <<  "\nOnsuccess callbakc, topic; " << (*topics)[0] << std::endl;
+        std::cout << "\nOnsuccess callbakc, topic; " << (*topics)[0] << std::endl;
         is_connected = true;
     }
 
@@ -84,12 +85,23 @@ public:
 };
 
 int main() {
-    std::printf("Hello World\n");
-
+    std::string cfg_filepath{"config/examples/sensorshpere.conf"};
+    config cfg(cfg_filepath);
+//    std::unique_ptr<dbinterface> db; // Use a smart pointer for memory management
+//    switch (cfg.get_db_type()) {
+//        case DB_TYPE_SQLITE:
+//            db = std::make_unique<dbinterface_sqlite>();
+//            break;
+//        case DB_TYPE_MONGODB:
+//            mongocxx::instance instance{};
+////            mongocxx::client client(mongocxx::uri{});
+////            mongocxx::database database1 = client.database("sensorspheresensordata");
+//            db = std::make_unique<dbinterface_mongodb>();
+//            break;
+//    }
     mongocxx::instance instance{};
-    mongocxx::client client(mongocxx::uri{});
-    mongocxx::database database1(client.database("sensorspheresensordata"));
-    dbinterface_mongodb dbinterface{database1};
+
+    dbinterface_mongodb db{};
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
@@ -109,8 +121,13 @@ int main() {
 
     std::vector<dbentry_t> entries;
     while (is_connected) {
+        try {
+            db.getAllMeasurements(entries);
+        } catch (std::exception &e) {
+            std::printf("Error occured: ");
+            std::cout << e.what() << std::endl;
+        }
         std::this_thread::sleep_for(std::chrono::seconds(10));
-        dbinterface.getAllMeasurements(entries);
         std::printf("BRIDGE ONLINE\n");
         entries.clear();
         counter++;

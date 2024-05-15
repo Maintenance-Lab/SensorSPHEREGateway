@@ -6,6 +6,7 @@ target_link_libraries(
         mqtt_logic
         sqlite3
         dbinterface
+		parseconfig
 )
 
 add_executable(gatewaycli gatewaycli.cpp)
@@ -31,6 +32,7 @@ target_link_libraries(
         paho-mqttpp3
         paho-mqtt3as
 		dbinterface
+		parseconfig
 )
 add_executable(readconfig readconfig.cpp)
 target_link_libraries(

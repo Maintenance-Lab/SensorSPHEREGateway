@@ -24,9 +24,9 @@ int main() {
 
     // dbinterface_sqlite dbinterface{};
     mongocxx::instance instance{};
-    mongocxx::client client(mongocxx::uri{});
-    mongocxx::database database1(client.database("sensorspheresensordata"));
-    dbinterface_mongodb dbinterface{database1};
+//    mongocxx::client client(mongocxx::uri{});
+//    mongocxx::database database1(client.database("sensorspheresensordata"));
+    dbinterface_mongodb dbinterface{};
     dbinterface.initDB();
 
     // Create ASYNC client

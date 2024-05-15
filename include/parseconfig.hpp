@@ -6,12 +6,14 @@
 typedef enum DB_TYPE {
     DB_TYPE_SQLITE,
     DB_TYPE_MONGODB,
-} DB_TYPES_T;
+} DB_TYPE_E;
 
 class config {
-    DB_TYPES_T db_type = DB_TYPE_MONGODB;
+    DB_TYPE_E db_type = DB_TYPE_MONGODB;
 public:
-    config(const std::string& config_filepath);
+    explicit config(const std::string &config_filepath);
+
+    DB_TYPE_E get_db_type() { return db_type; }
 };
 
 

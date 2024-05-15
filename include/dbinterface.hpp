@@ -23,6 +23,7 @@ public:
     virtual void getAllMeasurements(std::vector<dbentry_t> &entries) = 0;
     virtual void clearMeasurements() = 0;
     virtual void close() = 0;
+    virtual ~dbinterface() = default;
 };
 
 class dbinterface_sqlite : public dbinterface {
@@ -40,14 +41,22 @@ public:
     void clearMeasurements() override;
 
     void close() override;
+
+    ~dbinterface_sqlite() override {
+        close();
+    }
 };
 
 class dbinterface_mongodb : public dbinterface {
 private:
-    mongocxx::database &database1;
+    mongocxx::database database1;
+    mongocxx::client client;
 
 public:
-    dbinterface_mongodb(mongocxx::database &database) : database1(database) {};
+    dbinterface_mongodb() {
+        client = mongocxx::client(mongocxx::uri{});
+        database1 = client.database("sensorspheresensordata");
+    };
 
     void initDB() override;
 
@@ -58,6 +67,10 @@ public:
     void clearMeasurements() override;
 
     void close() override;
+
+    ~dbinterface_mongodb() override {
+        this->close();
+    }
 };
 
 #endif  // DATABASE_HPP
