@@ -10,6 +10,7 @@ typedef enum DB_TYPE {
 
 class config {
     DB_TYPE_E db_type = DB_TYPE_MONGODB;
+    std::optional<std::string> cloud_host_opt;
 public:
     explicit config(const std::string &config_filepath);
 
