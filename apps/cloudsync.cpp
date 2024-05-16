@@ -87,22 +87,24 @@ public:
 int main() {
     std::string cfg_filepath{"config/examples/sensorshpere.conf"};
     config cfg(cfg_filepath);
-//    std::unique_ptr<dbinterface> db; // Use a smart pointer for memory management
-//    switch (cfg.get_db_type()) {
-//        case DB_TYPE_SQLITE:
-//            db = std::make_unique<dbinterface_sqlite>();
-//            break;
-//        case DB_TYPE_MONGODB:
-//            mongocxx::instance instance{};
-////            mongocxx::client client(mongocxx::uri{});
-////            mongocxx::database database1 = client.database("sensorspheresensordata");
-//            db = std::make_unique<dbinterface_mongodb>();
-//            break;
-//    }
+
+    std::unique_ptr<dbinterface> db;
+
+    switch (cfg.get_db_type()) {
+        case DB_TYPE_SQLITE:
+            db = std::make_unique<dbinterface_sqlite>();
+            break;
+        case DB_TYPE_MONGODB:
+            mongocxx::instance instance{};
+//            mongocxx::client client(mongocxx::uri{});
+//            mongocxx::database database1 = client.database("sensorspheresensordata");
+            db = std::make_unique<dbinterface_mongodb>();
+            break;
+    }
     mongocxx::instance instance{};
 
 //    dbinterface_mongodb db{};
-    std::unique_ptr<dbinterface> db(new dbinterface_mongodb()); // Use a smart pointer for memory management
+//    std::unique_ptr<dbinterface> db(new dbinterface_mongodb()); // Use a smart pointer for memory management
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
