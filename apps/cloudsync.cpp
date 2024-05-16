@@ -96,15 +96,10 @@ int main() {
             break;
         case DB_TYPE_MONGODB:
             mongocxx::instance instance{};
-//            mongocxx::client client(mongocxx::uri{});
-//            mongocxx::database database1 = client.database("sensorspheresensordata");
             db = std::make_unique<dbinterface_mongodb>();
             break;
     }
     mongocxx::instance instance{};
-
-//    dbinterface_mongodb db{};
-//    std::unique_ptr<dbinterface> db(new dbinterface_mongodb()); // Use a smart pointer for memory management
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
