@@ -11,10 +11,13 @@ typedef enum DB_TYPE {
 class config {
     DB_TYPE_E db_type = DB_TYPE_MONGODB;
     std::optional<std::string> cloud_host_opt;
+    int sync_interval;
 public:
     explicit config(const std::string &config_filepath);
 
     DB_TYPE_E get_db_type() { return db_type; }
+
+    int get_sync_interval() { return sync_interval; };
 };
 
 

@@ -95,7 +95,6 @@ int main() {
             db = std::make_unique<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            mongocxx::instance instance{};
             db = std::make_unique<dbinterface_mongodb>();
             break;
     }
@@ -125,7 +124,7 @@ int main() {
             std::printf("Error occured: ");
             std::cout << e.what() << std::endl;
         }
-        std::this_thread::sleep_for(std::chrono::seconds(10));
+        std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
         std::printf("BRIDGE ONLINE\n");
         entries.clear();
         counter++;

@@ -5,12 +5,12 @@
 
 #include "parseconfig.hpp"
 
-config::config(const std::string& config_filepath) {
+config::config(const std::string &config_filepath) {
     auto config = toml::parse_file(config_filepath);
 
-    auto bridge_table =  config["bridge"];
+    auto bridge_table = config["bridge"];
     // Get DB type
-    auto db_type_str= bridge_table["database"].value<std::string>();
+    auto db_type_str = bridge_table["database"].value<std::string>();
     if (db_type_str.has_value()) {
         if (db_type_str.value() == "mongodb") {
             std::printf("database: mongodb\n");
@@ -30,5 +30,14 @@ config::config(const std::string& config_filepath) {
         this->cloud_host_opt = cloud_host.value();
     } else {
         this->cloud_host_opt.reset();
+    }
+
+    auto cloudsync_table = config["cloudsync"];
+    // Get synchronization interval
+    auto sync_interval_seconds = cloudsync_table["sync_interval_seconds"].value<int>();
+    if (sync_interval_seconds.has_value()) {
+        this->sync_interval = sync_interval_seconds.value();
+    } else {
+        this->sync_interval = 10;
     }
 }
