@@ -88,6 +88,11 @@ int main() {
     std::string cfg_filepath{"config/examples/sensorshpere.conf"};
     config cfg(cfg_filepath);
 
+    if (cfg.get_cloud_host().empty()) {
+        std::fprintf(stderr, "Error: Cloud Sync App started, but no cloud host configured\n");
+        exit(1);
+    }
+
     std::unique_ptr<dbinterface> db;
 
     switch (cfg.get_db_type()) {
@@ -95,10 +100,10 @@ int main() {
             db = std::make_unique<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
+            mongocxx::instance instance{};
             db = std::make_unique<dbinterface_mongodb>();
             break;
     }
-    mongocxx::instance instance{};
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
