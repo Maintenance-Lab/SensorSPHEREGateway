@@ -34,9 +34,4 @@ target_link_libraries(
 		dbinterface
 		parseconfig
 )
-add_executable(readconfig readconfig.cpp)
-target_link_libraries(
-	readconfig PUBLIC
-	tomlplusplus::tomlplusplus
-)
 
