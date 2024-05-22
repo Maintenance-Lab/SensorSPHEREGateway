@@ -1,0 +1,13 @@
+## MQTT topic structure
+
+With an MQTT broker as the basis for the project, a certain MQTT topic structure is agreed upon.
+The devices are differentiated by their MAC address, which should be used as the MQTT client-id.
+The broker is configured to use the client-id as a way to control the write-access on the broker.
+The topic the client can write on has `data/` as a prefix and `/msg` as postfix.
+The topic for sending a configuration uses the `/cfg` postfix,
+thus, the topics follow the following pattern:
+
+```
+data/<MAC-ADDRESS>/msg
+data/<MAC-ADDRESS>/cfg
+```
