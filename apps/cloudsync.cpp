@@ -138,7 +138,7 @@ int main() {
                 mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
                 callback.setDbEntry(&entry);
                 auto tok = asyncClient.publish(pubmsg);
-
+                db->setSyncedFlag(entry.id, true);
             }
         } catch (std::exception &e) {
             std::printf("Error occured: ");

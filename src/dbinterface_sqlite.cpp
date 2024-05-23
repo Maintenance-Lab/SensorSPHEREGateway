@@ -98,3 +98,7 @@ void dbinterface_sqlite::clearMeasurements() {
 void dbinterface_sqlite::close() {
     sqlite3_close(sqlitedb);
 }
+
+void dbinterface_sqlite::setSyncedFlag(const std::string &objid, bool value) {
+
+}

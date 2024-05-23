@@ -68,3 +68,18 @@ void dbinterface_mongodb::clearMeasurements() {
 void dbinterface_mongodb::close() {
 
 }
+
+void dbinterface_mongodb::setSyncedFlag(const std::string &objid, bool value) {
+    auto collection = database1.collection("test");
+    auto obj = collection.find_one(make_document(kvp("_id", bsoncxx::oid{objid})));
+    if (obj.has_value()) {
+        auto id = obj.value().view()["_id"];
+        std::string _id_str = std::string{id.get_oid().value.to_string()};
+//        printf("setSyncedFlag | id: %s\n", _id_str.c_str());
+        auto update_result = collection.update_one(make_document(kvp("_id", bsoncxx::oid{objid})),
+                              make_document(kvp("$set", make_document(kvp("synced", value)))));
+        assert(update_result);  // Acknowledged writes return results.
+    } else {
+        printf("setSyncedFlag | No obj found\n");
+    }
+}
