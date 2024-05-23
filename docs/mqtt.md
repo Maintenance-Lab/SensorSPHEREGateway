@@ -1,4 +1,4 @@
-## MQTT topic structure
+## MQTT topic structure and data flow
 
 With an MQTT broker as the basis for the project, a certain MQTT topic structure is agreed upon.
 The devices are differentiated by their MAC address, which should be used as the MQTT client-id.
@@ -11,3 +11,9 @@ thus, the topics follow the following pattern:
 data/<MAC-ADDRESS>/msg
 data/<MAC-ADDRESS>/cfg
 ```
+
+### Discover messages
+
+The microcontrollers need to send a message to the Gateway to make the available sensors known.
+This message should contain all the connected sensors, and their sample rates.
+The message is sent by the microcontroller, and parsed by the Gateway.
