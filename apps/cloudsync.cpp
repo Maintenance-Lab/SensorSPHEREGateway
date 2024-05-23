@@ -133,7 +133,7 @@ int main() {
     std::vector<dbentry_t> entries;
     while (is_connected) {
         try {
-            db->getAllMeasurements(entries);
+            db->getAllMeasurements(entries, true);
             for (auto &entry: entries) {
                 mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
                 callback.setDbEntry(&entry);

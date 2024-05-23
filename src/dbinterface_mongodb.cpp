@@ -35,9 +35,9 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
     }
 }
 
-void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries) {
+void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {
     auto collection = database1.collection("test");
-    auto cursor_all = collection.find({});
+    auto cursor_all = onlyUnsynced ? collection.find(make_document(kvp("synced", false))) : collection.find({});
     for (auto doc: cursor_all) {
         // Do something with doc
         dbentry dbentry;
