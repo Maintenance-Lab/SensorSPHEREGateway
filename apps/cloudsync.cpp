@@ -95,12 +95,13 @@ int main() {
 
     std::unique_ptr<dbinterface> db;
 
+    mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
+
     switch (cfg.get_db_type()) {
         case DB_TYPE_SQLITE:
             db = std::make_unique<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            mongocxx::instance instance{};
             db = std::make_unique<dbinterface_mongodb>();
             break;
     }

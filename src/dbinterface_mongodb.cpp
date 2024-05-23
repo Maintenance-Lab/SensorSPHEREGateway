@@ -12,8 +12,6 @@ using bsoncxx::builder::basic::make_document;
 using bsoncxx::type;
 
 void dbinterface_mongodb::initDB() {
-    mongocxx::client client(mongocxx::uri{});
-    mongocxx::database database1 = client.database("sensorspheresensordata");
 }
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
@@ -25,7 +23,8 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
         auto data_document = bsoncxx::from_json(data);
         document = make_document(
                 kvp("topic", topic),
-                kvp("data", data_document)
+                kvp("data", data_document),
+                kvp("synced", false)
         );
         auto insert_one_result = collection.insert_one(document);
         assert(insert_one_result);
@@ -39,21 +38,26 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
 void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries) {
     auto collection = database1.collection("test");
     auto cursor_all = collection.find({});
-    for (auto &&doc: cursor_all) {
+    for (auto doc: cursor_all) {
         // Do something with doc
         dbentry dbentry;
         bsoncxx::document::element topic = doc["topic"];
         bsoncxx::document::element data = doc["data"];
+        bsoncxx::document::element _id = doc["_id"];
         if (topic && topic.type() == type::k_string) {
             dbentry.topic = std::string(topic.get_string().value);
         }
         if (data && data.type() == type::k_document) {
             dbentry.data = std::string(bsoncxx::to_json(data.get_document().view()));
         }
+        if (_id && _id.type() == type::k_oid) {
+            dbentry.id = _id.get_oid().value.to_string();
+        }
         entries.push_back(dbentry);
     }
     for (const dbentry &entry: entries) {
-        std::printf("topic: %.20s... | data: %.30s...\n", entry.topic.c_str(), entry.data.c_str());
+        std::printf("_id: %s | topic: %.20s... | data: %.30s...\n", entry.id.c_str(), entry.topic.c_str(),
+                    entry.data.c_str());
     }
 }
 

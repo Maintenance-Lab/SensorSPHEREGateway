@@ -11,6 +11,7 @@
 #include <mongocxx/uri.hpp>
 
 typedef struct dbentry {
+    std::string id;
     std::string topic;
     std::string data;
 } dbentry_t;
