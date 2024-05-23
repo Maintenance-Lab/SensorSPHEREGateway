@@ -2,7 +2,11 @@
 #include <atomic>
 
 #include <cstdlib>
+#include <mongocxx/instance.hpp>
+#include <mongocxx/client.hpp>
 #include "mqtt/async_client.h"
+#include "dbinterface.hpp"
+#include "parseconfig.hpp"
 
 //Ad $SYS/broker/connection
 
@@ -22,7 +26,7 @@ class connection_sublistener : public virtual mqtt::iaction_listener {
 
     void on_success(const mqtt::token &asyncActionToken) override {
         auto topics = asyncActionToken.get_topics();
-        std::cout <<  "\nOnsuccess callbakc, topic; " << (*topics)[0] << std::endl;
+        std::cout << "\nOnsuccess callbakc, topic; " << (*topics)[0] << std::endl;
         is_connected = true;
     }
 
@@ -81,7 +85,26 @@ public:
 };
 
 int main() {
-    std::printf("Hello World\n");
+    std::string cfg_filepath{"config/examples/sensorshpere.conf"};
+    config cfg(cfg_filepath);
+
+    if (cfg.get_cloud_host().empty()) {
+        std::fprintf(stderr, "Error: Cloud Sync App started, but no cloud host configured\n");
+        exit(1);
+    }
+
+    std::unique_ptr<dbinterface> db;
+
+    switch (cfg.get_db_type()) {
+        case DB_TYPE_SQLITE:
+            db = std::make_unique<dbinterface_sqlite>();
+            break;
+        case DB_TYPE_MONGODB:
+            mongocxx::instance instance{};
+            db = std::make_unique<dbinterface_mongodb>();
+            break;
+    }
+
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
     connOpts.set_clean_session(true);
@@ -89,6 +112,7 @@ int main() {
     connOpts.set_password("coolrobot");
     syncCallback callback{asyncClient, connOpts};
     asyncClient.set_callback(callback);
+
     try {
         asyncClient.connect(connOpts, nullptr, callback);
     } catch (const mqtt::exception &exception) {
@@ -96,11 +120,19 @@ int main() {
     }
 
     int counter = 0;
+
+    std::vector<dbentry_t> entries;
     while (is_connected) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        try {
+            db->getAllMeasurements(entries);
+        } catch (std::exception &e) {
+            std::printf("Error occured: ");
+            std::cout << e.what() << std::endl;
+        }
+        std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
         std::printf("BRIDGE ONLINE\n");
+        entries.clear();
         counter++;
-        if (counter > 20) break;
     }
     asyncClient.disconnect()->wait();
 }

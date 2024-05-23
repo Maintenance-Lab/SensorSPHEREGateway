@@ -10,14 +10,20 @@
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
 
+typedef struct dbentry {
+    std::string topic;
+    std::string data;
+} dbentry_t;
+
 class dbinterface {
 private:
 public:
     virtual void initDB() = 0;
     virtual void addData(const std::string& topic, const std::string& data) = 0;
-    virtual void getAllMeasurements() = 0;
+    virtual void getAllMeasurements(std::vector<dbentry_t> &entries) = 0;
     virtual void clearMeasurements() = 0;
     virtual void close() = 0;
+    virtual ~dbinterface() = default;
 };
 
 class dbinterface_sqlite : public dbinterface {
@@ -30,34 +36,41 @@ public:
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements() override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries) override;
 
     void clearMeasurements() override;
 
     void close() override;
+
+    ~dbinterface_sqlite() override {
+        close();
+    }
 };
 
 class dbinterface_mongodb : public dbinterface {
 private:
-    mongocxx::database &database1;
+    mongocxx::database database1;
+    mongocxx::client client;
 
 public:
-    dbinterface_mongodb(mongocxx::database &database) : database1(database) {};
+    dbinterface_mongodb() {
+        client = mongocxx::client(mongocxx::uri{});
+        database1 = client.database("sensorspheresensordata");
+    };
 
     void initDB() override;
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements() override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries) override;
 
     void clearMeasurements() override;
 
     void close() override;
-};
 
-typedef struct dbentry {
-    std::string topic;
-    std::string data;
-} dbentry_t;
+    ~dbinterface_mongodb() override {
+        this->close();
+    }
+};
 
 #endif  // DATABASE_HPP

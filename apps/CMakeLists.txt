@@ -6,6 +6,7 @@ target_link_libraries(
         mqtt_logic
         sqlite3
         dbinterface
+		parseconfig
 )
 
 add_executable(gatewaycli gatewaycli.cpp)
@@ -30,10 +31,7 @@ target_link_libraries(
         ${PAHO_CPP_LIB}
         paho-mqttpp3
         paho-mqtt3as
-)
-add_executable(readconfig readconfig.cpp)
-target_link_libraries(
-	readconfig PUBLIC
-	tomlplusplus::tomlplusplus
+		dbinterface
+		parseconfig
 )
 

@@ -24,9 +24,9 @@ int main() {
 
     // dbinterface_sqlite dbinterface{};
     mongocxx::instance instance{};
-    mongocxx::client client(mongocxx::uri{});
-    mongocxx::database database1(client.database("sensorspheresensordata"));
-    dbinterface_mongodb dbinterface{database1};
+//    mongocxx::client client(mongocxx::uri{});
+//    mongocxx::database database1(client.database("sensorspheresensordata"));
+    dbinterface_mongodb dbinterface{};
     dbinterface.initDB();
 
     // Create ASYNC client
@@ -47,12 +47,16 @@ int main() {
                 << DFLT_ADDRESS << "'" << exc << std::endl;
         return 1;
     }
-
+    std::vector<dbentry_t> entries;
     while (loop) {
         int c = getchar();
         switch (c) {
             case 'l':
-                dbinterface.getAllMeasurements();
+                dbinterface.getAllMeasurements(entries);
+                for (auto &entry : entries) {
+                    std::printf("top: %.20s... | data: %.20s...\n", entry.topic.c_str(), entry.data.c_str());
+                }
+                entries.clear();
                 break;
             case 'q':
                 loop = false;

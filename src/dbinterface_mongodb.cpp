@@ -12,7 +12,8 @@ using bsoncxx::builder::basic::make_document;
 using bsoncxx::type;
 
 void dbinterface_mongodb::initDB() {
-
+    mongocxx::client client(mongocxx::uri{});
+    mongocxx::database database1 = client.database("sensorspheresensordata");
 }
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
@@ -35,11 +36,10 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
     }
 }
 
-void dbinterface_mongodb::getAllMeasurements() {
+void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries) {
     auto collection = database1.collection("test");
     auto cursor_all = collection.find({});
-    std::vector<dbentry_t> entries{};
-    for (auto doc: cursor_all) {
+    for (auto &&doc: cursor_all) {
         // Do something with doc
         dbentry dbentry;
         bsoncxx::document::element topic = doc["topic"];
@@ -47,8 +47,8 @@ void dbinterface_mongodb::getAllMeasurements() {
         if (topic && topic.type() == type::k_string) {
             dbentry.topic = std::string(topic.get_string().value);
         }
-        if (data && data.type() == type::k_string) {
-            dbentry.data = std::string(data.get_string().value);
+        if (data && data.type() == type::k_document) {
+            dbentry.data = std::string(bsoncxx::to_json(data.get_document().view()));
         }
         entries.push_back(dbentry);
     }
