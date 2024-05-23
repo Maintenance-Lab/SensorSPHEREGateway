@@ -5,4 +5,6 @@
 
 std::string getMACFromTopic(const std::string &topic);
 
+std::string getBridgeTopic(const std::string &baseTopic);
+
 #endif //UTILS_HPP
