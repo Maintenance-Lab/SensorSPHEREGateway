@@ -8,6 +8,7 @@
 #include "dbinterface.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"
+#include "spdlog/spdlog.h"
 
 //Ad $SYS/broker/connection
 
@@ -27,7 +28,7 @@ class connection_sublistener : public virtual mqtt::iaction_listener {
 
     void on_success(const mqtt::token &asyncActionToken) override {
         auto topics = asyncActionToken.get_topics();
-        std::cout << "\nOnsuccess callbakc, topic; " << (*topics)[0] << std::endl;
+        spdlog::debug("Onsuccess callback, topic; {}", (*topics)[0]);
         is_connected = true;
     }
 
@@ -44,15 +45,15 @@ class syncCallback : public virtual mqtt::callback,
     dbentry_t *entry_cursor;
 
     void delivery_complete(mqtt::delivery_token_ptr token) override {
-        std::printf("MSG delivery complete\n");
-        std::printf("\t Topic: %s\n", token->get_message()->get_topic().c_str());
-        std::printf("\t Payload: %s\n", token->get_message()->get_payload_str().c_str());
+        spdlog::debug("MSG delivery complete");
+        spdlog::debug("\t Topic: {}", token->get_message()->get_topic().c_str());
+        spdlog::debug("\t Payload: {}", token->get_message()->get_payload_str().c_str());
     }
 
     void message_arrived(mqtt::const_message_ptr token) override {
-        std::printf("MSG arrived\n");
-        std::printf("\t Topic: %s\n", token->get_topic().c_str());
-        std::printf("\t Payload: %s\n", token->get_payload_str().c_str());
+        spdlog::debug("MSG arrived");
+        spdlog::debug("\t Topic: {}", token->get_topic().c_str());
+        spdlog::debug("\t Payload: {}", token->get_payload_str().c_str());
         if (strcmp(token->get_payload().c_str(), "1") == 0) {
             is_connected = true;
         } else {
@@ -61,14 +62,12 @@ class syncCallback : public virtual mqtt::callback,
     }
 
     void connected(const mqtt::string &cause) override {
-        std::cout << "\nConnection success" << std::endl;
-        std::cout << "\nSubscribing to topic '" << CONNECT_TOPIC << "'\n"
-                  << "\nSubscribing to topic '" << TEST_TOPIC << "'\n"
-                  << "\tfor client " << client_.get_client_id();
+        spdlog::debug("Connection success");
+        spdlog::debug("Subscribing to topic '{}', with clientid '{}'", CONNECT_TOPIC, client_.get_client_id());
         try {
             client_.subscribe(CONNECT_TOPIC, 0);
         } catch (const mqtt::exception &exception) {
-            std::fprintf(stderr, "subscribe Failed: %s\n", exception.what());
+            spdlog::error("subscribe Failed: {}", exception.what());
         }
     }
 
@@ -77,7 +76,7 @@ class syncCallback : public virtual mqtt::callback,
     }
 
     void on_failure(const mqtt::token &asyncActionToken) override {
-        std::fprintf(stderr, "Failed to connect");
+        spdlog::error("Failed to connect");
     }
 
 public:
@@ -96,8 +95,10 @@ int main() {
     std::string cfg_filepath{"config/examples/sensorshpere.conf"};
     config cfg(cfg_filepath);
 
+    spdlog::set_level(spdlog::level::debug);
+
     if (cfg.get_cloud_host().empty()) {
-        std::fprintf(stderr, "Error: Cloud Sync App started, but no cloud host configured\n");
+        spdlog::error("Error: Cloud Sync App started, but no cloud host configured");
         exit(1);
     }
 
@@ -145,7 +146,7 @@ int main() {
             std::cout << e.what() << std::endl;
         }
         std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
-        std::printf("BRIDGE ONLINE\n");
+        spdlog::info("BRIDGE ONLINE");
         entries.clear();
         counter++;
     }
