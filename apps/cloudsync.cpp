@@ -7,6 +7,7 @@
 #include "mqtt/async_client.h"
 #include "dbinterface.hpp"
 #include "parseconfig.hpp"
+#include "utils.hpp"
 
 //Ad $SYS/broker/connection
 
@@ -39,6 +40,8 @@ class syncCallback : public virtual mqtt::callback,
     mqtt::async_client &client_;
     mqtt::connect_options &connectOptions_;
     connection_sublistener subListener_{"HelloWOrld"};
+    std::shared_ptr<dbinterface> db;
+    dbentry_t *entry_cursor;
 
     void delivery_complete(mqtt::delivery_token_ptr token) override {
         std::printf("MSG delivery complete\n");
@@ -78,10 +81,15 @@ class syncCallback : public virtual mqtt::callback,
     }
 
 public:
-    syncCallback(mqtt::async_client &client, mqtt::connect_options &connectOptions)
+    syncCallback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
+                 std::shared_ptr<dbinterface> dbinterface)
             : client_(client),
-              connectOptions_(connectOptions
-              ), subListener_("SubListener") {};
+              connectOptions_(connectOptions),
+              subListener_("SubListener"), db(dbinterface) {};
+
+    void setDbEntry(dbentry_t *dbentry) {
+        this->entry_cursor = dbentry;
+    }
 };
 
 int main() {
@@ -93,15 +101,16 @@ int main() {
         exit(1);
     }
 
-    std::unique_ptr<dbinterface> db;
+    std::shared_ptr<dbinterface> db;
+
+    mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
 
     switch (cfg.get_db_type()) {
         case DB_TYPE_SQLITE:
-            db = std::make_unique<dbinterface_sqlite>();
+            db = std::make_shared<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            mongocxx::instance instance{};
-            db = std::make_unique<dbinterface_mongodb>();
+            db = std::make_shared<dbinterface_mongodb>();
             break;
     }
 
@@ -110,7 +119,7 @@ int main() {
     connOpts.set_clean_session(true);
     connOpts.set_user_name("admin");
     connOpts.set_password("coolrobot");
-    syncCallback callback{asyncClient, connOpts};
+    syncCallback callback{asyncClient, connOpts, db};
     asyncClient.set_callback(callback);
 
     try {
@@ -124,7 +133,13 @@ int main() {
     std::vector<dbentry_t> entries;
     while (is_connected) {
         try {
-            db->getAllMeasurements(entries);
+            db->getAllMeasurements(entries, true);
+            for (auto &entry: entries) {
+                mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
+                callback.setDbEntry(&entry);
+                auto tok = asyncClient.publish(pubmsg);
+                db->setSyncedFlag(entry.id, true);
+            }
         } catch (std::exception &e) {
             std::printf("Error occured: ");
             std::cout << e.what() << std::endl;

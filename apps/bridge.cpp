@@ -52,7 +52,7 @@ int main() {
         int c = getchar();
         switch (c) {
             case 'l':
-                dbinterface.getAllMeasurements(entries);
+                dbinterface.getAllMeasurements(entries, true);
                 for (auto &entry : entries) {
                     std::printf("top: %.20s... | data: %.20s...\n", entry.topic.c_str(), entry.data.c_str());
                 }

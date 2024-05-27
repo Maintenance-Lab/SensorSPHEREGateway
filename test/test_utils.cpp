@@ -7,3 +7,10 @@ TEST(UtilsTests, GetMACFromTopic) {
     std::string ret = getMACFromTopic(test1);
     ASSERT_STREQ(test1Expected.c_str(), ret.c_str());
 }
+
+TEST(UtilsTests, GetBridge) {
+    std::string test1 = "data/FF:FF:FF:FF:FF:FF/msg";
+    std::string test1Expected = "bridge/FF:FF:FF:FF:FF:FF/msg";
+    std::string ret = getBridgeTopic(test1);
+    ASSERT_STREQ(test1Expected.c_str(), ret.c_str());
+}

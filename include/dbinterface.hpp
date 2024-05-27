@@ -11,6 +11,7 @@
 #include <mongocxx/uri.hpp>
 
 typedef struct dbentry {
+    std::string id;
     std::string topic;
     std::string data;
 } dbentry_t;
@@ -20,7 +21,8 @@ private:
 public:
     virtual void initDB() = 0;
     virtual void addData(const std::string& topic, const std::string& data) = 0;
-    virtual void getAllMeasurements(std::vector<dbentry_t> &entries) = 0;
+    virtual void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
+    virtual void setSyncedFlag(const std::string &objid, bool value) = 0;
     virtual void clearMeasurements() = 0;
     virtual void close() = 0;
     virtual ~dbinterface() = default;
@@ -36,7 +38,9 @@ public:
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements(std::vector<dbentry_t> &entries) override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+    void setSyncedFlag(const std::string &objid, bool value) override;
 
     void clearMeasurements() override;
 
@@ -62,7 +66,9 @@ public:
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements(std::vector<dbentry_t> &entries) override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+    void setSyncedFlag(const std::string &objid, bool value) override;
 
     void clearMeasurements() override;
 
