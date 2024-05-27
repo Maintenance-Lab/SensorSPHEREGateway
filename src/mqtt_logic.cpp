@@ -163,9 +163,9 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     std::cout << "Message arrived" << std::endl;
     std::cout << "\ttopic: '" << msg->get_topic() << "'" << std::endl;
     std::cout << "\tpayload: '" << msg->to_string() << "'\n" << std::endl;
-    if (dbinterface_ != nullptr) {
+    if (db != nullptr) {
         std::cout << "Writing to db\n";
-        dbinterface_->addData(msg->get_topic(), msg->to_string());
+        db->addData(msg->get_topic(), msg->to_string());
     } else {
         std::cout << "No db, not updating db\n";
     }
