@@ -2,6 +2,7 @@
 #include <string>
 
 #include "toml++/toml.hpp"
+#include "spdlog/spdlog.h"
 
 #include "parseconfig.hpp"
 
@@ -13,14 +14,14 @@ config::config(const std::string &config_filepath) {
     auto db_type_str = bridge_table["database"].value<std::string>();
     if (db_type_str.has_value()) {
         if (db_type_str.value() == "mongodb") {
-            std::printf("database: mongodb\n");
+            spdlog::info("configuration | database: mongodb");
             db_type = DB_TYPE_MONGODB;
         } else if (db_type_str.value() == "sqlite") {
-            std::printf("database: sqlite\n");
+            spdlog::info("configuration | database: sqlite");
             db_type = DB_TYPE_SQLITE;
         }
     } else {
-        std::printf("database: none configured, using default mongodb\n");
+        spdlog::info("configuration | database: none configured, using default mongodb");
         db_type = DB_TYPE_MONGODB;
     }
 
@@ -36,6 +37,7 @@ config::config(const std::string &config_filepath) {
     // Get synchronization interval
     auto sync_interval_seconds = cloudsync_table["sync_interval_seconds"].value<int>();
     if (sync_interval_seconds.has_value()) {
+        spdlog::info("configuration | sync interval: {}", sync_interval_seconds.value());
         this->sync_interval = sync_interval_seconds.value();
     } else {
         this->sync_interval = 10;

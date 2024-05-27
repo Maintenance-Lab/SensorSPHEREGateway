@@ -46,6 +46,13 @@ cmake --build . -j3
 sudo cmake --build . --target install
 ```
 
+The project uses the spdlog library for logging:
+```bash 
+git clone https://github.com/gabime/spdlog.git
+cd spdlog && mkdir build && cd build
+cmake .. && make -j && sudo make install
+```
+
 The device the app runs on should also run the Mosquitto MQTT broker.
 For installing it on a ubuntu system, run the following commands:
 
