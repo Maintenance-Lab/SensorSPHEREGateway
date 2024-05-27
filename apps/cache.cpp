@@ -24,15 +24,11 @@ void sig_handler(int sig) {
 int main() {
     std::signal(SIGINT, sig_handler);
     std::string cfg_filepath{"config/examples/sensorshpere.conf"};
-
     config cfg(cfg_filepath);
-
     spdlog::set_level(spdlog::level::debug);
 
     std::shared_ptr<dbinterface> db;
-
     mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
-
     switch (cfg.get_db_type()) {
         case DB_TYPE_SQLITE:
             db = std::make_shared<dbinterface_sqlite>();
@@ -53,11 +49,9 @@ int main() {
     callback.setDBInterface(db);
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
-        std::cout << "Connecting to the MQTT server..." << std::flush;
         asyncClient.connect(connOpts, nullptr, callback);
     } catch (const mqtt::exception &exc) {
-        std::cerr << "\nERROR: Unable to connect to MQTT server: '"
-                << DFLT_ADDRESS << "'" << exc << std::endl;
+        spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
     }
     std::vector<dbentry_t> entries;
@@ -72,6 +66,6 @@ int main() {
         }
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
-    std::cout << "EXIT" << std::endl;
+    spdlog::info("EXITING");
     return 0;
 }
