@@ -3,6 +3,7 @@
 mkdir -p external/libs
 pushd external/libs || exit
 
+# Install paho.mqtt.cpp mqtt library
 git clone https://github.com/eclipse/paho.mqtt.cpp
 pushd paho.mqtt.cpp || echo "Could not enter ~/paho.mqtt.cpp"
 git checkout v1.3.x
@@ -12,6 +13,7 @@ sudo cmake --build build/ --target install
 sudo ldconfig
 popd || exit
 
+# Install mongodb C++ driver
 git clone https://github.com/mongodb/mongo-cxx-driver.git
 pushd mongo-cxx-driver || echo "Could not enter ~/mongo-cxx-driver"
 git checkout releases/v3.10
@@ -21,6 +23,7 @@ cmake --build . -j3
 sudo cmake --build . --target install
 popd || exit
 
+# Install spdlog logging library
 git clone https://github.com/gabime/spdlog.git
 pushd spdlog || echo "Could not enter ~/spdlog"
 cmake -S . -B build
@@ -28,3 +31,4 @@ cmake --build build -j3
 popd || exit
 
 popd || exit
+
