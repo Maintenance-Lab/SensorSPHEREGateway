@@ -10,6 +10,12 @@
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
 
+typedef struct dbentry {
+    std::string id;
+    std::string topic;
+    std::string data;
+} dbentry_t;
+
 class dbinterface {
 private:
 public:
@@ -29,17 +35,19 @@ public:
     /**
      * @brief gets all measurements from the database
      */
-    virtual void getAllMeasurements() = 0;
+    virtual void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
 
     /**
      * @brief clears all of the measurements from the database
      */
+    virtual void setSyncedFlag(const std::string &objid, bool value) = 0;
     virtual void clearMeasurements() = 0;
 
     /**
      * @brief De-initializes the database and closes the connection
      */
     virtual void close() = 0;
+    virtual ~dbinterface() = default;
 };
 
 class dbinterface_sqlite : public dbinterface {
@@ -52,34 +60,45 @@ public:
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements() override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+    void setSyncedFlag(const std::string &objid, bool value) override;
 
     void clearMeasurements() override;
 
     void close() override;
+
+    ~dbinterface_sqlite() override {
+        close();
+    }
 };
 
 class dbinterface_mongodb : public dbinterface {
 private:
-    mongocxx::database &database1;
+    mongocxx::database database1;
+    mongocxx::client client;
 
 public:
-    dbinterface_mongodb(mongocxx::database &database) : database1(database) {};
+    dbinterface_mongodb() {
+        client = mongocxx::client(mongocxx::uri{});
+        database1 = client.database("sensorspheresensordata");
+    };
 
     void initDB() override;
 
     void addData(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements() override;
+    void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+    void setSyncedFlag(const std::string &objid, bool value) override;
 
     void clearMeasurements() override;
 
     void close() override;
-};
 
-typedef struct dbentry {
-    std::string topic;
-    std::string data;
-} dbentry_t;
+    ~dbinterface_mongodb() override {
+        this->close();
+    }
+};
 
 #endif  // DATABASE_HPP

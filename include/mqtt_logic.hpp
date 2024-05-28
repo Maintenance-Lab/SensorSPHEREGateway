@@ -67,7 +67,7 @@ class callback : public virtual mqtt::callback,
     mqtt::connect_options& connOpts_;
     // An action listener to display the result of actions.
     action_listener subListener_;
-    dbinterface *dbinterface_ = nullptr;
+    std::shared_ptr<dbinterface> db;
 
     void reconnect();
 
@@ -99,8 +99,8 @@ public:
      * @brief Set the database interface
      * @param dbinterface pointer to a object of a subclass of dbinterface
      */
-    void setDBInterface(dbinterface *dbinterface) {
-        this->dbinterface_ = dbinterface;
+    void setDBInterface(std::shared_ptr<dbinterface> ptr) {
+        this->db = ptr;
     }
 };
 

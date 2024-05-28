@@ -56,7 +56,7 @@ void dbinterface_sqlite::addData(const std::string &topic, const std::string &da
     sqlite3_free(errmsg);
 }
 
-void dbinterface_sqlite::getAllMeasurements() {
+void dbinterface_sqlite::getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {
     std::string get_data_query = "SELECT topic, data FROM measurements;";
     sqlite3_stmt *stmt;
     int rc = sqlite3_prepare_v2(this->sqlitedb, get_data_query.c_str(), -1, &stmt, nullptr);
@@ -97,4 +97,8 @@ void dbinterface_sqlite::clearMeasurements() {
 
 void dbinterface_sqlite::close() {
     sqlite3_close(sqlitedb);
+}
+
+void dbinterface_sqlite::setSyncedFlag(const std::string &objid, bool value) {
+    // TODO: Implement
 }

@@ -1,8 +1,7 @@
 #include "mqtt_logic.hpp"
 
 #include <iostream>
-
-void helloMqtt() { std::cout << "Hello, MQTT!" << std::endl; }
+#include <spdlog/spdlog.h>
 
 void mqtt_logic::set_options(std::string user_name, std::string password) {
     this->conn_opts = mqtt::connect_options_builder()
@@ -16,7 +15,7 @@ void mqtt_logic::set_options(std::string user_name, std::string password) {
 
 void mqtt_logic::connect() {
     if (cli == nullptr) {
-        std::cerr << "No client set, call `set_client()` before calling connect" << std::endl;
+        spdlog::error("No client set, call `set_client()` before calling connect");
         return;
     }
     this->stay_connected = true;
@@ -100,9 +99,9 @@ mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &p
         std::cout << "Connecting to the MQTT server..." << std::flush;
         cli.connect(connOpts, nullptr, cb);
     }
-    catch (const mqtt::exception& exc) {
+    catch (const mqtt::exception &exc) {
         std::cerr << "\nERROR: Unable to connect to MQTT server: '"
-                  <<  "localhost" << "'" << exc << std::endl;
+                  << "localhost" << "'" << exc << std::endl;
     }
 }
 
@@ -116,20 +115,14 @@ void mqtt_logic_async::start() {
 }
 
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
-    std::cout << name_ << " failure";
-    if (asyncActionToken.get_message_id() != 0)
-        std::cout << " for token: [" << asyncActionToken.get_message_id() << "]" << std::endl;
-    std::cout << std::endl;
+    spdlog::info("{} failure", name_);
 }
 
 void action_listener::on_success(const mqtt::token &asyncActionToken) {
-    std::cout << name_ << " success";
-    if (asyncActionToken.get_message_id() != 0)
-        std::cout << " for token: [" << asyncActionToken.get_message_id() << "]" << std::endl;
+    spdlog::info("{} success", name_);
     auto top = asyncActionToken.get_topics();
     if (top && !top->empty())
-        std::cout << "\ttoken topic: '" << (*top)[0] << "', ..." << std::endl;
-    std::cout << std::endl;
+        spdlog::info("\ttoken topic: '{}'", (*top)[0]);
 }
 
 void callback::reconnect() {
@@ -137,36 +130,32 @@ void callback::reconnect() {
     try {
         cli_.connect(connOpts_, nullptr, *this);
     } catch (const mqtt::exception &exc) {
-        std::cerr << "Error: " << exc.what() << std::endl;
-        exit(1);
+        spdlog::error("Reconnecting failed {}", exc.what());
     }
 }
 
 void callback::on_failure(const mqtt::token &tok) {
-    std::cout << "Connection attempt failed" << std::endl;
-    if (++nretry_ > 5)
+    spdlog::error("Connection attempt failed, reconnecting");
+    if (++nretry_ > 5) {
+        spdlog::error("All connection attempts failed, exiting");
         exit(1);
+    }
     reconnect();
 }
 
 void callback::connected(const std::string &cause) {
-    std::cout << "\nConnection success" << std::endl;
-    std::cout << "\nSubscribing to topic '" << TOPIC << "'\n"
-              << "\tfor client " << cli_.get_client_id()
-              << " using QoS" << QOS << "\n"
-              << "\nPress Q<Enter> to quit\n" << std::endl;
-
+    spdlog::info("Connection success");
     cli_.subscribe(TOPIC, QOS, nullptr, subListener_);
 }
 
 void callback::message_arrived(mqtt::const_message_ptr msg) {
-    std::cout << "Message arrived" << std::endl;
-    std::cout << "\ttopic: '" << msg->get_topic() << "'" << std::endl;
-    std::cout << "\tpayload: '" << msg->to_string() << "'\n" << std::endl;
-    if (dbinterface_ != nullptr) {
-        std::cout << "Writing to db\n";
-        dbinterface_->addData(msg->get_topic(), msg->to_string());
+    spdlog::debug("Message arrived");
+    spdlog::debug("\ttopic: '{}'", msg->get_topic());
+    spdlog::debug("\tpayload: '{}'", msg->to_string());
+    if (db != nullptr) {
+        spdlog::debug("Writing to db");
+        db->addData(msg->get_topic(), msg->to_string());
     } else {
-        std::cout << "No db, not updating db\n";
+        spdlog::error("No db, not updating db");
     }
 }

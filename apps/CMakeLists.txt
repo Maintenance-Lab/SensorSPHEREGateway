@@ -1,11 +1,12 @@
-add_executable(bridge bridge.cpp)
+add_executable(cache cache.cpp)
 target_link_libraries(
-        bridge PUBLIC
+        cache PUBLIC
         ${PAHO_CPP_LIB}
         pthread
         mqtt_logic
         sqlite3
         dbinterface
+		parseconfig
 )
 
 add_executable(gatewaycli gatewaycli.cpp)
@@ -24,16 +25,13 @@ target_link_libraries(
         mqtt_logic
 )
 
-add_executable(cloudsync cloudsync.cpp)
+add_executable(forward forward.cpp)
 target_link_libraries(
-        cloudsync PUBLIC
+        forward PUBLIC
         ${PAHO_CPP_LIB}
         paho-mqttpp3
         paho-mqtt3as
-)
-add_executable(readconfig readconfig.cpp)
-target_link_libraries(
-	readconfig PUBLIC
-	tomlplusplus::tomlplusplus
+		dbinterface
+		parseconfig
 )
 
