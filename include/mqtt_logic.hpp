@@ -57,6 +57,9 @@ public:
     action_listener(const std::string &name) : name_(name) {}
 };
 
+/**
+ * MQTT callback class for the mqtt callbackes used in `cache` app
+ */
 class callback : public virtual mqtt::callback,
                  public virtual mqtt::iaction_listener {
     // Counter for the number of connection retries
