@@ -34,3 +34,24 @@ The message is sent by the microcontroller, and parsed by the Gateway.
   ]
 }
 ```
+
+### Configuration messages
+
+The Gateway sends a message on the configuration topic.
+Based on this message, the microcontrollers start sampling and sending the data over mqtt.
+
+```json
+{
+  "read": [
+    {
+      "unit": "ENV3",
+      "variables": ["t", "hu"]
+    },
+    {
+      "unit": "IMU",
+      "variables": ["accX", "accY", "accZ", "temp"]
+    },
+    ...
+  ]
+}
+```
