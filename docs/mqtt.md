@@ -17,3 +17,20 @@ data/<MAC-ADDRESS>/cfg
 The microcontrollers need to send a message to the Gateway to make the available sensors known.
 This message should contain all the connected sensors, and their sample rates.
 The message is sent by the microcontroller, and parsed by the Gateway.
+
+```json
+{
+  "MAC": "<MAC-ADDRESS>",
+  "connected": [
+    {
+      "unit": "ENV3",
+      "variables": ["t", "hu", "te"]
+    },
+    {
+      "unit": "IMU",
+      "variables": ["accX", "accY", "accZ", "gyroX", "gyroY", "gyroZ", "temp"]
+    },
+    ...
+  ]
+}
+```

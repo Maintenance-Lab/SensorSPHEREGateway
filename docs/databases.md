@@ -15,7 +15,7 @@ The documents are structured like this:
   "topic": "data/<MAC-ADDRESS>/msg",
   "data": [
     {
-      "sensor": "ENVIII SHT30",
+      "sensor": "ENV3",
       "channel": 0,
       "data": {
         "t": 123456789,
