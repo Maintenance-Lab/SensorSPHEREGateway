@@ -74,3 +74,7 @@ cd SensorSPHEREGateway
 cmake -S . -B build
 cmake --build build
 ```
+
+### Technical documentation
+
+See the [docs](./docs) folder for technical details.
