@@ -56,14 +56,6 @@ int main() {
     }
     std::vector<dbentry_t> entries;
     while (loop) {
-        int c = getchar();
-        switch (c) {
-            case 'q':
-                loop = false;
-                break;
-            default:
-                break;
-        }
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     spdlog::info("EXITING");
