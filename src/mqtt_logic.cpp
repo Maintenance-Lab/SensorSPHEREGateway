@@ -3,8 +3,6 @@
 #include <iostream>
 #include <spdlog/spdlog.h>
 
-void helloMqtt() { std::cout << "Hello, MQTT!" << std::endl; }
-
 void mqtt_logic::set_options(std::string user_name, std::string password) {
     this->conn_opts = mqtt::connect_options_builder()
             .user_name(user_name)
