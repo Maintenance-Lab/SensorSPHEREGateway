@@ -7,8 +7,8 @@ Type=simple
 Restart=always
 RestartSec=30
 User=maintenance
-WorkingDirectory=/home/maintenance/sensorspheregateway/
-ExecStart=/home/maintenance/sensorspheregateway/build/apps/forward
+WorkingDirectory=/etc/sensorsphere/
+ExecStart=/usr/local/bin/forward
 
 [Install]
 WantedBy=multi-user.target

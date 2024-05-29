@@ -23,7 +23,7 @@ void sig_handler(int sig) {
 
 int main() {
     std::signal(SIGINT, sig_handler);
-    std::string cfg_filepath{"config/examples/sensorshpere.conf"};
+    std::string cfg_filepath{"/etc/sensorsphere/sensorsphere.conf"};
     config cfg(cfg_filepath);
     spdlog::set_level(spdlog::level::debug);
 

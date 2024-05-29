@@ -92,7 +92,7 @@ public:
 };
 
 int main() {
-    std::string cfg_filepath{"config/examples/sensorshpere.conf"};
+    std::string cfg_filepath{"/etc/sensorsphere/sensorsphere.conf"};
     config cfg(cfg_filepath);
 
     spdlog::set_level(spdlog::level::debug);

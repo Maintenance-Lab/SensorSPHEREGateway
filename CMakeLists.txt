@@ -32,4 +32,6 @@ install(
 install(FILES systemd/cache.service systemd/forward.service
 	DESTINATION "/etc/systemd/system/"
 )
-
+install(FILES config/examples/sensorsphere.conf
+	DESTINATION "/etc/sensorsphere/"
+)
