@@ -22,3 +22,14 @@ find_package(PahoMqttCpp REQUIRED)
 add_subdirectory(test/)
 add_subdirectory(apps/)
 add_subdirectory(src/)
+
+include(GNUInstallDirs)
+
+install(
+	TARGETS cache forward
+	DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
+install(FILES systemd/cache.service systemd/forward.service
+	DESTINATION "/etc/systemd/system/"
+)
+
