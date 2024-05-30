@@ -109,11 +109,6 @@ int main(int argc, char *argv[]) {
 
     spdlog::set_level(spdlog::level::debug);
 
-    if (cfg.get_cloud_host().empty()) {
-        spdlog::error("Error: Cloud Sync App started, but no cloud host configured");
-        exit(1);
-    }
-
     std::shared_ptr<dbinterface> db;
 
     mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
