@@ -91,10 +91,6 @@ public:
     }
 };
 
-<<<<<<< HEAD
-int main() {
-    std::string cfg_filepath{"/etc/sensorsphere/sensorsphere.conf"};
-=======
 int main(int argc, char *argv[]) {
 
 	std::string cfg_filepath;
@@ -108,7 +104,6 @@ int main(int argc, char *argv[]) {
 		spdlog::error("Too many arguments");
 		return EXIT_FAILURE;
 	}
->>>>>>> main
     config cfg(cfg_filepath);
 	cfg.parse();
 
