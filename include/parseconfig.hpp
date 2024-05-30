@@ -2,21 +2,25 @@
 #define PARSECONFIG_HPP
 
 #include <string>
+#include <optional>
 
 typedef enum DB_TYPE {
     DB_TYPE_SQLITE,
     DB_TYPE_MONGODB,
 } DB_TYPE_E;
 
+const DB_TYPE_E DEFAULT_DB = DB_TYPE_MONGODB;
+const int DEFAULT_SYNC_INTERVAL = 10;
+
 class config {
-    DB_TYPE_E db_type = DB_TYPE_MONGODB;
+	const std::string config_filepath;
+    DB_TYPE_E db_type = DEFAULT_DB;
     std::optional<std::string> cloud_host_opt;
-    int sync_interval;
+    int sync_interval = DEFAULT_SYNC_INTERVAL;
 public:
     explicit config(const std::string &config_filepath);
 
-    DB_TYPE_E get_db_type() { return db_type; }
-
+	void parse(); DB_TYPE_E get_db_type() { return db_type; }
     std::string get_cloud_host() {
         if (cloud_host_opt.has_value())
             return cloud_host_opt.value();
@@ -26,6 +30,5 @@ public:
 
     int get_sync_interval() { return sync_interval; };
 };
-
 
 #endif
