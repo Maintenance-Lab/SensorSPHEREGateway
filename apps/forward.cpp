@@ -91,9 +91,21 @@ public:
     }
 };
 
-int main() {
-    std::string cfg_filepath{"config/examples/sensorshpere.conf"};
+int main(int argc, char *argv[]) {
+
+	std::string cfg_filepath;
+	if (argc == 1) {
+		cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
+		spdlog::warn("No config file given, using default {}", cfg_filepath);
+	} else if (argc == 2) {
+		cfg_filepath = std::string{argv[1]};
+		spdlog::info("Using config file {}", cfg_filepath);
+	} else {
+		spdlog::error("Too many arguments");
+		return EXIT_FAILURE;
+	}
     config cfg(cfg_filepath);
+	cfg.parse();
 
     spdlog::set_level(spdlog::level::debug);
 
