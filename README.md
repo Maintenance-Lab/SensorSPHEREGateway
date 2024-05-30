@@ -20,6 +20,15 @@ Use apt (or another package manager) to install the necessary dependencies.
 sudo apt install -y cmake build-essential gcc g++ make rsync libssl-dev git libsqlite3-0 libsqlite3-dev
 ```
 
+For convenience, an install script exists.
+It automatically downloads, compiles and installs the needed libraries to the system.
+To use:
+```bash
+sudo ./install_deps.sh
+```
+
+To do it manually, take the following steps:
+
 The project is built on top of the Paho MQTT C++ library.
 To install it, the Paho MQTT C library is needed.
 For further reference, check the [Paho MQTT C++ Github page](https://github.com/eclipse/paho.mqtt.cpp/tree/master).
@@ -67,12 +76,27 @@ sudo apt install mosquitto-clients
 
 ### Installing the project
 
-To install and compile the project, run the following commands:
+To install and compile the project, run the following commands on the target machine:
 ```bash
-git clone git@github.com:Maintenance-Lab/SensorSPHEREGateway.git
-cd SensorSPHEREGateway
+git clone git@github.com:Maintenance-Lab/SensorSPHEREGateway.git ~/sensorspheregateway
+cd sensorspheregateway
 cmake -S . -B build
-cmake --build build
+cmake --build build -j
+sudo ./install_project.sh
+sudo systemctl enable cache.service
+sudo systemctl enable forward.service
+```
+
+To check if the project ran correctly:
+``` bash
+sudo systemctl status cache
+sudo systemctl status forward
+```
+
+To check the output logs:
+```bash
+journalctl -u cache -f
+journalctl -u forward -f
 ```
 
 ### Technical documentation

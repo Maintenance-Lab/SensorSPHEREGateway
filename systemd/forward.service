@@ -1,0 +1,15 @@
+[Unit]
+Description=SensorSPHEREGateway forwarding service
+After=mongod.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=30
+User=maintenance
+WorkingDirectory=/etc/sensorsphere/
+ExecStart=/usr/local/bin/forward
+
+[Install]
+WantedBy=multi-user.target
+
