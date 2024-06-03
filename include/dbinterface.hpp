@@ -1,6 +1,7 @@
 #ifndef DATABASE_HPP
 #define DATABASE_HPP
 
+#include "mongocxx/collection-fwd.hpp"
 #include <iostream>
 #include <sqlite3.h>
 #include <string>
@@ -77,12 +78,9 @@ class dbinterface_mongodb : public dbinterface {
 private:
     mongocxx::database database1;
     mongocxx::client client;
-
+    std::string collectionName;
 public:
-    dbinterface_mongodb() {
-        client = mongocxx::client(mongocxx::uri{});
-        database1 = client.database("sensorspheresensordata");
-    };
+    dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName);
 
     void initDB(const std::string &bucketname) override;
 
