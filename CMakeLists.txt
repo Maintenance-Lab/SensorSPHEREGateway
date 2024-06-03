@@ -35,3 +35,6 @@ install(FILES systemd/cache.service systemd/forward.service
 install(FILES config/examples/sensorsphere.conf
 	DESTINATION "/etc/sensorsphere/"
 )
+install(CODE "message(\"-- Running `install_poject.sh`\")")
+install(CODE "execute_process(COMMAND install_project.sh)")
+
