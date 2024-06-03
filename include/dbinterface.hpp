@@ -22,7 +22,7 @@ public:
     /**
      * @brief Initialize the database and opens a connection
      */
-    virtual void initDB() = 0;
+    virtual void initDB(const std::string &bucketname) = 0;
 
     /**
      * @brief Add one data-entry to the database
@@ -56,7 +56,7 @@ private:
 
 public:
 
-    void initDB() override;
+    void initDB(const std::string &collection) override;
 
     void addData(const std::string &topic, const std::string &data) override;
 
@@ -84,7 +84,7 @@ public:
         database1 = client.database("sensorspheresensordata");
     };
 
-    void initDB() override;
+    void initDB(const std::string &bucketname) override;
 
     void addData(const std::string &topic, const std::string &data) override;
 

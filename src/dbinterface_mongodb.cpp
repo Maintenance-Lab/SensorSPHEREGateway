@@ -1,17 +1,33 @@
+#include "bsoncxx/builder/basic/kvp.hpp"
 #include "dbinterface.hpp"
+#include "spdlog/spdlog.h"
 
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/json.hpp>
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
 #include <cassert>
+#include <string>
 
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 using bsoncxx::type;
 
-void dbinterface_mongodb::initDB() {
+void dbinterface_mongodb::initDB(const std::string &bucketname) {
+	try {
+		database1.create_collection(bucketname,
+				make_document(
+					kvp("timeseries", make_document(
+							kvp("timefield", "timestamp"),
+							kvp("metafield", "metadata"),
+							kvp("granularity", "hours")
+							))
+					)
+				);
+	} catch (std::exception &e) {
+		spdlog::info("mongodb | creating collection {} failed", bucketname.c_str());
+	}
 }
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
