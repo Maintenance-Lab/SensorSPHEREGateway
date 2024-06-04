@@ -15,7 +15,7 @@ using namespace std;
 using namespace std::chrono;
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
-const std::string CLIENT_ID{"gateway"};
+const std::string CLIENT_ID{"cache"};
 atomic loop = true;
 
 void sig_handler(int sig) {
@@ -60,6 +60,7 @@ int main(int argc, char *argv[]) {
     connOpts.set_user_name("admin");
     connOpts.set_password("coolrobot");
 	connOpts.set_clean_session(true);
+	connOpts.set_automatic_reconnect(true);
     callback callback{asyncClient, connOpts};
     asyncClient.set_callback(callback);
     callback.setDBInterface(db);
@@ -74,16 +75,7 @@ int main(int argc, char *argv[]) {
     while (loop) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
-
-	try {
-		asyncClient.disconnect()->wait();
-		spdlog::info("Disconnected");
-	}
-	catch (const mqtt::exception& exc) {
-		spdlog::error("Disconnect exception: {}", exc.what());
-		return 1;
-	}
-
+	asyncClient.disconnect()->wait();
     spdlog::info("EXITING");
     return 0;
 }
