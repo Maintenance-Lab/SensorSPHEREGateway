@@ -1,17 +1,29 @@
+#include "bsoncxx/builder/basic/kvp.hpp"
+#include "bsoncxx/types-fwd.hpp"
 #include "dbinterface.hpp"
+#include "spdlog/spdlog.h"
 
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/json.hpp>
+#include <chrono>
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
 #include <cassert>
+#include <string>
 
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 using bsoncxx::type;
 
-void dbinterface_mongodb::initDB() {
+dbinterface_mongodb::dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName) {
+    client = mongocxx::client(mongocxx::uri{});
+    database1 = client.database(databaseName);
+    this->collectionName = std::string{collectionName};
+    spdlog::info("Created dbinterface_mongodb | database = {}", database1.name());
+}
+
+void dbinterface_mongodb::initDB(const std::string &bucketname) {
 }
 
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
@@ -21,17 +33,19 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
     );
     try {
         auto data_document = bsoncxx::from_json(data);
+        bsoncxx::types::b_date date(std::chrono::system_clock::now());
         document = make_document(
                 kvp("topic", topic),
                 kvp("data", data_document),
-                kvp("synced", false)
+                kvp("synced", false),
+                kvp("timestamp", date)
         );
         auto insert_one_result = collection.insert_one(document);
         assert(insert_one_result);
         auto doc_id = insert_one_result->inserted_id();
         assert(doc_id.type() == bsoncxx::type::k_oid);
     } catch (std::exception &e) {
-        std::cerr << "Could not parse JSON to document: " << e.what() << " Data not formatted correctly" << std::endl;
+        spdlog::error("Could not add data: {}", e.what());
     }
 }
 

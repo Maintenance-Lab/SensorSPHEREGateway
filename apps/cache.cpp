@@ -19,11 +19,13 @@ const std::string CLIENT_ID{"gateway"};
 atomic loop = true;
 
 void sig_handler(int sig) {
+	spdlog::info("Signal received: {}", sig);
     loop = false;
 }
 
 int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
+	std::signal(SIGTERM, sig_handler);
 	std::string cfg_filepath;
 	if (argc == 1) {
 		cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
@@ -46,9 +48,10 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>();
+            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "test");
             break;
     }
+	db->initDB("sensorsphere");
 
     // Create ASYNC client
     mqtt::async_client asyncClient(DFLT_ADDRESS, CLIENT_ID);
@@ -56,12 +59,13 @@ int main(int argc, char *argv[]) {
     connOpts.set_clean_session(true);
     connOpts.set_user_name("admin");
     connOpts.set_password("coolrobot");
+	connOpts.set_clean_session(true);
     callback callback{asyncClient, connOpts};
     asyncClient.set_callback(callback);
     callback.setDBInterface(db);
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
-        asyncClient.connect(connOpts, nullptr, callback);
+        asyncClient.connect(connOpts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
@@ -70,6 +74,16 @@ int main(int argc, char *argv[]) {
     while (loop) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
+
+	try {
+		asyncClient.disconnect()->wait();
+		spdlog::info("Disconnected");
+	}
+	catch (const mqtt::exception& exc) {
+		spdlog::error("Disconnect exception: {}", exc.what());
+		return 1;
+	}
+
     spdlog::info("EXITING");
     return 0;
 }

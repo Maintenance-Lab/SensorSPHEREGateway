@@ -118,7 +118,7 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>();
+            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "test");
             break;
     }
 

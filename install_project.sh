@@ -7,11 +7,12 @@ fi
 
 echo "Installing Unit files"
 
-cp systemd/cache.service /etc/systemd/system/
-cp systemd/forward.service /etc/systemd/system/
-
 echo "reloading daemons"
 systemctl daemon-reload
+
+echo "starting/restarting services"
+systemctl restart cache.service
+systemctl restart forward.service
 
 echo "Finished installing"
 

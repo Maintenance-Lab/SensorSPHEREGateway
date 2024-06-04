@@ -7,7 +7,7 @@
 #include "dbinterface.hpp"
 #include "utils.hpp"
 
-void dbinterface_sqlite::initDB() {
+void dbinterface_sqlite::initDB(const std::string &collection) {
     if (sqlite3_open("cache.db", &this->sqlitedb) != 0) {
         std::cerr << "Opening database failed" << std::endl;
     } else {
