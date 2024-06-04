@@ -165,7 +165,7 @@ int main(int argc, char *argv[]) {
                 callback.setDbEntry(&entry);
                 spdlog::info("client is connected {}", asyncClient.is_connected());
                 try {
-                    asyncClient.publish(pubmsg);
+                    asyncClient.publish(pubmsg)->wait();
                     db->setSyncedFlag(entry.id, true);
                 } catch (std::exception &e) {
                     spdlog::error("Could not publish: {}", e.what());
