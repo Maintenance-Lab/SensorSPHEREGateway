@@ -35,6 +35,4 @@ install(FILES systemd/cache.service systemd/forward.service
 install(FILES config/examples/sensorsphere.conf
 	DESTINATION "/etc/sensorsphere/"
 )
-install(CODE "message(\"-- Starting/restarting services\")")
-install(CODE "execute_process(COMMAND sudo systemctl daemon-reload)")
 
