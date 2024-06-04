@@ -5,11 +5,8 @@
 
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/json.hpp>
-#include <chrono>
 #include <mongocxx/client.hpp>
-#include <mongocxx/instance.hpp>
 #include <cassert>
-#include <string>
 
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_array;
@@ -68,10 +65,6 @@ void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries, bo
             dbentry.id = _id.get_oid().value.to_string();
         }
         entries.push_back(dbentry);
-    }
-    for (const dbentry &entry: entries) {
-        std::printf("_id: %s | topic: %.20s... | data: %.30s...\n", entry.id.c_str(), entry.topic.c_str(),
-                    entry.data.c_str());
     }
 }
 
