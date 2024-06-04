@@ -8,7 +8,7 @@
 
 void helloMqtt();
 
-const std::string TOPIC{"#"};
+const std::string TOPIC{"data/#"};
 const int QOS = 0;
 
 class mqtt_logic {
