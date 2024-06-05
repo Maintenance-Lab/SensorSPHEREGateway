@@ -164,7 +164,7 @@ int main(int argc, char *argv[]) {
             for (auto &entry: entries) {
                 mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
                 callback.setDbEntry(&entry);
-                spdlog::info("client is connected {}", asyncClient.is_connected());
+                spdlog::debug("client is connected {}", asyncClient.is_connected());
                 try {
                     asyncClient.publish(pubmsg)->wait();
                     db->setSyncedFlag(entry.id, true);
@@ -172,8 +172,6 @@ int main(int argc, char *argv[]) {
                     spdlog::error("Could not publish: {}", e.what());
                 }
             }
-
-            spdlog::info("BRIDGE ONLINE");
             entries.clear();
             counter++;
             std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
