@@ -109,6 +109,9 @@ int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
 
+    spdlog::set_level(spdlog::level::debug);
+	spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+
     std::string cfg_filepath;
     if (argc == 1) {
         cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
@@ -122,8 +125,6 @@ int main(int argc, char *argv[]) {
     }
     config cfg(cfg_filepath);
     cfg.parse();
-
-    spdlog::set_level(spdlog::level::debug);
 
     std::shared_ptr <dbinterface> db;
 

@@ -27,6 +27,8 @@ int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
 	std::signal(SIGTERM, sig_handler);
 	std::string cfg_filepath;
+    spdlog::set_level(spdlog::level::debug);
+	spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
 	if (argc == 1) {
 		cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
 		spdlog::warn("No config file given, using default {}", cfg_filepath);
@@ -39,7 +41,6 @@ int main(int argc, char *argv[]) {
 	}
     config cfg(cfg_filepath);
 	cfg.parse();
-    spdlog::set_level(spdlog::level::debug);
 
     std::shared_ptr<dbinterface> db;
     mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
