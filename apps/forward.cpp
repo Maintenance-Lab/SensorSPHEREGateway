@@ -46,9 +46,10 @@ class syncCallback : public virtual mqtt::callback,
     dbentry_t *entry_cursor;
 
     void delivery_complete(mqtt::delivery_token_ptr token) override {
-        spdlog::debug("MSG delivery complete");
-        spdlog::debug("\t Topic: {}", token->get_message()->get_topic().c_str());
-        spdlog::debug("\t Payload: {}", token->get_message()->get_payload_str().c_str());
+        spdlog::debug("Delivery complete: | topic: {}, payload: {}",
+				token->get_message()->get_topic().c_str(),
+				token->get_message()->get_payload_str().c_str()
+				);
     }
 
     void message_arrived(mqtt::const_message_ptr token) override {
