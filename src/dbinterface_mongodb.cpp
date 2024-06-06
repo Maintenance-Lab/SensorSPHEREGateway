@@ -68,28 +68,28 @@ void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries, bo
 
 void dbinterface_mongodb::getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) {
     auto collection = database1.collection(collectionName);
-	for (int i = 0; i < batchSize; i++) {
-		auto doc_result = onlyUnsynced ? collection.find_one(make_document(kvp("synced", false))) : collection.find_one({});
-		if (doc_result.has_value()) {
-			auto doc = doc_result.value();
-			dbentry dbentry;
-			bsoncxx::document::element topic = doc["topic"];
-			bsoncxx::document::element data = doc["data"];
-			bsoncxx::document::element _id = doc["_id"];
-			if (topic && topic.type() == type::k_string) {
-				dbentry.topic = std::string(topic.get_string().value);
-			}
-			if (data && data.type() == type::k_document) {
-				dbentry.data = std::string(bsoncxx::to_json(data.get_document().view()));
-			}
-			if (_id && _id.type() == type::k_oid) {
-				dbentry.id = _id.get_oid().value.to_string();
-			}
-			entries.push_back(dbentry);
-		} else {
-			break;
-		}
-	}
+    auto cursor_all = onlyUnsynced
+		? collection.find(make_document(kvp("synced", false)), mongocxx::options::find{}.limit(batchSize))
+		: collection.find({}, mongocxx::options::find{}.limit(batchSize));
+
+	// TODO: Refactor for-loop into function
+    for (auto doc: cursor_all) {
+        // Do something with doc
+        dbentry dbentry;
+        bsoncxx::document::element topic = doc["topic"];
+        bsoncxx::document::element data = doc["data"];
+        bsoncxx::document::element _id = doc["_id"];
+        if (topic && topic.type() == type::k_string) {
+            dbentry.topic = std::string(topic.get_string().value);
+        }
+        if (data && data.type() == type::k_document) {
+            dbentry.data = std::string(bsoncxx::to_json(data.get_document().view()));
+        }
+        if (_id && _id.type() == type::k_oid) {
+            dbentry.id = _id.get_oid().value.to_string();
+        }
+        entries.push_back(dbentry);
+    }
 }
 
 void dbinterface_mongodb::clearMeasurements() {
