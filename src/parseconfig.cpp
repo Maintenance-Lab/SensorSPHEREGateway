@@ -41,5 +41,12 @@ void config::parse() {
 		this->sync_interval = sync_interval_seconds.value();
 	} 
 	spdlog::info("configuration | sync interval: {}", sync_interval_seconds.value());
+	
+	// Get synchronization batch size
+	auto sync_batch_size = cloudsync_table["batch_size"].value<int>();
+	if (sync_batch_size.has_value()) {
+		this->sync_batch_size = sync_batch_size.value();
+	}
+	spdlog::info("configuration | sync batch size: {}", sync_interval_seconds.value());
 }
 
