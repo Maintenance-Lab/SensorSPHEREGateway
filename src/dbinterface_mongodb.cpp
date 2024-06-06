@@ -86,6 +86,8 @@ void dbinterface_mongodb::getMeasurementBatch(std::vector<dbentry_t> &entries, i
 				dbentry.id = _id.get_oid().value.to_string();
 			}
 			entries.push_back(dbentry);
+		} else {
+			break;
 		}
 	}
 }
