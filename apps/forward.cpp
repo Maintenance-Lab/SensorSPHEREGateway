@@ -162,18 +162,27 @@ int main(int argc, char *argv[]) {
     std::vector <dbentry_t> entries;
     while (loop) {
         if (is_connected) {
-            db->getAllMeasurements(entries, true);
-            for (auto &entry: entries) {
-                mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
-                callback.setDbEntry(&entry);
-                spdlog::debug("client is connected {}", asyncClient.is_connected());
-                try {
-                    asyncClient.publish(pubmsg)->wait();
-                    db->setSyncedFlag(entry.id, true);
-                } catch (std::exception &e) {
-                    spdlog::error("Could not publish: {}", e.what());
-                }
-            }
+			while (true) {
+				entries.clear();
+				db->getMeasurementBatch(entries, cfg.get_sync_batch_size(), true);
+				if (entries.empty()) {
+					break;
+				} else {
+					spdlog::debug("Batch received, handling now");
+					for (auto &entry: entries) {
+						mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
+						callback.setDbEntry(&entry);
+						spdlog::debug("client is connected {}", asyncClient.is_connected());
+						try {
+							asyncClient.publish(pubmsg)->wait();
+							db->setSyncedFlag(entry.id, true);
+						} catch (std::exception &e) {
+							spdlog::error("Could not publish: {}", e.what());
+						}
+					}
+				}
+				entries.clear();
+			}
             entries.clear();
             counter++;
             std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
