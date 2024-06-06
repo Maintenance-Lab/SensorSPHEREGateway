@@ -9,7 +9,7 @@ protected:
             database1(client.database("sensorspheresensordata")),
             dbinterfaceMongodb(dbinterface_mongodb{"sensorspheresensordata", "test"}) {
         std::printf("Creating TestFixture\n");
-        dbinterfaceMongodb.initDB("test");
+        dbinterfaceMongodb.initDB();
     }
 
     mongocxx::instance instance; // This should be done only once.

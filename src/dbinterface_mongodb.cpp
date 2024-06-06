@@ -9,22 +9,20 @@
 #include <cassert>
 
 using bsoncxx::builder::basic::kvp;
-using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 using bsoncxx::type;
 
-dbinterface_mongodb::dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName) {
+dbinterface_mongodb::dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName)
+	: databaseName(databaseName), collectionName(collectionName) {}
+
+void dbinterface_mongodb::initDB() {
     client = mongocxx::client(mongocxx::uri{});
-    database1 = client.database(databaseName);
-    this->collectionName = std::string{collectionName};
+    database1 = std::move(client.database(databaseName));
     spdlog::info("Created dbinterface_mongodb | database = {}", database1.name());
 }
 
-void dbinterface_mongodb::initDB(const std::string &bucketname) {
-}
-
 void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
-    auto collection = database1.collection("test");
+    auto collection = database1.collection(collectionName);
     bsoncxx::view_or_value<bsoncxx::document::view, bsoncxx::document::value> document = bsoncxx::document::value(
             nullptr, 0, nullptr
     );
@@ -47,7 +45,7 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
 }
 
 void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {
-    auto collection = database1.collection("test");
+    auto collection = database1.collection(collectionName);
     auto cursor_all = onlyUnsynced ? collection.find(make_document(kvp("synced", false))) : collection.find({});
     for (auto doc: cursor_all) {
         // Do something with doc
@@ -77,7 +75,7 @@ void dbinterface_mongodb::close() {
 }
 
 void dbinterface_mongodb::setSyncedFlag(const std::string &objid, bool value) {
-    auto collection = database1.collection("test");
+    auto collection = database1.collection(collectionName);
     auto obj = collection.find_one(make_document(kvp("_id", bsoncxx::oid{objid})));
     if (obj.has_value()) {
         auto id = obj.value().view()["_id"];
@@ -87,6 +85,6 @@ void dbinterface_mongodb::setSyncedFlag(const std::string &objid, bool value) {
                               make_document(kvp("$set", make_document(kvp("synced", value)))));
         assert(update_result);  // Acknowledged writes return results.
     } else {
-        printf("setSyncedFlag | No obj found\n");
+		spdlog::error("setSyncedFlag | No obj found");
     }
 }
