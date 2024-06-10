@@ -1,6 +1,7 @@
 import sys
 import getopt
 import json
+import paho.mqtt.client as mqtt
 
 argument_list = sys.argv[1:]
 
@@ -43,5 +44,12 @@ json_data = json.dumps({
 
 print("JSON message:")
 print(json_data)
+
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, "gatewaycli", clean_session=True)
+client.username_pw_set("admin", "coolrobot")
+client.connect(client, 1883, 60)
+client.publish('cmd/cfg', payload=json_data, qos=0, retain=False)
+
+client.disconnect()
 
 print("")
