@@ -36,6 +36,11 @@ public:
      */
     virtual void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
 
+	/**
+	 * @brief gets a batch of measurements from the database
+	 */
+	virtual void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) = 0;
+
     /**
      * @brief clears all of the measurements from the database
      */
@@ -60,6 +65,8 @@ public:
     void addData(const std::string &topic, const std::string &data) override;
 
     void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+	void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
 
     void setSyncedFlag(const std::string &objid, bool value) override;
 
@@ -87,6 +94,8 @@ public:
     void addData(const std::string &topic, const std::string &data) override;
 
     void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+	void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
 
     void setSyncedFlag(const std::string &objid, bool value) override;
 
