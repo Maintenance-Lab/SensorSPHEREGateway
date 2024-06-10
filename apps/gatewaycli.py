@@ -7,7 +7,7 @@ options = "d:p:h:"
 options_long = ["device=", "parameters=", "host="]
 
 device = ""
-params = []
+sensors = []
 host = "localhost"
 
 try:
@@ -17,7 +17,10 @@ try:
             device = current_value
 
         elif current_argument in ("-p", "--parameters"):
-            params = current_value.split(",")
+            arg_value = current_value.split(":")
+            sensor_unit = arg_value[0]
+            sensor_params = arg_value[1].split(",")
+            sensors.append({'unit': sensor_unit, 'sensors': sensor_params})
 
         elif current_argument in ("-H", "--host"):
             host = current_value
@@ -26,9 +29,11 @@ except getopt.error as err:
     print(str(err))
 
 print("Device =", device)
-print("Requested Parameters =")
-for i in params:
-    print(i)
+print("Sensors =")
+for i in sensors:
+    print("\tsensor:", i['unit'])
+    for j in i['sensors']:
+        print("\t\tparameter:", j)
 print("Host =", host)
 
 print("")
