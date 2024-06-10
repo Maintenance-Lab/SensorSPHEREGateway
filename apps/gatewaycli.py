@@ -3,8 +3,8 @@ import getopt
 
 argument_list = sys.argv[1:]
 
-options = "d:p:"
-options_long = ["device=", "parameters="]
+options = "d:p:h:"
+options_long = ["device=", "parameters=", "host="]
 
 n = len(sys.argv)
 
@@ -19,6 +19,10 @@ try:
             params = current_value.split(",")
             for i in params:
                 print(i)
+
+        elif current_argument in ("-H", "--host"):
+            print("Host =", current_value)
+
 except getopt.error as err:
     print(str(err))
 
