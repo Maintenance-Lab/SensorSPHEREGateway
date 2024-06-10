@@ -160,11 +160,11 @@ int main(int argc, char *argv[]) {
 
     std::vector <dbentry_t> entries;
     while (loop) {
-        if (!is_connected) {
-            std::this_thread::sleep_for(std::chrono::seconds(20));
-			continue;
-		}
 		while (true) {
+            if (!is_connected) {
+                std::this_thread::sleep_for(std::chrono::seconds(20));
+                continue;
+            }
 			entries.clear();
 			db->getMeasurementBatch(entries, cfg.get_sync_batch_size(), true);
 			if (entries.empty()) {
