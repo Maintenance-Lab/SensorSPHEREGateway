@@ -1,5 +1,6 @@
 import sys
 import getopt
+import json
 
 argument_list = sys.argv[1:]
 
@@ -35,5 +36,12 @@ for i in sensors:
     for j in i['sensors']:
         print("\t\tparameter:", j)
 print("Host =", host)
+
+json_data = json.dumps({
+    "read": sensors
+}, indent=2)
+
+print("JSON message:")
+print(json_data)
 
 print("")
