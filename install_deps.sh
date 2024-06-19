@@ -28,6 +28,7 @@ git clone https://github.com/gabime/spdlog.git
 pushd spdlog || echo "Could not enter ~/spdlog"
 cmake -S . -B build
 cmake --build build -j3
+sudo cmake --build . --target install
 popd || exit
 
 popd || exit
