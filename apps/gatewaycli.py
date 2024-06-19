@@ -47,6 +47,9 @@ json_data = json.dumps({"read": sensors}, indent=2)
 print("JSON message:")
 print(json_data)
 
+topic = f"data/{device}/cfg"
+print("publishing on topic:", topic)
+
 
 def on_connect(client, userdata, flags, rc, properties):
     if rc == 0:
@@ -63,7 +66,7 @@ client = mqtt.Client(
 client.username_pw_set("admin", "coolrobot")
 client.on_connect = on_connect
 client.connect(host, 1883, 60)
-client.publish("cmd/cfg", payload=json_data, qos=0, retain=False)
+client.publish(topic=topic, payload=json_data, qos=0, retain=False)
 
 client.disconnect()
 
