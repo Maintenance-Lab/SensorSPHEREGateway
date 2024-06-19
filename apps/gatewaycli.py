@@ -1,7 +1,7 @@
 import sys
 import getopt
 import json
-import paho.mqtt.client as mqtt
+from paho.mqtt import client as mqtt
 
 argument_list = sys.argv[1:]
 
@@ -42,17 +42,28 @@ if not host:
 
 print("Host =", host)
 
-json_data = json.dumps({
-    "read": sensors
-}, indent=2)
+json_data = json.dumps({"read": sensors}, indent=2)
 
 print("JSON message:")
 print(json_data)
 
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, "gatewaycli", clean_session=True)
+
+def on_connect(client, userdata, flags, rc, properties):
+    if rc == 0:
+        print("Connected to MQTT Broker!")
+    else:
+        print("Failed to connect, return code %d\n", rc)
+
+
+client = mqtt.Client(
+    client_id="gatewaycli",
+    callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
+    clean_session=True,
+)
 client.username_pw_set("admin", "coolrobot")
-client.connect(client, 1883, 60)
-client.publish('cmd/cfg', payload=json_data, qos=0, retain=False)
+client.on_connect = on_connect
+client.connect(host, 1883, 60)
+client.publish("cmd/cfg", payload=json_data, qos=0, retain=False)
 
 client.disconnect()
 
