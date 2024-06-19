@@ -5,8 +5,23 @@ from paho.mqtt import client as mqtt
 
 argument_list = sys.argv[1:]
 
-options = "d:p:H:"
-options_long = ["device=", "parameters=", "host="]
+usage_msg = """Usage: python3 ./gatewaycli.py -H <host> -d <device MAC> -p <sensor unit>:<param>,... 
+
+-h, --help:
+    Prints this help message.
+-H, --host=<host>:
+    Specifies a host for the request to go to.
+    Defaults to "localhost".
+-d, --device=<device>:
+    Specifies the device by MAC address in format FF:FF:FF:FF:FF:FF.
+-p, --parameters=<sensor>:<parameter>,... :    
+    Specifies which sensorunit(<sensor>) will be read out,
+    Sensorunits and parameters are separated by ':'.
+    when multiple parameters are needed out, they are separated by ','.
+"""
+
+options = "d:p:H:h"
+options_long = ["device=", "parameters=", "host=", "help"]
 
 device = ""
 sensors = []
@@ -15,7 +30,12 @@ host = ""
 try:
     arguments, values = getopt.getopt(argument_list, options, options_long)
     for current_argument, current_value in arguments:
-        if current_argument in ("-d", "--device"):
+
+        if current_argument in ("-h", "--help"):
+            print(usage_msg)
+            exit(0)
+
+        elif current_argument in ("-d", "--device"):
             device = current_value
 
         elif current_argument in ("-p", "--parameters"):
