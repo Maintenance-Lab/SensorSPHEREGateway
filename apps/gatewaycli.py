@@ -5,12 +5,12 @@ import paho.mqtt.client as mqtt
 
 argument_list = sys.argv[1:]
 
-options = "d:p:h:"
+options = "d:p:H:"
 options_long = ["device=", "parameters=", "host="]
 
 device = ""
 sensors = []
-host = "localhost"
+host = ""
 
 try:
     arguments, values = getopt.getopt(argument_list, options, options_long)
@@ -22,7 +22,7 @@ try:
             arg_value = current_value.split(":")
             sensor_unit = arg_value[0]
             sensor_params = arg_value[1].split(",")
-            sensors.append({'unit': sensor_unit, 'sensors': sensor_params})
+            sensors.append({"unit": sensor_unit, "sensors": sensor_params})
 
         elif current_argument in ("-H", "--host"):
             host = current_value
@@ -33,9 +33,13 @@ except getopt.error as err:
 print("Device =", device)
 print("Sensors =")
 for i in sensors:
-    print("\tsensor:", i['unit'])
-    for j in i['sensors']:
+    print("\tsensor:", i["unit"])
+    for j in i["sensors"]:
         print("\t\tparameter:", j)
+
+if not host:
+    host = "localhost"
+
 print("Host =", host)
 
 json_data = json.dumps({
