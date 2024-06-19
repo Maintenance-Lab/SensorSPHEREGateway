@@ -5,7 +5,7 @@ from paho.mqtt import client as mqtt
 
 argument_list = sys.argv[1:]
 
-usage_msg = """Usage: python3 ./gatewaycli.py -H <host> -d <device MAC> -p <sensor unit>:<param>,... 
+usage_msg = f"""Usage: python3 {sys.argv[0]} -H <host> -d <device MAC> -p <sensor unit>:<param>,... 
 
 -h, --help:
     Prints this help message.
