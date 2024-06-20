@@ -3,6 +3,12 @@ import getopt
 import json
 from paho.mqtt import client as mqtt
 
+
+def print_verbose(*args, **kwargs):
+    if verbose is True:
+        print(*args, **kwargs)
+
+
 argument_list = sys.argv[1:]
 
 usage_msg = f"""Usage: python3 {sys.argv[0]} -H <host> -d <device MAC> -p <sensor unit>:<param>,... 
@@ -20,12 +26,13 @@ usage_msg = f"""Usage: python3 {sys.argv[0]} -H <host> -d <device MAC> -p <senso
     when multiple parameters are needed out, they are separated by ','.
 """
 
-options = "d:p:H:h"
-options_long = ["device=", "parameters=", "host=", "help"]
+options = "d:p:H:hv"
+options_long = ["device=", "parameters=", "host=", "help", "verbose"]
 
 device = ""
 sensors = []
 host = ""
+verbose = False
 
 try:
     arguments, values = getopt.getopt(argument_list, options, options_long)
@@ -47,6 +54,9 @@ try:
         elif current_argument in ("-H", "--host"):
             host = current_value
 
+        elif current_argument in ("-v", "--verbose"):
+            verbose = True
+
 except getopt.error as err:
     print(str(err))
 
@@ -64,11 +74,11 @@ print("Host =", host)
 
 json_data = json.dumps({"read": sensors}, indent=2)
 
-print("JSON message:")
-print(json_data)
+print_verbose("JSON message:")
+print_verbose(json_data)
 
 topic = f"data/{device}/cfg"
-print("publishing on topic:", topic)
+print_verbose("publishing on topic:", topic)
 
 
 def on_connect(client, userdata, flags, rc, properties):
