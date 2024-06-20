@@ -9,7 +9,7 @@ pushd paho.mqtt.cpp || echo "Could not enter ~/paho.mqtt.cpp"
 git checkout v1.3.x
 git submodule update --init --recursive
 cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
-sudo cmake --build build/ --target install
+sudo cmake --build build/ --target install -j3
 sudo ldconfig
 popd || exit
 
@@ -28,7 +28,7 @@ git clone https://github.com/gabime/spdlog.git
 pushd spdlog || echo "Could not enter ~/spdlog"
 cmake -S . -B build
 cmake --build build -j3
-sudo cmake --build . --target install
+sudo cmake --build build --target install
 popd || exit
 
 popd || exit
