@@ -6,7 +6,7 @@ if [ $# -ne 1 ]; then
   exit 1
 fi
 
-if mosquitto_pub --version; then
+if ! mosquitto_pub --version; then
   echo "mosquitto_pub found"
 else
   echo "no mosquitto_pub found"
