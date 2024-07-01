@@ -91,6 +91,8 @@ void dbinterface_sqlite::getAllMeasurements(std::vector<dbentry_t> &entries, boo
 
 }
 
+void dbinterface_sqlite::getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) {}
+
 void dbinterface_sqlite::clearMeasurements() {
 
 }

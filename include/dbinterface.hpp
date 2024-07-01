@@ -1,7 +1,6 @@
 #ifndef DATABASE_HPP
 #define DATABASE_HPP
 
-#include <iostream>
 #include <sqlite3.h>
 #include <string>
 
@@ -37,6 +36,11 @@ public:
      */
     virtual void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
 
+	/**
+	 * @brief gets a batch of measurements from the database
+	 */
+	virtual void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) = 0;
+
     /**
      * @brief clears all of the measurements from the database
      */
@@ -62,6 +66,8 @@ public:
 
     void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
 
+	void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
+
     void setSyncedFlag(const std::string &objid, bool value) override;
 
     void clearMeasurements() override;
@@ -77,18 +83,19 @@ class dbinterface_mongodb : public dbinterface {
 private:
     mongocxx::database database1;
     mongocxx::client client;
+    std::string databaseName;
+    std::string collectionName;
 
 public:
-    dbinterface_mongodb() {
-        client = mongocxx::client(mongocxx::uri{});
-        database1 = client.database("sensorspheresensordata");
-    };
+    dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName);
 
     void initDB() override;
 
     void addData(const std::string &topic, const std::string &data) override;
 
     void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+
+	void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
 
     void setSyncedFlag(const std::string &objid, bool value) override;
 

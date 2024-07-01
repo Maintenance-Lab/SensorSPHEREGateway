@@ -1,8 +1,8 @@
 #include <chrono>
+#include <csignal>
 #include <cstdlib>
 #include <iostream>
 #include <thread>
-#include <csignal>
 
 #include "mqtt/client.h"
 #include "spdlog/spdlog.h"
@@ -15,41 +15,44 @@ using namespace std;
 using namespace std::chrono;
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
-const std::string CLIENT_ID{"gateway"};
+const std::string CLIENT_ID{"cache"};
 atomic loop = true;
 
 void sig_handler(int sig) {
+    spdlog::info("Signal received: {}", sig);
     loop = false;
 }
 
 int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
-	
-	std::string cfg_filepath;
-	if (argc == 1) {
-		cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
-		spdlog::warn("No config file given, using default {}", cfg_filepath);
-	} else if (argc == 2) {
-		cfg_filepath = std::string{argv[1]};
-		spdlog::info("Using config file {}", cfg_filepath);
-	} else {
-		spdlog::error("Too many arguments");
-		return EXIT_FAILURE;
-	}
-    config cfg(cfg_filepath);
-	cfg.parse();
+    std::signal(SIGTERM, sig_handler);
+    std::string cfg_filepath;
     spdlog::set_level(spdlog::level::debug);
+    spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+    if (argc == 1) {
+        cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
+        spdlog::warn("No config file given, using default {}", cfg_filepath);
+    } else if (argc == 2) {
+        cfg_filepath = std::string{argv[1]};
+        spdlog::info("Using config file {}", cfg_filepath);
+    } else {
+        spdlog::error("Too many arguments");
+        return EXIT_FAILURE;
+    }
+    config cfg(cfg_filepath);
+    cfg.parse();
 
     std::shared_ptr<dbinterface> db;
-    mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
+    mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case DB_TYPE_SQLITE:
             db = std::make_shared<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>();
+            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
+    db->initDB();
 
     // Create ASYNC client
     mqtt::async_client asyncClient(DFLT_ADDRESS, CLIENT_ID);
@@ -57,28 +60,23 @@ int main(int argc, char *argv[]) {
     connOpts.set_clean_session(true);
     connOpts.set_user_name("admin");
     connOpts.set_password("coolrobot");
+    connOpts.set_clean_session(true);
+    connOpts.set_automatic_reconnect(true);
     callback callback{asyncClient, connOpts};
     asyncClient.set_callback(callback);
     callback.setDBInterface(db);
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
-        asyncClient.connect(connOpts, nullptr, callback);
+        asyncClient.connect(connOpts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
     }
     std::vector<dbentry_t> entries;
     while (loop) {
-        int c = getchar();
-        switch (c) {
-            case 'q':
-                loop = false;
-                break;
-            default:
-                break;
-        }
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
+    asyncClient.disconnect()->wait();
     spdlog::info("EXITING");
     return 0;
 }

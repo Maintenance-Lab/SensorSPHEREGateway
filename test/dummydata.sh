@@ -1,5 +1,11 @@
 #!/usr/bin/env sh
 
+if [ $# -ne 1 ]; then
+  echo "Error: two arguments required"
+  echo "Usage: ./dummydata.sh <host>"
+  exit 1
+fi
+
 if ! mosquitto_pub --version; then
   echo "mosquitto_pub found"
 else
@@ -7,7 +13,8 @@ else
   exit 1
 fi
 
-HOST="192.168.0.161"
+HOST="$1"
+echo "$HOST"
 USER_ID="FF:FF:FF:FF:FF:FF"
 TOPIC="data/$USER_ID/msg"
 USER="m5stack"

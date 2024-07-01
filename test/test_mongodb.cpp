@@ -7,7 +7,7 @@ protected:
             instance(mongocxx::instance()),
             client(mongocxx::client(mongocxx::uri{})),
             database1(client.database("sensorspheresensordata")),
-            dbinterfaceMongodb(dbinterface_mongodb{}) {
+            dbinterfaceMongodb(dbinterface_mongodb{"sensorspheresensordata", "test"}) {
         std::printf("Creating TestFixture\n");
         dbinterfaceMongodb.initDB();
     }

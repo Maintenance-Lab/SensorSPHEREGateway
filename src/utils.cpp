@@ -1,5 +1,5 @@
+#include <stdint.h>
 #include <string>
-#include <iostream>
 
 #include "utils.hpp"
 
@@ -11,6 +11,5 @@ std::string getMACFromTopic(const std::string &topic) {
 }
 
 std::string getBridgeTopic(const std::string &baseTopic) {
-    uint32_t first_slash = baseTopic.find('/');
-    return std::string{"bridge" + baseTopic.substr(first_slash, baseTopic.length() - first_slash)};
+    return std::string{"bridge/" + baseTopic};
 }

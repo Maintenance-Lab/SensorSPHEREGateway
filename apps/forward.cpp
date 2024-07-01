@@ -1,7 +1,7 @@
-#include <iostream>
 #include <atomic>
-
+#include <csignal>
 #include <cstdlib>
+#include <thread>
 #include <mongocxx/instance.hpp>
 #include <mongocxx/client.hpp>
 #include "mqtt/async_client.h"
@@ -13,7 +13,7 @@
 //Ad $SYS/broker/connection
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
-const std::string CLIENT_ID{"gateway"};
+const std::string CLIENT_ID{"forward"};
 const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
 const std::string TEST_TOPIC{"test/msg"};
 
@@ -41,13 +41,14 @@ class syncCallback : public virtual mqtt::callback,
     mqtt::async_client &client_;
     mqtt::connect_options &connectOptions_;
     connection_sublistener subListener_{"HelloWOrld"};
-    std::shared_ptr<dbinterface> db;
+    std::shared_ptr <dbinterface> db;
     dbentry_t *entry_cursor;
 
     void delivery_complete(mqtt::delivery_token_ptr token) override {
-        spdlog::debug("MSG delivery complete");
-        spdlog::debug("\t Topic: {}", token->get_message()->get_topic().c_str());
-        spdlog::debug("\t Payload: {}", token->get_message()->get_payload_str().c_str());
+        spdlog::debug("Delivery complete: | topic: {}, payload: {}",
+				token->get_message()->get_topic().c_str(),
+				token->get_message()->get_payload_str().c_str()
+				);
     }
 
     void message_arrived(mqtt::const_message_ptr token) override {
@@ -71,17 +72,22 @@ class syncCallback : public virtual mqtt::callback,
         }
     }
 
-    void on_success(const mqtt::token &asyncActionToken) override {
+    void connection_lost(const std::string &cause) override {
+        spdlog::debug("Connection LOST {}", cause);
+        client_.connect(connectOptions_);
+    }
 
+    void on_success(const mqtt::token &asyncActionToken) override {
+        spdlog::info("Success:");
     }
 
     void on_failure(const mqtt::token &asyncActionToken) override {
-        spdlog::error("Failed to connect");
+        spdlog::error("Failed:");
     }
 
 public:
     syncCallback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
-                 std::shared_ptr<dbinterface> dbinterface)
+                 std::shared_ptr <dbinterface> dbinterface)
             : client_(client),
               connectOptions_(connectOptions),
               subListener_("SubListener"), db(dbinterface) {};
@@ -91,25 +97,35 @@ public:
     }
 };
 
-int main(int argc, char *argv[]) {
+std::atomic loop = true;
 
-	std::string cfg_filepath;
-	if (argc == 1) {
-		cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
-		spdlog::warn("No config file given, using default {}", cfg_filepath);
-	} else if (argc == 2) {
-		cfg_filepath = std::string{argv[1]};
-		spdlog::info("Using config file {}", cfg_filepath);
-	} else {
-		spdlog::error("Too many arguments");
-		return EXIT_FAILURE;
-	}
-    config cfg(cfg_filepath);
-	cfg.parse();
+void sig_handler(int sig) {
+    spdlog::info("Signal received: {}", sig);
+    loop = false;
+}
+
+int main(int argc, char *argv[]) {
+    std::signal(SIGINT, sig_handler);
+    std::signal(SIGTERM, sig_handler);
 
     spdlog::set_level(spdlog::level::debug);
+	spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
 
-    std::shared_ptr<dbinterface> db;
+    std::string cfg_filepath;
+    if (argc == 1) {
+        cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
+        spdlog::warn("No config file given, using default {}", cfg_filepath);
+    } else if (argc == 2) {
+        cfg_filepath = std::string{argv[1]};
+        spdlog::info("Using config file {}", cfg_filepath);
+    } else {
+        spdlog::error("Too many arguments");
+        return EXIT_FAILURE;
+    }
+    config cfg(cfg_filepath);
+    cfg.parse();
+
+    std::shared_ptr <dbinterface> db;
 
     mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
 
@@ -118,44 +134,59 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>();
+            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "test");
             break;
     }
+	db->initDB();
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
     connOpts.set_clean_session(true);
     connOpts.set_user_name("admin");
     connOpts.set_password("coolrobot");
+    connOpts.set_automatic_reconnect(true);
+    connOpts.set_clean_session(true);
     syncCallback callback{asyncClient, connOpts, db};
     asyncClient.set_callback(callback);
 
     try {
         asyncClient.connect(connOpts, nullptr, callback);
+        spdlog::info("Connect succeeded");
     } catch (const mqtt::exception &exception) {
-        std::fprintf(stderr, "connect Failed: %s", exception.what());
+        spdlog::error("Initial connect Failed: {}", exception.what());
     }
 
     int counter = 0;
 
-    std::vector<dbentry_t> entries;
-    while (is_connected) {
-        try {
-            db->getAllMeasurements(entries, true);
-            for (auto &entry: entries) {
-                mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
-                callback.setDbEntry(&entry);
-                auto tok = asyncClient.publish(pubmsg);
-                db->setSyncedFlag(entry.id, true);
+    std::vector <dbentry_t> entries;
+    while (loop) {
+		while (true) {
+            if (!is_connected) {
+                std::this_thread::sleep_for(std::chrono::seconds(20));
+                continue;
             }
-        } catch (std::exception &e) {
-            std::printf("Error occured: ");
-            std::cout << e.what() << std::endl;
-        }
-        std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
-        spdlog::info("BRIDGE ONLINE");
-        entries.clear();
-        counter++;
+			entries.clear();
+			db->getMeasurementBatch(entries, cfg.get_sync_batch_size(), true);
+			if (entries.empty()) {
+				break;
+			} 
+			spdlog::debug("Batch received, handling now");
+			for (auto &entry: entries) {
+				mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
+				callback.setDbEntry(&entry);
+				spdlog::debug("client is connected {}", asyncClient.is_connected());
+				try {
+					asyncClient.publish(pubmsg)->wait();
+					db->setSyncedFlag(entry.id, true);
+				} catch (std::exception &e) {
+					spdlog::error("Could not publish: {}", e.what());
+				}
+			}
+			entries.clear();
+		}
+		entries.clear();
+		counter++;
+		std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
     }
     asyncClient.disconnect()->wait();
 }

@@ -149,11 +149,11 @@ void callback::connected(const std::string &cause) {
 }
 
 void callback::message_arrived(mqtt::const_message_ptr msg) {
-    spdlog::debug("Message arrived");
-    spdlog::debug("\ttopic: '{}'", msg->get_topic());
-    spdlog::debug("\tpayload: '{}'", msg->to_string());
+    spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
+			msg->get_topic(),
+			msg->to_string()
+			);
     if (db != nullptr) {
-        spdlog::debug("Writing to db");
         db->addData(msg->get_topic(), msg->to_string());
     } else {
         spdlog::error("No db, not updating db");
