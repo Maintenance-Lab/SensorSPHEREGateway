@@ -87,6 +87,11 @@ sudo systemctl enable cache.service
 sudo systemctl enable forward.service
 ```
 
+To build the project with unit-tests:
+```bash
+cmake -S . -B build -DENABLE_TESTS=ON
+```
+
 To check if the project ran correctly:
 ``` bash
 sudo systemctl status cache
