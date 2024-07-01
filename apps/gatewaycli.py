@@ -77,7 +77,7 @@ json_data = json.dumps({"read": sensors}, indent=2)
 print_verbose("JSON message:")
 print_verbose(json_data)
 
-topic = f"data/{device}/cfg"
+topic = f"cmd/cfg"
 print_verbose("publishing on topic:", topic)
 
 
