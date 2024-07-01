@@ -19,9 +19,14 @@ add_subdirectory(external/)
 
 find_package(PahoMqttCpp REQUIRED)
 
-add_subdirectory(test/)
 add_subdirectory(apps/)
 add_subdirectory(src/)
+
+option(ENABLE_TESTS "Compile unit-tests" OFF)
+message(STATUS "Compiling unit-tests: ${ENABLE_TESTS}")
+if (${ENABLE_TESTS})
+	add_subdirectory(test/)
+endif()
 
 include(GNUInstallDirs)
 
