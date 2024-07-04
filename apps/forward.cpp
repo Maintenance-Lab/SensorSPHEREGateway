@@ -11,6 +11,7 @@
 #include <mongocxx/instance.hpp>
 #include <spdlog/common.h>
 #include <thread>
+#include <vector>
 
 //Ad $SYS/broker/connection
 
@@ -107,11 +108,25 @@ void sig_handler(int sig) {
     loop = false;
 }
 
+void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<dbinterface> db, std::vector<dbentry_t> &entries) {
+    for (auto &entry: entries) {
+        if (!loop) break;
+        mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
+        spdlog::debug("client is connected {}", asyncClient.is_connected());
+        try {
+            asyncClient.publish(pubmsg)->wait();
+            db->setSyncedFlag(entry.id, true);
+        } catch (std::exception &e) {
+            spdlog::error("Could not publish: {}", e.what());
+        }
+    }
+}
+
 int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
 
-    spdlog::set_level(spdlog::level::info);
+    spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
 
     std::string cfg_filepath;
@@ -168,7 +183,7 @@ int main(int argc, char *argv[]) {
     while (loop) {
         spdlog::debug("Starting Loop");
         int entries_sent = 0;
-        while (true) {
+        while (loop) {
             if (!is_connected) {
                 std::this_thread::sleep_for(std::chrono::seconds(20));
                 continue;
@@ -178,19 +193,8 @@ int main(int argc, char *argv[]) {
             if (entries.empty()) {
                 break;
             }
-            entries_sent += entries.size();
+            forward_messages(asyncClient, db, entries);
             spdlog::debug("Batch received, handling now");
-            for (auto &entry: entries) {
-                mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
-                callback.setDbEntry(&entry);
-                spdlog::debug("client is connected {}", asyncClient.is_connected());
-                try {
-                    asyncClient.publish(pubmsg)->wait();
-                    db->setSyncedFlag(entry.id, true);
-                } catch (std::exception &e) {
-                    spdlog::error("Could not publish: {}", e.what());
-                }
-            }
             entries.clear();
         }
         entries.clear();
@@ -198,6 +202,7 @@ int main(int argc, char *argv[]) {
         delay_timepoint += std::chrono::seconds(cfg.get_sync_interval());
         std::this_thread::sleep_until(delay_timepoint);
         spdlog::info("Entries handled this interval: {}", entries_sent);
+        spdlog::debug("Starting Loop");
     }
     asyncClient.disconnect()->wait();
 }
