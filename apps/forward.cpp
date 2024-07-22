@@ -112,7 +112,7 @@ void sig_handler(int sig) {
 void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<db::dbinterface> db, std::vector<db::dbentry_t> &entries) {
     for (auto &entry: entries) {
         if (!loop) break;
-        mqtt::message_ptr pubmsg = mqtt::make_message(get_bridge_topic(entry.topic), entry.data, 1, false);
+        mqtt::message_ptr pubmsg = mqtt::make_message(utils::get_bridge_topic(entry.topic), entry.data, 1, false);
         spdlog::debug("client is connected {}", asyncClient.is_connected());
         try {
             asyncClient.publish(pubmsg)->wait();
