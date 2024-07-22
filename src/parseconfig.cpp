@@ -7,6 +7,8 @@
 
 #include "parseconfig.hpp"
 
+namespace ssphere::config {
+
 config::config(const std::string &config_filepath) : config_filepath{config_filepath} {}
 
 void config::parse() {
@@ -48,3 +50,5 @@ void config::parse() {
     }
     spdlog::info("configuration | sync batch size: {}", this->sync_batch_size);
 }
+
+}// namespace ssphere::config

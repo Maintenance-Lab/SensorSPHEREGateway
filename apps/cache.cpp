@@ -38,16 +38,16 @@ int main(int argc, char *argv[]) {
         spdlog::error("Too many arguments");
         return EXIT_FAILURE;
     }
-    config cfg(cfg_filepath);
+    config::config cfg(cfg_filepath);
     cfg.parse();
 
     std::shared_ptr<db::dbinterface> db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
-        case DB_TYPE_SQLITE:
+        case config::DB_TYPE_SQLITE:
             db = std::make_shared<db::dbinterface_sqlite>();
             break;
-        case DB_TYPE_MONGODB:
+        case config::DB_TYPE_MONGODB:
             db = std::make_shared<db::dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
