@@ -115,7 +115,7 @@ void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<dbinterfa
         spdlog::debug("client is connected {}", asyncClient.is_connected());
         try {
             asyncClient.publish(pubmsg)->wait();
-            db->setSyncedFlag(entry.id, true);
+            db->set_synced_flag(entry.id, true);
         } catch (std::exception &e) {
             spdlog::error("Could not publish: {}", e.what());
         }
@@ -156,7 +156,7 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
-    db->initDB();
+    db->init_db();
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
@@ -189,7 +189,7 @@ int main(int argc, char *argv[]) {
                 continue;
             }
             entries.clear();
-            db->getMeasurementBatch(entries, cfg.get_sync_batch_size(), true);
+            db->get_measurement_batch(entries, cfg.get_sync_batch_size(), true);
             if (entries.empty()) {
                 break;
             }

@@ -21,7 +21,7 @@ public:
     /**
      * @brief Initialize the database and opens a connection
      */
-    virtual void initDB() = 0;
+    virtual void init_db() = 0;
 
     /**
      * @brief Add one data-entry to the database
@@ -29,23 +29,23 @@ public:
      * @param topic The topic the data was published on as std::string&
      * @param data The raw data that was published on the topic as std::string&
      */
-    virtual void addData(const std::string& topic, const std::string& data) = 0;
+    virtual void add_data(const std::string &topic, const std::string &data) = 0;
 
     /**
      * @brief gets all measurements from the database
      */
-    virtual void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
+    virtual void get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
 
-	/**
+    /**
 	 * @brief gets a batch of measurements from the database
 	 */
-	virtual void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) = 0;
+    virtual void get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) = 0;
 
     /**
      * @brief clears all of the measurements from the database
      */
-    virtual void setSyncedFlag(const std::string &objid, bool value) = 0;
-    virtual void clearMeasurements() = 0;
+    virtual void set_synced_flag(const std::string &objid, bool value) = 0;
+    virtual void clear_measurements() = 0;
 
     /**
      * @brief De-initializes the database and closes the connection
@@ -59,18 +59,17 @@ private:
     sqlite3 *sqlitedb;
 
 public:
+    void init_db() override;
 
-    void initDB() override;
+    void add_data(const std::string &topic, const std::string &data) override;
 
-    void addData(const std::string &topic, const std::string &data) override;
+    void get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
 
-    void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+    void get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
 
-	void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
+    void set_synced_flag(const std::string &objid, bool value) override;
 
-    void setSyncedFlag(const std::string &objid, bool value) override;
-
-    void clearMeasurements() override;
+    void clear_measurements() override;
 
     void close() override;
 
@@ -89,17 +88,17 @@ private:
 public:
     dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName);
 
-    void initDB() override;
+    void init_db() override;
 
-    void addData(const std::string &topic, const std::string &data) override;
+    void add_data(const std::string &topic, const std::string &data) override;
 
-    void getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+    void get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
 
-	void getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
+    void get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
 
-    void setSyncedFlag(const std::string &objid, bool value) override;
+    void set_synced_flag(const std::string &objid, bool value) override;
 
-    void clearMeasurements() override;
+    void clear_measurements() override;
 
     void close() override;
 
@@ -108,4 +107,4 @@ public:
     }
 };
 
-#endif  // DATABASE_HPP
+#endif// DATABASE_HPP

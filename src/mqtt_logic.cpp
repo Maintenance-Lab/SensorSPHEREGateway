@@ -5,12 +5,12 @@
 
 void mqtt_logic::set_options(std::string user_name, std::string password) {
     this->conn_opts = mqtt::connect_options_builder()
-            .user_name(user_name)
-            .password(password)
-            .keep_alive_interval(std::chrono::seconds(20))
-            .automatic_reconnect(std::chrono::seconds(2), std::chrono::seconds(30))
-            .clean_session(false)
-            .finalize();
+                              .user_name(user_name)
+                              .password(password)
+                              .keep_alive_interval(std::chrono::seconds(20))
+                              .automatic_reconnect(std::chrono::seconds(2), std::chrono::seconds(30))
+                              .clean_session(false)
+                              .finalize();
 }
 
 void mqtt_logic::connect() {
@@ -55,7 +55,7 @@ void mqtt_logic::handle_messages(std::stop_token stoken) {
 
             // Echo all incoming messages on data/#
             std::cout << msg->get_topic() << ": " << msg->to_string() << std::endl;
-            dbinterface1->addData(msg->get_topic(), msg->to_string());
+            dbinterface1->add_data(msg->get_topic(), msg->to_string());
         }
     }
     std::cout << "Stopped mqtt_log::handle_messages" << std::endl;
@@ -98,10 +98,10 @@ mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &p
     try {
         std::cout << "Connecting to the MQTT server..." << std::flush;
         cli.connect(connOpts, nullptr, cb);
-    }
-    catch (const mqtt::exception &exc) {
+    } catch (const mqtt::exception &exc) {
         std::cerr << "\nERROR: Unable to connect to MQTT server: '"
-                  << "localhost" << "'" << exc << std::endl;
+                  << "localhost"
+                  << "'" << exc << std::endl;
     }
 }
 
@@ -150,11 +150,10 @@ void callback::connected(const std::string &cause) {
 
 void callback::message_arrived(mqtt::const_message_ptr msg) {
     spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
-			msg->get_topic(),
-			msg->to_string()
-			);
+                  msg->get_topic(),
+                  msg->to_string());
     if (db != nullptr) {
-        db->addData(msg->get_topic(), msg->to_string());
+        db->add_data(msg->get_topic(), msg->to_string());
     } else {
         spdlog::error("No db, not updating db");
     }

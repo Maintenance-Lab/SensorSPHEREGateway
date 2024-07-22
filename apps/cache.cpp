@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
-    db->initDB();
+    db->init_db();
 
     // Create ASYNC client
     mqtt::async_client async_client(DFLT_ADDRESS, CLIENT_ID);
