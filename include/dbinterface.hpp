@@ -34,12 +34,12 @@ public:
     /**
      * @brief gets all measurements from the database
      */
-    virtual void get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) = 0;
+    virtual void get_all_measurements(std::vector<dbentry_t> &entries, bool only_unsynced) = 0;
 
     /**
 	 * @brief gets a batch of measurements from the database
 	 */
-    virtual void get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) = 0;
+    virtual void get_measurement_batch(std::vector<dbentry_t> &entries, int batch_size, bool only_unsynced) = 0;
 
     /**
      * @brief clears all of the measurements from the database
@@ -63,9 +63,9 @@ public:
 
     void add_data(const std::string &topic, const std::string &data) override;
 
-    void get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+    void get_all_measurements(std::vector<dbentry_t> &entries, bool only_unsynced) override;
 
-    void get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
+    void get_measurement_batch(std::vector<dbentry_t> &entries, int batch_size, bool only_unsynced) override;
 
     void set_synced_flag(const std::string &objid, bool value) override;
 
@@ -82,8 +82,8 @@ class dbinterface_mongodb : public dbinterface {
 private:
     mongocxx::database database1;
     mongocxx::client client;
-    std::string databaseName;
-    std::string collectionName;
+    std::string database_name;
+    std::string collection_name;
 
 public:
     dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName);
@@ -92,9 +92,9 @@ public:
 
     void add_data(const std::string &topic, const std::string &data) override;
 
-    void get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) override;
+    void get_all_measurements(std::vector<dbentry_t> &entries, bool only_unsynced) override;
 
-    void get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) override;
+    void get_measurement_batch(std::vector<dbentry_t> &entries, int batch_size, bool only_unsynced) override;
 
     void set_synced_flag(const std::string &objid, bool value) override;
 
