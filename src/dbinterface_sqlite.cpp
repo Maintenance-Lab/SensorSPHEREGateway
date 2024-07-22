@@ -38,7 +38,7 @@ void dbinterface_sqlite::add_data(const std::string &topic, const std::string &d
     // std::string add_query = "INSERT INTO measurements(topic, data, macaddress) VALUES(\"" + topic + "\", \'" + data + R"(', "FF:FF:FF:FF:FF:FF"))";
     std::string add_query = fmt::format("INSERT INTO measurements(topic, data, macaddress) VALUES('{}', '{}', '{}')",
                                         topic, data,
-                                        getMACFromTopic(topic));
+                                        get_mac_from_topic(topic));
     std::printf("EXEC QUERY: %s\n", add_query.c_str());
 
     auto callback = [](void *data, int argc, char **argv, char **azColName) -> int {
