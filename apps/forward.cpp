@@ -1,14 +1,17 @@
+#include "dbinterface.hpp"
+#include "mqtt/async_client.h"
+#include "parseconfig.hpp"
+#include "spdlog/spdlog.h"
+#include "utils.hpp"
 #include <atomic>
+#include <chrono>
 #include <csignal>
 #include <cstdlib>
-#include <thread>
-#include <mongocxx/instance.hpp>
 #include <mongocxx/client.hpp>
-#include "mqtt/async_client.h"
-#include "dbinterface.hpp"
-#include "parseconfig.hpp"
-#include "utils.hpp"
-#include "spdlog/spdlog.h"
+#include <mongocxx/instance.hpp>
+#include <spdlog/common.h>
+#include <thread>
+#include <vector>
 
 //Ad $SYS/broker/connection
 
@@ -33,7 +36,8 @@ class connection_sublistener : public virtual mqtt::iaction_listener {
     }
 
 public:
-    explicit connection_sublistener(const std::string &name) : name_(name) {}
+    explicit connection_sublistener(const std::string &name) : name_(name) {
+    }
 };
 
 class syncCallback : public virtual mqtt::callback,
@@ -41,14 +45,13 @@ class syncCallback : public virtual mqtt::callback,
     mqtt::async_client &client_;
     mqtt::connect_options &connectOptions_;
     connection_sublistener subListener_{"HelloWOrld"};
-    std::shared_ptr <dbinterface> db;
+    std::shared_ptr<dbinterface> db;
     dbentry_t *entry_cursor;
 
     void delivery_complete(mqtt::delivery_token_ptr token) override {
         spdlog::debug("Delivery complete: | topic: {}, payload: {}",
-				token->get_message()->get_topic().c_str(),
-				token->get_message()->get_payload_str().c_str()
-				);
+                      token->get_message()->get_topic().c_str(),
+                      token->get_message()->get_payload_str().c_str());
     }
 
     void message_arrived(mqtt::const_message_ptr token) override {
@@ -87,10 +90,11 @@ class syncCallback : public virtual mqtt::callback,
 
 public:
     syncCallback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
-                 std::shared_ptr <dbinterface> dbinterface)
-            : client_(client),
-              connectOptions_(connectOptions),
-              subListener_("SubListener"), db(dbinterface) {};
+                 std::shared_ptr<dbinterface> dbinterface)
+        : client_(client),
+          connectOptions_(connectOptions),
+          subListener_("SubListener"), db(dbinterface) {
+          };
 
     void setDbEntry(dbentry_t *dbentry) {
         this->entry_cursor = dbentry;
@@ -104,12 +108,26 @@ void sig_handler(int sig) {
     loop = false;
 }
 
+void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<dbinterface> db, std::vector<dbentry_t> &entries) {
+    for (auto &entry: entries) {
+        if (!loop) break;
+        mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
+        spdlog::debug("client is connected {}", asyncClient.is_connected());
+        try {
+            asyncClient.publish(pubmsg)->wait();
+            db->setSyncedFlag(entry.id, true);
+        } catch (std::exception &e) {
+            spdlog::error("Could not publish: {}", e.what());
+        }
+    }
+}
+
 int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
 
     spdlog::set_level(spdlog::level::debug);
-	spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+    spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
 
     std::string cfg_filepath;
     if (argc == 1) {
@@ -125,19 +143,20 @@ int main(int argc, char *argv[]) {
     config cfg(cfg_filepath);
     cfg.parse();
 
-    std::shared_ptr <dbinterface> db;
+    std::shared_ptr<dbinterface> db;
 
-    mongocxx::instance instance{}; // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
+    mongocxx::instance instance{};
+    // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
 
     switch (cfg.get_db_type()) {
         case DB_TYPE_SQLITE:
             db = std::make_shared<dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "test");
+            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
-	db->initDB();
+    db->initDB();
 
     mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
     mqtt::connect_options connOpts;
@@ -158,35 +177,32 @@ int main(int argc, char *argv[]) {
 
     int counter = 0;
 
-    std::vector <dbentry_t> entries;
+    std::vector<dbentry_t> entries;
+    std::chrono::time_point<std::chrono::system_clock> delay_timepoint = std::chrono::system_clock::now();
+    delay_timepoint += std::chrono::seconds(cfg.get_sync_interval());
     while (loop) {
-		while (true) {
+        spdlog::debug("Starting Loop");
+        int entries_sent = 0;
+        while (loop) {
             if (!is_connected) {
                 std::this_thread::sleep_for(std::chrono::seconds(20));
                 continue;
             }
-			entries.clear();
-			db->getMeasurementBatch(entries, cfg.get_sync_batch_size(), true);
-			if (entries.empty()) {
-				break;
-			} 
-			spdlog::debug("Batch received, handling now");
-			for (auto &entry: entries) {
-				mqtt::message_ptr pubmsg = mqtt::make_message(getBridgeTopic(entry.topic), entry.data, 1, false);
-				callback.setDbEntry(&entry);
-				spdlog::debug("client is connected {}", asyncClient.is_connected());
-				try {
-					asyncClient.publish(pubmsg)->wait();
-					db->setSyncedFlag(entry.id, true);
-				} catch (std::exception &e) {
-					spdlog::error("Could not publish: {}", e.what());
-				}
-			}
-			entries.clear();
-		}
-		entries.clear();
-		counter++;
-		std::this_thread::sleep_for(std::chrono::seconds(cfg.get_sync_interval()));
+            entries.clear();
+            db->getMeasurementBatch(entries, cfg.get_sync_batch_size(), true);
+            if (entries.empty()) {
+                break;
+            }
+            forward_messages(asyncClient, db, entries);
+            spdlog::debug("Batch received, handling now");
+            entries.clear();
+        }
+        entries.clear();
+        counter++;
+        delay_timepoint += std::chrono::seconds(cfg.get_sync_interval());
+        std::this_thread::sleep_until(delay_timepoint);
+        spdlog::info("Entries handled this interval: {}", entries_sent);
+        spdlog::debug("Starting Loop");
     }
     asyncClient.disconnect()->wait();
 }

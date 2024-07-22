@@ -24,5 +24,5 @@ while true; do
   DUMMYDATA=$(od -An -N2 -d /dev/urandom)
   echo "Publishing data: '$DUMMYDATA', on topic '$TOPIC'"
   mosquitto_pub -h $HOST -t $TOPIC -m '{"dummysensor":'"$DUMMYDATA"'}' -u $USER -P $PASSWD -i $USER_ID
-  sleep 1
+  # sleep 1
 done
