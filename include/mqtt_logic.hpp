@@ -8,44 +8,8 @@
 
 using namespace ssphere;
 
-void helloMqtt();
-
 const std::string TOPIC{"data/#"};
 const int QOS = 0;
-
-class mqtt_logic {
-private:
-    std::string host;
-    std::string client_id;
-    const std::vector<std::string> TOPICS{"data/#", "ctrl/command"};
-    const std::vector<int> QOS{0, 0};
-    mqtt::client *cli = nullptr;
-    mqtt::connect_options conn_opts;
-    db::dbinterface *dbinterface1{};
-    bool stay_connected = false;
-    std::jthread thread;
-
-    // Main logic for handling the messages
-    void handle_messages(std::stop_token stoken);
-
-public:
-    void set_options(
-            std::string user_name,
-            std::string password);
-
-    void set_client(mqtt::client *client);
-
-    void set_db(db::dbinterface *dbinterface);
-
-    void connect();
-
-    // Start the thread for handling the messages (calls handle_messages() )
-    void start();
-
-    void stop();
-
-    mqtt_logic(mqtt::client *client);
-};
 
 class action_listener : public virtual mqtt::iaction_listener {
     std::string name_;
@@ -107,19 +71,6 @@ public:
     void setDBInterface(std::shared_ptr<db::dbinterface> ptr) {
         this->db = ptr;
     }
-};
-
-class mqtt_logic_async {
-private:
-    mqtt::async_client &cli;
-    mqtt::connect_options connOpts;
-    db::dbinterface_sqlite *dbinterface1 = nullptr;
-
-public:
-    mqtt_logic_async(const std::string &user, const std::string &passwd,
-                     db::dbinterface_sqlite *dbinterface, mqtt::async_client &cli);
-
-    void start();
 };
 
 #endif// MOSQUITTO_HPP
