@@ -1,10 +1,8 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
-#include <iostream>
 #include <thread>
 
-#include "mqtt/client.h"
 #include "spdlog/spdlog.h"
 
 #include "dbinterface.hpp"
