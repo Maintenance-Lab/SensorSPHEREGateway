@@ -12,6 +12,7 @@ using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_document;
 
+namespace ssphere::db {
 dbinterface_mongodb::dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName)
     : database_name(databaseName), collection_name(collectionName) {}
 
@@ -110,3 +111,4 @@ void dbinterface_mongodb::set_synced_flag(const std::string &objid, bool value) 
         spdlog::error("setSyncedFlag | No obj found");
     }
 }
+}// namespace ssphere::db

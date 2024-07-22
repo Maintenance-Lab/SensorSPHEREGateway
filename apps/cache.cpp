@@ -13,6 +13,7 @@
 
 using namespace std;
 using namespace std::chrono;
+using namespace ssphere;
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
 const std::string CLIENT_ID{"cache"};
@@ -42,14 +43,14 @@ int main(int argc, char *argv[]) {
     config cfg(cfg_filepath);
     cfg.parse();
 
-    std::shared_ptr<dbinterface> db;
+    std::shared_ptr<db::dbinterface> db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case DB_TYPE_SQLITE:
-            db = std::make_shared<dbinterface_sqlite>();
+            db = std::make_shared<db::dbinterface_sqlite>();
             break;
         case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
+            db = std::make_shared<db::dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
     db->init_db();
@@ -72,7 +73,7 @@ int main(int argc, char *argv[]) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
     }
-    std::vector<dbentry_t> entries;
+    std::vector<db::dbentry_t> entries;
     while (loop) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }

@@ -9,6 +9,7 @@
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
 
+namespace ssphere::db {
 typedef struct dbentry {
     std::string id;
     std::string topic;
@@ -106,5 +107,6 @@ public:
         this->close();
     }
 };
+}// namespace ssphere::db
 
 #endif// DATABASE_HPP

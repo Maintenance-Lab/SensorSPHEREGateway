@@ -3,6 +3,8 @@
 #include <iostream>
 #include <spdlog/spdlog.h>
 
+using namespace ssphere;
+
 void mqtt_logic::set_options(std::string user_name, std::string password) {
     this->conn_opts = mqtt::connect_options_builder()
                               .user_name(user_name)
@@ -78,7 +80,7 @@ mqtt_logic::mqtt_logic(mqtt::client *client) {
     this->set_client(client);
 }
 
-void mqtt_logic::set_db(dbinterface *dbinterface) {
+void mqtt_logic::set_db(db::dbinterface *dbinterface) {
     this->dbinterface1 = dbinterface;
 }
 
@@ -87,7 +89,7 @@ void mqtt_logic::start() {
 }
 
 mqtt_logic_async::mqtt_logic_async(const std::string &user, const std::string &passwd,
-                                   dbinterface_sqlite *dbinterface,
+                                   db::dbinterface_sqlite *dbinterface,
                                    mqtt::async_client &cli) : cli(cli),
                                                               dbinterface1(dbinterface) {
     connOpts.set_clean_session(false);
