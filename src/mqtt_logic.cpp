@@ -1,6 +1,5 @@
 #include "mqtt_logic.hpp"
 
-#include <iostream>
 #include <spdlog/spdlog.h>
 
 using namespace ssphere;
