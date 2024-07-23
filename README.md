@@ -1,9 +1,14 @@
 # SensorSPHEREGateway
 
 The SensorSPHEREGateway is part of the SensorSPHERE project.
+The SensorSPHERE is a project that automates data gathering, caching an synchronisation.  
+The SensorSPHERE consists of 3 main parts:
+* [SensorSPHERE Units](https://github.com/Maintenance-Lab/SensorSPHEREUnit)
+* SensorSPHERE Gateway
+* [SensorSPHERE Portal](https://github.com/Maintenance-Lab/SensorSPHEREPortal)
 
-It is the part of the SensorSPHERE that communicates with the SensorSPHEREUnits. 
-It gathers the sensor data from the Units, and stores it locally.
+The Gateway is the part of the SensorSPHERE that communicates with the SensorSPHEREUnits. 
+It gathers the sensor data from the Units, and caches it locally.
 When an internet connection is present, the data can be sent to a cloud database.
 The Gateway communicates with the Units, and tells them to start sending data.
 This way students can easily gather data for research purposes.
@@ -27,41 +32,6 @@ To use:
 sudo ./install_deps.sh
 ```
 
-To do it manually, take the following steps:
-
-The project is built on top of the Paho MQTT C++ library.
-To install it, the Paho MQTT C library is needed.
-For further reference, check the [Paho MQTT C++ Github page](https://github.com/eclipse/paho.mqtt.cpp/tree/master).
-
-After installing the C library, the C++ library can be installed
-
-```bash
-git clone https://github.com/eclipse/paho.mqtt.cpp
-cd paho.mqtt.cpp
-git checkout v1.3.x
-git submodule update --init --recursive
-cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
-sudo cmake --build build/ --target install
-sudo ldconfig
-```
-
-When using the mongodb database, the mongocxx driver should be installed:
-```bash
-git clone https://github.com/mongodb/mongo-cxx-driver.git && cd mongo-cxx-driver
-git checkout releases/v3.10
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
-cmake --build . -j3
-sudo cmake --build . --target install
-```
-
-The project uses the spdlog library for logging:
-```bash 
-git clone https://github.com/gabime/spdlog.git
-cd spdlog && mkdir build && cd build
-cmake .. && make -j && sudo make install
-```
-
 The device the app runs on should also run the Mosquitto MQTT broker.
 For installing it on a ubuntu system, run the following commands:
 
@@ -79,12 +49,17 @@ sudo apt install mosquitto-clients
 To install and compile the project, run the following commands on the target machine:
 ```bash
 git clone git@github.com:Maintenance-Lab/SensorSPHEREGateway.git ~/sensorspheregateway
-cd sensorspheregateway
+cd ~/sensorspheregateway
 cmake -S . -B build
 cmake --build build -j
-sudo ./install_project.sh
+sudo cmake --build build --target install
 sudo systemctl enable cache.service
 sudo systemctl enable forward.service
+```
+
+To build the project with unit-tests:
+```bash
+cmake -S . -B build -DENABLE_TESTS=ON
 ```
 
 To check if the project ran correctly:

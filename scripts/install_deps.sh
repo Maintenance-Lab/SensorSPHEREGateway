@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+if [ `id -u` -ne 0 ]; then
+    echo "run this script with sudo"
+    exit 1
+fi
+
 mkdir -p external/libs
 pushd external/libs || exit
 
