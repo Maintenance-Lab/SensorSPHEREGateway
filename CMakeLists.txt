@@ -6,6 +6,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project(sensorshpheregateway VERSION 1)
 
+link_directories(/usr/local/lib64/ /usr/local/lib/ /lib64/)
 include_directories(
 		include/
 		/usr/local/include/
