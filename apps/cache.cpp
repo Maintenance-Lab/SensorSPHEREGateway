@@ -1,10 +1,8 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
-#include <iostream>
 #include <thread>
 
-#include "mqtt/client.h"
 #include "spdlog/spdlog.h"
 
 #include "dbinterface.hpp"
@@ -13,6 +11,7 @@
 
 using namespace std;
 using namespace std::chrono;
+using namespace ssphere;
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
 const std::string CLIENT_ID{"cache"};
@@ -39,44 +38,44 @@ int main(int argc, char *argv[]) {
         spdlog::error("Too many arguments");
         return EXIT_FAILURE;
     }
-    config cfg(cfg_filepath);
+    config::config cfg(cfg_filepath);
     cfg.parse();
 
-    std::shared_ptr<dbinterface> db;
+    std::shared_ptr<db::dbinterface> db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
-        case DB_TYPE_SQLITE:
-            db = std::make_shared<dbinterface_sqlite>();
+        case config::DB_TYPE_SQLITE:
+            db = std::make_shared<db::dbinterface_sqlite>();
             break;
-        case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
+        case config::DB_TYPE_MONGODB:
+            db = std::make_shared<db::dbinterface_mongodb>("sensorspheresensordata", "measurements");
             break;
     }
-    db->initDB();
+    db->init_db();
 
     // Create ASYNC client
-    mqtt::async_client asyncClient(DFLT_ADDRESS, CLIENT_ID);
-    mqtt::connect_options connOpts;
-    connOpts.set_clean_session(true);
-    connOpts.set_user_name("admin");
-    connOpts.set_password("coolrobot");
-    connOpts.set_clean_session(true);
-    connOpts.set_automatic_reconnect(true);
-    callback callback{asyncClient, connOpts};
-    asyncClient.set_callback(callback);
+    mqtt::async_client async_client(DFLT_ADDRESS, CLIENT_ID);
+    mqtt::connect_options conn_opts;
+    conn_opts.set_clean_session(true);
+    conn_opts.set_user_name("admin");
+    conn_opts.set_password("coolrobot");
+    conn_opts.set_clean_session(true);
+    conn_opts.set_automatic_reconnect(true);
+    callback callback{async_client, conn_opts};
+    async_client.set_callback(callback);
     callback.setDBInterface(db);
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
-        asyncClient.connect(connOpts, nullptr, callback)->wait();
+        async_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
     }
-    std::vector<dbentry_t> entries;
+    std::vector<db::dbentry_t> entries;
     while (loop) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
-    asyncClient.disconnect()->wait();
+    async_client.disconnect()->wait();
     spdlog::info("EXITING");
     return 0;
 }

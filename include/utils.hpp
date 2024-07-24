@@ -3,8 +3,12 @@
 
 #include <string>
 
-std::string getMACFromTopic(const std::string &topic);
+namespace ssphere::utils {
 
-std::string getBridgeTopic(const std::string &baseTopic);
+std::string get_mac_from_topic(const std::string &topic);
 
-#endif //UTILS_HPP
+std::string get_bridge_topic(const std::string &baseTopic);
+
+}// namespace ssphere::utils
+
+#endif//UTILS_HPP

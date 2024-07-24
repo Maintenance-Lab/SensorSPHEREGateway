@@ -5,27 +5,27 @@
 
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/json.hpp>
-#include <mongocxx/client.hpp>
 #include <cassert>
+#include <mongocxx/client.hpp>
 
+using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_document;
-using bsoncxx::type;
 
+namespace ssphere::db {
 dbinterface_mongodb::dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName)
-	: databaseName(databaseName), collectionName(collectionName) {}
+    : database_name(databaseName), collection_name(collectionName) {}
 
-void dbinterface_mongodb::initDB() {
+void dbinterface_mongodb::init_db() {
     client = mongocxx::client(mongocxx::uri{});
-    database1 = std::move(client.database(databaseName));
+    database1 = std::move(client.database(database_name));
     spdlog::info("Created dbinterface_mongodb | database = {}", database1.name());
 }
 
-void dbinterface_mongodb::addData(const std::string &topic, const std::string &data) {
-    auto collection = database1.collection(collectionName);
+void dbinterface_mongodb::add_data(const std::string &topic, const std::string &data) {
+    auto collection = database1.collection(collection_name);
     bsoncxx::view_or_value<bsoncxx::document::view, bsoncxx::document::value> document = bsoncxx::document::value(
-            nullptr, 0, nullptr
-    );
+            nullptr, 0, nullptr);
     try {
         auto data_document = bsoncxx::from_json(data);
         bsoncxx::types::b_date date(std::chrono::system_clock::now());
@@ -33,8 +33,7 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
                 kvp("topic", topic),
                 kvp("data", data_document),
                 kvp("synced", false),
-                kvp("timestamp", date)
-        );
+                kvp("timestamp", date));
         auto insert_one_result = collection.insert_one(document);
         assert(insert_one_result);
         auto doc_id = insert_one_result->inserted_id();
@@ -44,8 +43,8 @@ void dbinterface_mongodb::addData(const std::string &topic, const std::string &d
     }
 }
 
-void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {
-    auto collection = database1.collection(collectionName);
+void dbinterface_mongodb::get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {
+    auto collection = database1.collection(collection_name);
     auto cursor_all = onlyUnsynced ? collection.find(make_document(kvp("synced", false))) : collection.find({});
     for (auto doc: cursor_all) {
         // Do something with doc
@@ -66,13 +65,13 @@ void dbinterface_mongodb::getAllMeasurements(std::vector<dbentry_t> &entries, bo
     }
 }
 
-void dbinterface_mongodb::getMeasurementBatch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) {
-    auto collection = database1.collection(collectionName);
+void dbinterface_mongodb::get_measurement_batch(std::vector<dbentry_t> &entries, int batchSize, bool onlyUnsynced) {
+    auto collection = database1.collection(collection_name);
     auto cursor_all = onlyUnsynced
-		? collection.find(make_document(kvp("synced", false)), mongocxx::options::find{}.limit(batchSize))
-		: collection.find({}, mongocxx::options::find{}.limit(batchSize));
+                              ? collection.find(make_document(kvp("synced", false)), mongocxx::options::find{}.limit(batchSize))
+                              : collection.find({}, mongocxx::options::find{}.limit(batchSize));
 
-	// TODO: Refactor for-loop into function
+    // TODO: Refactor for-loop into function
     for (auto doc: cursor_all) {
         // Do something with doc
         dbentry dbentry;
@@ -92,25 +91,24 @@ void dbinterface_mongodb::getMeasurementBatch(std::vector<dbentry_t> &entries, i
     }
 }
 
-void dbinterface_mongodb::clearMeasurements() {
-
+void dbinterface_mongodb::clear_measurements() {
 }
 
 void dbinterface_mongodb::close() {
-
 }
 
-void dbinterface_mongodb::setSyncedFlag(const std::string &objid, bool value) {
-    auto collection = database1.collection(collectionName);
+void dbinterface_mongodb::set_synced_flag(const std::string &objid, bool value) {
+    auto collection = database1.collection(collection_name);
     auto obj = collection.find_one(make_document(kvp("_id", bsoncxx::oid{objid})));
     if (obj.has_value()) {
         auto id = obj.value().view()["_id"];
         std::string _id_str = std::string{id.get_oid().value.to_string()};
-//        printf("setSyncedFlag | id: %s\n", _id_str.c_str());
+        //        printf("setSyncedFlag | id: %s\n", _id_str.c_str());
         auto update_result = collection.update_one(make_document(kvp("_id", bsoncxx::oid{objid})),
-                              make_document(kvp("$set", make_document(kvp("synced", value)))));
-        assert(update_result);  // Acknowledged writes return results.
+                                                   make_document(kvp("$set", make_document(kvp("synced", value)))));
+        assert(update_result);// Acknowledged writes return results.
     } else {
-		spdlog::error("setSyncedFlag | No obj found");
+        spdlog::error("setSyncedFlag | No obj found");
     }
 }
+}// namespace ssphere::db
