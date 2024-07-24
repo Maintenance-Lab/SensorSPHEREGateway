@@ -19,5 +19,5 @@ COPY . .
 RUN cmake -S . -B build
 RUN cmake --build build -j
 
-CMD ["./build/apps/cache"]
+CMD ["./scripts/docker_start.sh"]
 
