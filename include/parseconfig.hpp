@@ -21,6 +21,7 @@ class config {
     std::optional<std::string> cloud_host_opt;
     int sync_interval = DEFAULT_SYNC_INTERVAL;
     int sync_batch_size = DEFAULT_BATCH_SIZE;
+    std::string mongodb_conn_str;
 
 public:
     explicit config(const std::string &config_filepath);
@@ -36,6 +37,7 @@ public:
 
     int get_sync_interval() { return sync_interval; };
     int get_sync_batch_size() { return sync_batch_size; };
+    std::string get_mongodb_connstr() { return mongodb_conn_str; };
 };
 }// namespace ssphere::config
 #endif

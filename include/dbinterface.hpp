@@ -85,9 +85,10 @@ private:
     mongocxx::client client;
     std::string database_name;
     std::string collection_name;
+    std::string conn_str;
 
 public:
-    dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName);
+    dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName);
 
     void init_db() override;
 
