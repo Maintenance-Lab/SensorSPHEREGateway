@@ -11,8 +11,12 @@ services:
 
   mosquitto:
     image: eclipse-mosquitto
+    ports:
+      - '1883:1883'
     networks:
       - help
+    volumes:
+      - ./config/examples/mosquitto.conf:/etc/mosquitto/mosquitto.conf
 
   mongodb:
     image: mongo
