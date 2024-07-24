@@ -14,8 +14,8 @@ pushd paho.mqtt.cpp || echo "Could not enter ~/paho.mqtt.cpp"
 git checkout v1.3.x
 git submodule update --init --recursive
 cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
-sudo cmake --build build/ --target install -j3
-sudo ldconfig
+cmake --build build/ --target install -j3
+ldconfig
 popd || exit
 
 # Install mongodb C++ driver
@@ -25,7 +25,8 @@ git checkout releases/v3.10
 mkdir -p build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
 cmake --build . -j3
-sudo cmake --build . --target install
+cmake --build . --target install
+ldconfig
 popd || exit
 
 # Install spdlog logging library
@@ -33,7 +34,8 @@ git clone https://github.com/gabime/spdlog.git
 pushd spdlog || echo "Could not enter ~/spdlog"
 cmake -S . -B build
 cmake --build build -j3
-sudo cmake --build build --target install
+cmake --build build --target install
+ldconfig
 popd || exit
 
 popd || exit
