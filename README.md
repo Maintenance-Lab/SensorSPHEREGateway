@@ -29,7 +29,7 @@ For convenience, an install script exists.
 It automatically downloads, compiles and installs the needed libraries to the system.
 To use:
 ```bash
-sudo ./install_deps.sh
+sudo ./scripts/install_deps.sh
 ```
 
 The device the app runs on should also run the Mosquitto MQTT broker.
