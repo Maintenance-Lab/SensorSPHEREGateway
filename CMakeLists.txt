@@ -8,7 +8,7 @@ project(sensorspheregateway VERSION 1)
 
 link_directories(/usr/local/lib64/ /usr/local/lib/ /lib64/)
 include_directories(
-		include/
+		src/
 		/usr/local/include/
 		/usr/local/include/bsoncxx/v_noabi/
 		/usr/local/include/mongocxx/v_noabi/
