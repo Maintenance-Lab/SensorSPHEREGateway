@@ -35,10 +35,12 @@ install(
 	TARGETS cache forward
 	DESTINATION "${CMAKE_INSTALL_BINDIR}"
 )
-install(FILES systemd/cache.service systemd/forward.service
+install(FILES systemd/cache.service systemd/forward.service systemd/hotspot.service
 	DESTINATION "/etc/systemd/system/"
 )
 install(FILES config/examples/sensorsphere.conf
 	DESTINATION "/etc/sensorsphere/"
 )
-
+install(FILES scripts/hotspot.sh
+	DESTINATION "/etc/sensorsphere/"
+)

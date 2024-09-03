@@ -1,0 +1,8 @@
+[Unit]
+Description=Hotspot Initialization
+
+[Service]
+ExecStart=/etc/sensorsphere/hotspot.sh
+
+[Install]
+WantedBy=multiuser.target
