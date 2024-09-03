@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<db::dbinterface_sqlite>();
             break;
         case config::DB_TYPE_MONGODB:
-            db = std::make_shared<db::dbinterface_mongodb>("sensorspheresensordata", "measurements");
+            db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
             break;
     }
     db->init_db();

@@ -49,6 +49,14 @@ void config::parse() {
         this->sync_batch_size = sync_batch_size.value();
     }
     spdlog::info("configuration | sync batch size: {}", this->sync_batch_size);
+
+    // Get MONGODB Config TABLE
+    auto database_mongodb_table = config["database"]["mongodb"];
+    auto mongdo_uri = database_mongodb_table["uri"].value<std::string>();
+    if (mongdo_uri.has_value()) {
+        this->mongodb_conn_str = mongdo_uri.value_or("localhost");
+    }
+    spdlog::info("configuration | mongodb connection uri: {}", this->mongodb_conn_str);
 }
 
 }// namespace ssphere::config

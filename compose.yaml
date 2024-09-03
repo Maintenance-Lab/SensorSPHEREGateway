@@ -1,0 +1,30 @@
+services:
+  sensorsphere:
+    build: .
+    depends_on:
+      - mongodb
+      - mosquitto
+    restart:
+      always
+    networks:
+      - help
+
+  mosquitto:
+    image: eclipse-mosquitto
+    ports:
+      - '1883:1883'
+    networks:
+      - help
+    volumes:
+      - ./config/examples/mosquitto.conf:/etc/mosquitto/mosquitto.conf
+
+  mongodb:
+    image: mongo
+    ports:
+      - '27017:27017'
+    networks:
+      - help
+
+networks:
+  help:
+    driver: bridge

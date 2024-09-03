@@ -13,11 +13,12 @@ using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_document;
 
 namespace ssphere::db {
-dbinterface_mongodb::dbinterface_mongodb(const std::string &databaseName, const std::string &collectionName)
-    : database_name(databaseName), collection_name(collectionName) {}
+dbinterface_mongodb::dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName)
+    : database_name(databaseName), collection_name(collectionName), conn_str(conn_str) {}
 
 void dbinterface_mongodb::init_db() {
-    client = mongocxx::client(mongocxx::uri{});
+    client = mongocxx::client(mongocxx::uri{this->conn_str});
+    spdlog::info("Connected to mongodb uri: {}", conn_str);
     database1 = std::move(client.database(database_name));
     spdlog::info("Created dbinterface_mongodb | database = {}", database1.name());
 }
