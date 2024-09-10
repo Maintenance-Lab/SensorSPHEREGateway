@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 
+WIFI_SSID="Datalab_WIFI"
+WIFI_PASS="SAM_ADMIN"
+WIFI_IFACE="wlx30de4b57c2a8"
+
+HOTSPOT_SSID="sensorspheregateway"
+HOTSPOT_PASS="hahahihi"
+HOTSPOT_IFACE="wlan0"
+
 echo "Initializing Hotspot"
 
-echo "Connecting wlx30de4b57c2a8 to Datalab_WIFI"
-sudo nmcli device wifi connect Datalab_WIFI password SAM_ADMIN ifname wlx30de4b57c2a8
+echo "Connecting $WIFI_IFACE to $WIFI_SSID"
+sudo nmcli device wifi connect $WIFI_SSID password $WIFI_PASS ifname $WIFI_IFACE
 
-echo "Creating hotspot sensprspheregateway"
-sudo nmcli device wifi hotspot con-name sensorspheregateway ssid sensorspheregateway band bg password hahahihi ifname wlan0
+echo "Creating hotspot $HOTSPOT_SSID"
+sudo nmcli device wifi hotspot con-name $HOTSPOT_SSID ssid $HOTSPOT_SSID band bg password $HOTSPOT_PASS ifname $HOTSPOT_IFACE
 
