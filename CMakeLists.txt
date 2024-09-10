@@ -43,4 +43,5 @@ install(FILES config/examples/sensorsphere.conf
 )
 install(FILES scripts/hotspot.sh
 	DESTINATION "/etc/sensorsphere/"
+	PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE OWNER_READ GROUP_READ
 )
