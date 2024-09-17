@@ -44,6 +44,15 @@ sudo apt install mosquitto
 sudo apt install mosquitto-clients
 ```
 
+The Gateway also uses MongoDB as the database for storing the data:
+
+```bash
+wget -qO - https://www.mongodb.org/static/pgp/server-4.4.asc | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/mongodb.gpg
+echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/4.4 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-4.4.list
+sudo apt-get update
+sudo apt-get install -y mongodb-org
+```
+
 ### Installing the project
 
 To install and compile the project, run the following commands on the target machine:
