@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 
-sudo nmcli device wifi connect Datalab_WIFI password SAM_ADMIN ifname wlx30de4b57c2a8
+if [ `id -u` -ne 0 ]; then
+    echo "run this script with sudo"
+    exit 1
+fi
 
-sudo nmcli device wifi hotspot con-name sensorspheregateway ssid sensorspheregateway band bg password hahahihi ifname wlan0
+WIFI_SSID="Datalab_WIFI"
+WIFI_PASS="SAM_ADMIN"
+WIFI_IFACE="wlx30de4b57c2a8"
+
+HOTSPOT_SSID="sensorspheregateway"
+HOTSPOT_PASS="hahahihi"
+HOTSPOT_IFACE="wlan0"
+
+echo "Initializing Hotspot"
+
+echo "Connecting $WIFI_IFACE to $WIFI_SSID"
+nmcli device wifi connect $WIFI_SSID password $WIFI_PASS ifname $WIFI_IFACE
+
+echo "Creating hotspot $HOTSPOT_SSID"
+nmcli device wifi hotspot con-name $HOTSPOT_SSID ssid $HOTSPOT_SSID band bg password $HOTSPOT_PASS ifname $HOTSPOT_IFACE
 
