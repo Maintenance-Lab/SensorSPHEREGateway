@@ -11,8 +11,8 @@ HOTSPOT_IFACE="wlan0"
 echo "Initializing Hotspot"
 
 echo "Connecting $WIFI_IFACE to $WIFI_SSID"
-sudo nmcli device wifi connect $WIFI_SSID password $WIFI_PASS ifname $WIFI_IFACE
+nmcli device wifi connect $WIFI_SSID password $WIFI_PASS ifname $WIFI_IFACE
 
 echo "Creating hotspot $HOTSPOT_SSID"
-sudo nmcli device wifi hotspot con-name $HOTSPOT_SSID ssid $HOTSPOT_SSID band bg password $HOTSPOT_PASS ifname $HOTSPOT_IFACE
+nmcli device wifi hotspot con-name $HOTSPOT_SSID ssid $HOTSPOT_SSID band bg password $HOTSPOT_PASS ifname $HOTSPOT_IFACE
 
