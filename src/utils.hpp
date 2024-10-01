@@ -15,7 +15,7 @@ class unique_process {
     void release();
 
 public:
-    unique_process(std::string &name);
+    unique_process(std::string name);
     ~unique_process();
     bool get();
 };

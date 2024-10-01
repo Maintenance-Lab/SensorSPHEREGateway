@@ -8,7 +8,7 @@
 
 namespace ssphere::utils {
 
-unique_process::unique_process(std::string &name)
+unique_process::unique_process(std::string name)
     : semName_(name) {
 }
 
@@ -17,7 +17,6 @@ unique_process::~unique_process() {
 }
 
 bool unique_process::get() {
-    std::printf("Opening semaphore");
     sem_ = sem_open(semName_.c_str(), O_CREAT | O_EXCL);
     if (sem_ == nullptr)
         return false;
@@ -26,7 +25,6 @@ bool unique_process::get() {
 }
 
 void unique_process::release() {
-    std::printf("Releasing semaphore");
     sem_unlink(semName_.c_str());
     sem_close(sem_);
 }
