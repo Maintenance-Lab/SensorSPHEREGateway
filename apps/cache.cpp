@@ -8,6 +8,7 @@
 #include "dbinterface.hpp"
 #include "mqtt_logic.hpp"
 #include "parseconfig.hpp"
+#include "utils.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -23,6 +24,12 @@ void sig_handler(int sig) {
 }
 
 int main(int argc, char *argv[]) {
+    utils::unique_process p{"sensorsphere_cache"};
+    if (!p.get()) {
+        spdlog::error("cache app already active");
+        return EXIT_FAILURE;
+    }
+
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
     std::string cfg_filepath;
