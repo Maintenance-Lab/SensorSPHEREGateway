@@ -124,6 +124,13 @@ void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<db::dbint
 }
 
 int main(int argc, char *argv[]) {
+
+    utils::unique_process p{"sensorsphere_forward"};
+    if (!p.get()) {
+        spdlog::error("forward app already active");
+        return EXIT_FAILURE;
+    }
+
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
 
