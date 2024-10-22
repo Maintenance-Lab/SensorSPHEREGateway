@@ -2,12 +2,7 @@
 include(FetchContent)
 
 add_subdirectory(googletest)
-
-FetchContent_Declare(
-        fmt
-        GIT_REPOSITORY https://github.com/fmtlib/fmt.git
-        GIT_TAG master
-)
+add_subdirectory(fmt)
 
 FetchContent_Declare(
         tomlplusplus
@@ -15,5 +10,5 @@ FetchContent_Declare(
         GIT_TAG        v3.4.0
 )
 
-FetchContent_MakeAvailable(fmt tomlplusplus)
+FetchContent_MakeAvailable(tomlplusplus)
 
