@@ -16,7 +16,7 @@ services:
     networks:
       - help
     volumes:
-      - ./config/examples/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./config/docker/mosquitto.conf:/mosquitto/config/mosquitto.conf
 
   mongodb:
     image: mongo
