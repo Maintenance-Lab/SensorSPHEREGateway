@@ -1,11 +1,7 @@
 
 include(FetchContent)
 
-FetchContent_Declare(
-        googletest
-        GIT_REPOSITORY https://github.com/google/googletest.git
-        GIT_TAG        release-1.11.0
-)
+add_subdirectory(googletest)
 
 FetchContent_Declare(
         fmt
@@ -19,4 +15,5 @@ FetchContent_Declare(
         GIT_TAG        v3.4.0
 )
 
-FetchContent_MakeAvailable(googletest fmt tomlplusplus)
+FetchContent_MakeAvailable(fmt tomlplusplus)
+
