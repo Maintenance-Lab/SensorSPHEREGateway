@@ -22,10 +22,10 @@ popd || exit
 git clone https://github.com/mongodb/mongo-cxx-driver.git
 pushd mongo-cxx-driver || echo "Could not enter ~/mongo-cxx-driver"
 git checkout releases/v3.10
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
-cmake --build . -j3
-cmake --build . --target install
+mkdir -p build
+cmake -S. -B build  -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
+cmake --build build -j3
+cmake --build build --target install
 ldconfig
 popd || exit
 
