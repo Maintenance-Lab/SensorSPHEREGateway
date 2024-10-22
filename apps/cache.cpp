@@ -14,7 +14,6 @@ using namespace std;
 using namespace std::chrono;
 using namespace ssphere;
 
-const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
 const std::string CLIENT_ID{"cache"};
 atomic loop = true;
 
@@ -61,7 +60,7 @@ int main(int argc, char *argv[]) {
     db->init_db();
 
     // Create ASYNC client
-    mqtt::async_client async_client(DFLT_ADDRESS, CLIENT_ID);
+    mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
     mqtt::connect_options conn_opts;
     conn_opts.set_clean_session(true);
     conn_opts.set_user_name("admin");
