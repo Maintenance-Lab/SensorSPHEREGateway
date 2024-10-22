@@ -7,3 +7,10 @@
 [submodule "external/tomlplusplus"]
 	path = external/tomlplusplus
 	url = https://github.com/marzer/tomlplusplus.git
+[submodule "external/paho.mqtt.cpp"]
+	path = external/paho.mqtt.cpp
+	url = https://github.com/eclipse/paho.mqtt.cpp
+[submodule "external/paho.mqtt.c"]
+	path = external/paho.mqtt.c
+	url = https://github.com/eclipse/paho.mqtt.c
+	branch = 1.4

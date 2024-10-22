@@ -9,14 +9,14 @@ mkdir -p external/libs
 pushd external/libs || exit
 
 # Install paho.mqtt.cpp mqtt library
-git clone https://github.com/eclipse/paho.mqtt.cpp
-pushd paho.mqtt.cpp || echo "Could not enter ~/paho.mqtt.cpp"
-git checkout v1.3.x
-git submodule update --init --recursive
-cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
-cmake --build build/ --target install -j3
-ldconfig
-popd || exit
+# git clone https://github.com/eclipse/paho.mqtt.cpp
+# pushd paho.mqtt.cpp || echo "Could not enter ~/paho.mqtt.cpp"
+# git checkout v1.3.x
+# git submodule update --init --recursive
+# cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
+# cmake --build build/ --target install -j3
+# ldconfig
+# popd || exit
 
 # Install mongodb C++ driver
 git clone https://github.com/mongodb/mongo-cxx-driver.git

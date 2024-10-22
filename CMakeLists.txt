@@ -18,8 +18,6 @@ enable_testing()
 
 add_subdirectory(external/)
 
-find_package(PahoMqttCpp REQUIRED)
-
 add_subdirectory(apps/)
 add_subdirectory(src/)
 
