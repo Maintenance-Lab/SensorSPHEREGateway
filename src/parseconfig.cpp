@@ -57,6 +57,11 @@ void config::parse() {
         this->mongodb_conn_str = mongdo_uri.value_or("localhost");
     }
     spdlog::info("configuration | mongodb connection uri: {}", this->mongodb_conn_str);
+
+    // Get MQTT Config TABLE
+    auto mqtt_table = config["mqtt"];
+    mosquitto_host = mqtt_table["mosquitto_host"].value_or("localhost");
+    spdlog::info("configuration | mosquitto host: {}", this->mosquitto_host);
 }
 
 }// namespace ssphere::config
