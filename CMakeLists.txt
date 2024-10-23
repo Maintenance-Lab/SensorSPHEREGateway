@@ -7,6 +7,11 @@ set(CMAKE_CXX_FLAGS "-Wall")
 project(sensorspheregateway VERSION 1)
 
 link_directories(/usr/local/lib64/ /usr/local/lib/ /lib64/)
+link_directories(
+	"${CMAKE_BINARY_DIR}/external/paho.mqtt.cpp/src/"
+	"${CMAKE_BINARY_DIR}/external/paho.mqtt.cpp/externals/paho-mqtt-c/src"
+)
+
 include_directories(
 		src/
 		/usr/local/include/
@@ -18,14 +23,16 @@ enable_testing()
 
 add_subdirectory(external/)
 
-add_subdirectory(apps/)
 add_subdirectory(src/)
+add_subdirectory(apps/)
 
 option(ENABLE_TESTS "Compile unit-tests" OFF)
 message(STATUS "Compiling unit-tests: ${ENABLE_TESTS}")
 if (${ENABLE_TESTS})
 	add_subdirectory(test/)
 endif()
+
+message(STATUS "CMAKE_BINARY_DIR: ${CMAKE_BINARY_DIR}")
 
 include(GNUInstallDirs)
 
