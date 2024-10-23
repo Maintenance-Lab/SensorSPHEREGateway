@@ -20,22 +20,22 @@ popd || exit
 # Install mongodb C++ driver
 git clone https://github.com/mongodb/mongo-cxx-driver.git
 pushd mongo-cxx-driver || echo "Could not enter ~/mongo-cxx-driver"
-git checkout releases/v3.10
+# git checkout releases/v3.10
 mkdir -p build
-cmake -S. -B build  -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF
-cmake --build build -j
-cmake --build build --target install
+cmake -S. -B build  -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF || exit 1
+cmake --build build -j || exit 1
+cmake --build build --target install || exit 1
 ldconfig
 popd || exit
 
 # Install spdlog logging library
-git clone https://github.com/gabime/spdlog.git
-pushd spdlog || echo "Could not enter ~/spdlog"
-cmake -S . -B build
-cmake --build build -j
-cmake --build build --target install
-ldconfig
-popd || exit
+# git clone https://github.com/gabime/spdlog.git
+# pushd spdlog || echo "Could not enter ~/spdlog"
+# cmake -S . -B build
+# cmake --build build -j
+# cmake --build build --target install
+# ldconfig
+# popd || exit
 
 popd || exit
 

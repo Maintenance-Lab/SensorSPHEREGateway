@@ -5,6 +5,15 @@ add_subdirectory(googletest)
 add_subdirectory(fmt)
 add_subdirectory(tomlplusplus)
 
+#Mongocxx configuration
+# if(POLICY CMP0025)
+#     cmake_policy(SET CMP0025 NEW)
+# endif()
+# set(BUILD_SHARED_AND_STATIC_LIBS ON CACHE BOOL "" FORCE)
+# set(ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+# add_subdirectory(mongo-c-driver)
+# add_subdirectory(mongo-cxx-driver)
+
 # add_subdirectory(paho.mqtt.c)
 
 list(APPEND CMAKE_MODULE_PATH "paho.mqtt.cpp/cmake")
