@@ -7,9 +7,7 @@ target_link_libraries(
         dbinterface
 		parseconfig
 
-        paho-mqttpp3
-        paho-mqtt3a
-	)
+)
 
 
 add_executable(forward forward.cpp)

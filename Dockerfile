@@ -8,6 +8,8 @@ RUN apt clean
 
 WORKDIR /app
 
+COPY ./external/ ./external/
+
 COPY ./scripts/install_deps.sh ./scripts/install_deps.sh
 
 # Install dependencies
