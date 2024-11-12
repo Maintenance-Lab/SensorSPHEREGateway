@@ -8,7 +8,9 @@ RUN apt clean
 
 WORKDIR /app
 
-COPY ./external/ ./external/
+COPY external/mongo-cxx-driver external/mongo-cxx-driver
+
+COPY external/paho.mqtt.cpp external/paho.mqtt.cpp
 
 COPY ./scripts/install_deps.sh ./scripts/install_deps.sh
 
