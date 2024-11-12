@@ -21,7 +21,8 @@ popd || exit
 pushd mongo-cxx-driver || echo "Could not enter ~/mongo-cxx-driver"
 # git checkout releases/v3.10
 mkdir -p build
-cmake -S. -B build  -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF || exit 1
+# BUILD_VERSION needs to be set if the dir is not a git repo (like when it is a submodule) to r.3.x.x or something
+cmake -S. -B build  -DCMAKE_BUILD_TYPE=Release -DMONGOCXX_OVERRIDE_DEFAULT_INSTALL_PREFIX=OFF -DCMAKE_CXX_STANDARD=17 -DENABLE_TESTS=OFF -DBUILD_VERSION=r3.10.0 || exit 1
 cmake --build build -j || exit 1
 cmake --build build --target install || exit 1
 ldconfig
