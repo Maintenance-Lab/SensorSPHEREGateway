@@ -17,6 +17,7 @@ include_directories(
 		/usr/local/include/
 		/usr/local/include/bsoncxx/v_noabi/
 		/usr/local/include/mongocxx/v_noabi/
+		external/spdlog/include/
 )
 
 enable_testing()

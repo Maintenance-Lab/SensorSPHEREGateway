@@ -5,6 +5,8 @@ add_subdirectory(googletest)
 add_subdirectory(fmt)
 add_subdirectory(tomlplusplus)
 
+add_subdirectory(spdlog)
+
 #Mongocxx configuration
 # if(POLICY CMP0025)
 #     cmake_policy(SET CMP0025 NEW)
