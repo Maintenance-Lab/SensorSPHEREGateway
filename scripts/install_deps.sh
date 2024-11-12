@@ -18,7 +18,6 @@ ldconfig
 popd || exit
 
 # Install mongodb C++ driver
-git clone https://github.com/mongodb/mongo-cxx-driver.git
 pushd mongo-cxx-driver || echo "Could not enter ~/mongo-cxx-driver"
 # git checkout releases/v3.10
 mkdir -p build
