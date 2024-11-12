@@ -18,6 +18,49 @@ This way students can easily gather data for research purposes.
 A few steps need to be taken to install all the dependencies, and install the project.
 The application is built to run on an ubuntu system, so the installation guide is written based on the assumption it will.
 
+To get the source code:
+
+```bash
+git clone git@github.com:Maintenance-Lab/SensorSPHEREGateway.git ~/sensorspheregateway
+cd ~/sensorspheregateway
+```
+
+### Running with Docker
+
+For easy of use and development, a docker compose deployment was also created.
+As a prerequisite, Docker and docker compose need to be installed.
+Check the [installation guide](https://docs.docker.com/engine/install/) on the Docker website.
+After Docker is installed, start the docker engine.
+
+```bash
+sudo systemctl restart docker
+```
+
+To build and start the project:
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+To view the logs:
+
+```bash
+docker compose logs -f
+```
+
+One-liner:
+
+```bash
+docker compose up --build -d && docker compose logs -f
+```
+
+To stop:
+
+```bash
+docker compose down
+```
+
 ### Installing dependencies
 
 Use apt (or another package manager) to install the necessary dependencies.
