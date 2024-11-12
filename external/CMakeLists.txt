@@ -1,22 +1,30 @@
 
 include(FetchContent)
 
-FetchContent_Declare(
-        googletest
-        GIT_REPOSITORY https://github.com/google/googletest.git
-        GIT_TAG        release-1.11.0
-)
+add_subdirectory(googletest)
+add_subdirectory(fmt)
+add_subdirectory(tomlplusplus)
 
-FetchContent_Declare(
-        fmt
-        GIT_REPOSITORY https://github.com/fmtlib/fmt.git
-        GIT_TAG master
-)
+add_subdirectory(spdlog)
 
-FetchContent_Declare(
-        tomlplusplus
-        GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
-        GIT_TAG        v3.4.0
-)
+#Mongocxx configuration
+# if(POLICY CMP0025)
+#     cmake_policy(SET CMP0025 NEW)
+# endif()
+# set(BUILD_SHARED_AND_STATIC_LIBS ON CACHE BOOL "" FORCE)
+# set(ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+# add_subdirectory(mongo-c-driver)
+# add_subdirectory(mongo-cxx-driver)
 
-FetchContent_MakeAvailable(googletest fmt tomlplusplus)
+# add_subdirectory(paho.mqtt.c)
+
+#list(APPEND CMAKE_MODULE_PATH "paho.mqtt.cpp/cmake")
+#
+#set(PAHO_WITH_MQTT_C ON CACHE BOOL "Build Paho C from the internal GIT submodule." FORCE)
+#
+#set(PAHO_BUILD_STATIC ON CACHE BOOL "Build paho statically" FORCE)
+#set(PAHO_BUILD_SHARED OFF CACHE BOOL "Build paho dynamically" FORCE)
+#set(PAHO_WITH_SSL OFF CACHE BOOL "Build paho with SSL" FORCE)
+#
+#add_subdirectory(paho.mqtt.cpp)
+
