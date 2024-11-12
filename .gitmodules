@@ -19,3 +19,6 @@
 	path = external/mongo-cxx-driver
 	url = https://github.com/mongodb/mongo-cxx-driver.git
 	branch = releases/v3.10
+[submodule "external/spdlog"]
+	path = external/spdlog
+	url = https://github.com/gabime/spdlog.git
