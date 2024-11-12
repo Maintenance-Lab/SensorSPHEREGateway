@@ -61,7 +61,7 @@ To stop:
 docker compose down
 ```
 
-### Installing dependencies
+### Running on the system
 
 Use apt (or another package manager) to install the necessary dependencies.
 ```bash
