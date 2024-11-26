@@ -7,6 +7,7 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
+#include <mqtt_logic.hpp>
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
 #include <spdlog/common.h>
@@ -18,89 +19,7 @@ using namespace ssphere;
 
 const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
 const std::string CLIENT_ID{"forward"};
-const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
 const std::string TEST_TOPIC{"test/msg"};
-
-std::atomic<bool> is_connected = true;
-
-class connection_sublistener : public virtual mqtt::iaction_listener {
-    std::string name_;
-
-    void on_failure(const mqtt::token &asyncActionToken) override {
-        is_connected = false;
-    }
-
-    void on_success(const mqtt::token &asyncActionToken) override {
-        auto topics = asyncActionToken.get_topics();
-        spdlog::debug("Onsuccess callback, topic; {}", (*topics)[0]);
-        is_connected = true;
-    }
-
-public:
-    explicit connection_sublistener(const std::string &name) : name_(name) {
-    }
-};
-
-class syncCallback : public virtual mqtt::callback,
-                     public virtual mqtt::iaction_listener {
-    mqtt::async_client &client_;
-    mqtt::connect_options &connectOptions_;
-    connection_sublistener subListener_{"HelloWOrld"};
-    std::shared_ptr<db::dbinterface> db;
-    db::dbentry_t *entry_cursor;
-
-    void delivery_complete(mqtt::delivery_token_ptr token) override {
-        spdlog::debug("Delivery complete: | topic: {}, payload: {}",
-                      token->get_message()->get_topic().c_str(),
-                      token->get_message()->get_payload_str().c_str());
-    }
-
-    void message_arrived(mqtt::const_message_ptr token) override {
-        spdlog::debug("MSG arrived");
-        spdlog::debug("\t Topic: {}", token->get_topic().c_str());
-        spdlog::debug("\t Payload: {}", token->get_payload_str().c_str());
-        if (strcmp(token->get_payload().c_str(), "1") == 0) {
-            is_connected = true;
-        } else {
-            is_connected = false;
-        }
-    }
-
-    void connected(const mqtt::string &cause) override {
-        spdlog::debug("Connection success");
-        spdlog::debug("Subscribing to topic '{}', with clientid '{}'", CONNECT_TOPIC, client_.get_client_id());
-        try {
-            client_.subscribe(CONNECT_TOPIC, 0);
-        } catch (const mqtt::exception &exception) {
-            spdlog::error("subscribe Failed: {}", exception.what());
-        }
-    }
-
-    void connection_lost(const std::string &cause) override {
-        spdlog::debug("Connection LOST {}", cause);
-        client_.connect(connectOptions_);
-    }
-
-    void on_success(const mqtt::token &asyncActionToken) override {
-        spdlog::info("Success:");
-    }
-
-    void on_failure(const mqtt::token &asyncActionToken) override {
-        spdlog::error("Failed:");
-    }
-
-public:
-    syncCallback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
-                 std::shared_ptr<db::dbinterface> dbinterface)
-        : client_(client),
-          connectOptions_(connectOptions),
-          subListener_("SubListener"), db(dbinterface) {
-          };
-
-    void setDbEntry(db::dbentry_t *dbentry) {
-        this->entry_cursor = dbentry;
-    }
-};
 
 std::atomic loop = true;
 
@@ -136,6 +55,8 @@ int main(int argc, char *argv[]) {
 
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+
+    utils::forward_context_t ctxt{};
 
     std::string cfg_filepath;
     if (argc == 1) {
@@ -173,7 +94,7 @@ int main(int argc, char *argv[]) {
     connOpts.set_password("coolrobot");
     connOpts.set_automatic_reconnect(true);
     connOpts.set_clean_session(true);
-    syncCallback callback{asyncClient, connOpts, db};
+    forward_callback callback{asyncClient, connOpts, db, ctxt};
     asyncClient.set_callback(callback);
 
     try {
@@ -192,7 +113,7 @@ int main(int argc, char *argv[]) {
         spdlog::debug("Starting Loop");
         int entries_sent = 0;
         while (loop) {
-            if (!is_connected) {
+            if (!ctxt.is_connected) {
                 std::this_thread::sleep_for(std::chrono::seconds(20));
                 continue;
             }

@@ -2,6 +2,7 @@
 #define MOSQUITTO_HPP
 
 #include <thread>
+#include <utils.hpp>
 
 #include "dbinterface.hpp"
 #include "mqtt/client.h"
@@ -11,6 +12,8 @@ using namespace ssphere;
 const std::string TOPIC{"data/#"};
 const int QOS = 0;
 
+const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
+
 class action_listener : public virtual mqtt::iaction_listener {
     std::string name_;
 
@@ -19,7 +22,8 @@ class action_listener : public virtual mqtt::iaction_listener {
     void on_success(const mqtt::token &asyncActionToken) override;
 
 public:
-    action_listener(const std::string &name) : name_(name) {}
+    action_listener(const std::string &name) : name_(name) {
+    }
 };
 
 /**
@@ -44,7 +48,8 @@ class callback : public virtual mqtt::callback,
 
     // (Re)connection success
     // Either this or connected() can be used for callbacks.
-    void on_success(const mqtt::token &tok) override {}
+    void on_success(const mqtt::token &tok) override {
+    }
 
     // (Re)connection success
     void connected(const std::string &cause) override;
@@ -62,7 +67,8 @@ public:
      * @param connOpts MQTT connect options
      */
     callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
-        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {}
+        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {
+    }
 
     /**
      * @brief Set the database interface
@@ -70,6 +76,37 @@ public:
      */
     void setDBInterface(std::shared_ptr<db::dbinterface> ptr) {
         this->db = ptr;
+    }
+};
+
+class forward_callback : public virtual mqtt::callback,
+                               public virtual mqtt::iaction_listener {
+    mqtt::async_client &client_;
+    mqtt::connect_options &connectOptions_;
+    utils::forward_context_t &forwardContext_;
+    std::shared_ptr<db::dbinterface> db;
+    db::dbentry_t *entry_cursor;
+
+    void delivery_complete(mqtt::delivery_token_ptr token) override;
+
+    void message_arrived(mqtt::const_message_ptr token) override;
+
+    void connected(const mqtt::string &cause) override;
+
+    void connection_lost(const std::string &cause) override;
+
+    void on_success(const mqtt::token &asyncActionToken) override;
+
+    void on_failure(const mqtt::token &asyncActionToken) override;
+
+public:
+    forward_callback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
+                     std::shared_ptr<db::dbinterface> dbinterface, utils::forward_context_t &forwardContext);
+
+    ~forward_callback() = default;
+
+    void setDbEntry(db::dbentry_t *dbentry) {
+        this->entry_cursor = dbentry;
     }
 };
 
