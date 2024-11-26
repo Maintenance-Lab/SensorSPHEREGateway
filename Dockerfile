@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
-FROM ubuntu:latest
+FROM alpine:3.20
 
-RUN apt update
-RUN apt install cmake build-essential gcc g++ make libssl-dev git libsqlite3-0 libsqlite3-dev python3 -y
-RUN apt clean
+#https://wiki.alpinelinux.org/wiki/GCC
+RUN apk update
+RUN apk add --no-cache gcc g++ cmake musl-dev bash git make python3 openssl openssl-dev pkgconfig libsasl zstd sqlite-dev
 
 WORKDIR /app
 
