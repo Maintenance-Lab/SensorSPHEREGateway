@@ -83,5 +83,5 @@ int main(int argc, char *argv[]) {
     }
     async_client.disconnect()->wait();
     spdlog::info("EXITING");
-    return 0;
+    return EXIT_SUCCESS;
 }
