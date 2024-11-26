@@ -97,10 +97,11 @@ int main(int argc, char *argv[]) {
     asyncClient.set_callback(callback);
 
     try {
-        asyncClient.connect(connOpts, nullptr, callback);
+        asyncClient.connect(connOpts, nullptr, callback)->wait();
         spdlog::info("Connect succeeded");
     } catch (const mqtt::exception &exception) {
         spdlog::error("Initial connect Failed: {}", exception.what());
+        return EXIT_FAILURE;
     }
 
     int counter = 0;
