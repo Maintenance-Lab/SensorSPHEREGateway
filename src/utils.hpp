@@ -1,12 +1,18 @@
 #ifndef UTILS_HPP
 #define UTILS_HPP
 
+#include <atomic>
 #include <fcntl.h>
 #include <semaphore.h>
 #include <string>
 #include <sys/stat.h>
 
 namespace ssphere::utils {
+
+typedef struct {
+    std::atomic<bool> is_connected = true;
+} forward_context_t;
+
 class unique_process {
     // https://cplusplus.com/forum/unices/16162/
     sem_t *sem_ = nullptr;
