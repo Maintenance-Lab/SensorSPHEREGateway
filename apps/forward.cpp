@@ -17,7 +17,6 @@
 //Ad $SYS/broker/connection
 using namespace ssphere;
 
-const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
 const std::string CLIENT_ID{"forward"};
 const std::string TEST_TOPIC{"test/msg"};
 
@@ -87,7 +86,7 @@ int main(int argc, char *argv[]) {
     }
     db->init_db();
 
-    mqtt::async_client asyncClient{DFLT_ADDRESS, CLIENT_ID};
+    mqtt::async_client asyncClient{cfg.get_mosquitto_host(), CLIENT_ID};
     mqtt::connect_options connOpts;
     connOpts.set_clean_session(true);
     connOpts.set_user_name("admin");
@@ -134,4 +133,5 @@ int main(int argc, char *argv[]) {
         spdlog::debug("Starting Loop");
     }
     asyncClient.disconnect()->wait();
+    return EXIT_SUCCESS;
 }
