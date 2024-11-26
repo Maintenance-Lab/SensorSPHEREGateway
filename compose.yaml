@@ -1,5 +1,5 @@
 services:
-  sensorsphere:
+  cache:
     build: .
     depends_on:
       - mongodb
@@ -8,6 +8,18 @@ services:
       always
     networks:
       - help
+    command: ["./build/apps/cache", "config/docker/sensorsphere.conf"]
+
+  forward:
+    build: .
+    depends_on:
+      - mongodb
+      - mosquitto
+    restart:
+      always
+    networks:
+      - help
+    command: ["./build/apps/forward", "config/docker/sensorsphere.conf"]
 
   mosquitto:
     image: eclipse-mosquitto
