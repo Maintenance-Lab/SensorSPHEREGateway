@@ -126,6 +126,21 @@ journalctl -u cache -f
 journalctl -u forward -f
 ```
 
+### Running the software without external network
+
+The Sensorsphere Gateway can be made to run without an existing network.
+This means it can also be used by hosting a hostpot on the device the gateway is run on.
+To initialize the network, a [bash script](./scripts/hotspot.sh) exists.
+This script can be used regardless of the way the gateway software is run,
+meaning it can be used both with docker compose, and without.
+
+To run the script:
+
+```bash 
+chmod +x srcipts/hotspot.sh
+sudo ./scripts/hotspot.sh
+```
+
 ### Technical documentation
 
 See the [docs](./docs) folder for technical details.
