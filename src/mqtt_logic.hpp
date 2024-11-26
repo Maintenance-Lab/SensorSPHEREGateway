@@ -85,7 +85,7 @@ class forward_callback : public virtual mqtt::callback,
     mqtt::connect_options &connectOptions_;
     utils::forward_context_t &forwardContext_;
     std::shared_ptr<db::dbinterface> db;
-    db::dbentry_t *entry_cursor;
+    db::dbentry_t *entry_cursor = nullptr;
 
     void delivery_complete(mqtt::delivery_token_ptr token) override;
 
