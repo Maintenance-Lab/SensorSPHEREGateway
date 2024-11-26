@@ -6,9 +6,6 @@ FROM alpine:3.20
 RUN apk update
 RUN apk add --no-cache gcc g++ cmake musl-dev bash git make python3 openssl openssl-dev pkgconfig libsasl zstd sqlite-dev
 
-ENV OPENSSL_ROOT_DIR=/usr
-ENV OPENSSL_LIBRARIES=/usr/lib
-
 WORKDIR /app
 
 COPY external/mongo-cxx-driver external/mongo-cxx-driver
