@@ -43,20 +43,24 @@ void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<db::dbint
 
 int main(int argc, char *argv[]) {
 
+    // Make sure cache is a unique process (only one cache can be active at the same time)
     utils::unique_process p{"sensorsphere_forward"};
     if (!p.get()) {
         spdlog::error("forward app already active");
         return EXIT_FAILURE;
     }
 
+    // Register signal handlers for SIGINT and SIGTERM (Ctrl-C and systemd stop)
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
 
+    // Configure spdlog
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
 
     utils::forward_context_t ctxt{};
 
+    // Parse CLI arguments
     std::string cfg_filepath;
     if (argc == 1) {
         cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
@@ -68,14 +72,15 @@ int main(int argc, char *argv[]) {
         spdlog::error("Too many arguments");
         return EXIT_FAILURE;
     }
+
+    // Parse configurations
     config::config cfg(cfg_filepath);
     cfg.parse();
 
+    // Initialize Database connections
     std::shared_ptr<db::dbinterface> db;
-
     mongocxx::instance instance{};
     // HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
-
     switch (cfg.get_db_type()) {
         case config::DB_TYPE_SQLITE:
             db = std::make_shared<db::dbinterface_sqlite>();
@@ -86,6 +91,7 @@ int main(int argc, char *argv[]) {
     }
     db->init_db();
 
+    // Initialize MQTT connections
     mqtt::async_client asyncClient{cfg.get_mosquitto_host(), CLIENT_ID};
     mqtt::connect_options connOpts;
     connOpts.set_clean_session(true);
@@ -95,7 +101,6 @@ int main(int argc, char *argv[]) {
     connOpts.set_clean_session(true);
     forward_callback callback{asyncClient, connOpts, db, ctxt};
     asyncClient.set_callback(callback);
-
     try {
         asyncClient.connect(connOpts, nullptr, callback)->wait();
         spdlog::info("Connect succeeded");
@@ -104,8 +109,8 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    // Handle incoming entries
     int counter = 0;
-
     std::vector<db::dbentry_t> entries;
     std::chrono::time_point<std::chrono::system_clock> delay_timepoint = std::chrono::system_clock::now();
     delay_timepoint += std::chrono::seconds(cfg.get_sync_interval());
