@@ -1,3 +1,11 @@
+/**
+ * @author Simon Zweers
+ * @brief Entrypoint of the forward app.
+ *
+ * forward is the part of the SensorSPHERE that reads saved messages stored by the cache program.
+ * forward is not required for using the base functionality of the SensorSPHERE.
+ */
+
 #include "dbinterface.hpp"
 #include "mqtt/async_client.h"
 #include "parseconfig.hpp"
