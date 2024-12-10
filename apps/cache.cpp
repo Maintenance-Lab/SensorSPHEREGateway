@@ -1,3 +1,11 @@
+/**
+ * @author Simon Zweers
+ * @brief Entrypoint of the cache app.
+ *
+ * cache is responisble for saving every message sent by the units.
+ * The cache can be run as a standalone app, so no forwarding to the cloud is required for the sensorsphere to run.
+ */
+
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
@@ -23,17 +31,24 @@ void sig_handler(int sig) {
 }
 
 int main(int argc, char *argv[]) {
+
+    // Make sure cache is a unique process (only one cache can be active at the same time)
     utils::unique_process p{"sensorsphere_cache"};
     if (!p.get()) {
         spdlog::error("cache app already active");
         return EXIT_FAILURE;
     }
 
+    // Register signal handlers for SIGINT and SIGTERM (Ctrl-C and systemd stop)
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
-    std::string cfg_filepath;
+
+    // Configure spdlog
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+
+    // Parse CLI arguments
+    std::string cfg_filepath;
     if (argc == 1) {
         cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
         spdlog::warn("No config file given, using default {}", cfg_filepath);
@@ -44,9 +59,12 @@ int main(int argc, char *argv[]) {
         spdlog::error("Too many arguments");
         return EXIT_FAILURE;
     }
+
+    // Parse configurations
     config::config cfg(cfg_filepath);
     cfg.parse();
 
+    // Initialize Database connections
     std::shared_ptr<db::dbinterface> db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
@@ -59,7 +77,7 @@ int main(int argc, char *argv[]) {
     }
     db->init_db();
 
-    // Create ASYNC client
+    // Initialize MQTT connections
     mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
     mqtt::connect_options conn_opts;
     conn_opts.set_clean_session(true);
@@ -77,6 +95,8 @@ int main(int argc, char *argv[]) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
     }
+
+    // Keep program active
     std::vector<db::dbentry_t> entries;
     while (loop) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
