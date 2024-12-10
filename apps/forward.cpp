@@ -1,6 +1,6 @@
 /**
  * @author Simon Zweers
- * @brief Entrypoint of the forward app.
+ * @brief Entrypoint of the forward service.
  *
  * forward is the part of the SensorSPHERE that reads saved messages stored by the cache program.
  * forward is not required for using the base functionality of the SensorSPHERE.

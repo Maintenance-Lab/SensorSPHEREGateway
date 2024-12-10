@@ -1,6 +1,6 @@
 /**
  * @author Simon Zweers
- * @brief Entrypoint of the cache app.
+ * @brief Entrypoint of the cache service.
  *
  * cache is responisble for saving every message sent by the units.
  * The cache can be run as a standalone app, so no forwarding to the cloud is required for the sensorsphere to run.
