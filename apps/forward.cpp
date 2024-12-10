@@ -51,7 +51,7 @@ void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<db::dbint
 
 int main(int argc, char *argv[]) {
 
-    // Make sure cache is a unique process (only one cache can be active at the same time)
+    // Make sure forward is a unique process (only one cache can be active at the same time)
     utils::unique_process p{"sensorsphere_forward"};
     if (!p.get()) {
         spdlog::error("forward app already active");
