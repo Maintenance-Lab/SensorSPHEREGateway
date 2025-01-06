@@ -21,8 +21,13 @@ The application is built to run on an ubuntu system, so the installation guide i
 To get the source code:
 
 ```bash
-git clone git@github.com:Maintenance-Lab/SensorSPHEREGateway.git ~/sensorspheregateway
+git clone git@github.com:Maintenance-Lab/SensorSPHEREGateway.git ~/sensorspheregateway --recursive
 cd ~/sensorspheregateway
+```
+
+If you already cloned the repository without `--recursive`, you need to initialize the submodules separately.
+```bash
+git submodule update --init
 ```
 
 ### Running with Docker
