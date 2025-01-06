@@ -27,7 +27,7 @@ cd ~/sensorspheregateway
 
 If you already cloned the repository without `--recursive`, you need to initialize the submodules separately.
 ```bash
-git submodule update --init
+git submodule update --init --recursive
 ```
 
 ### Running with Docker
