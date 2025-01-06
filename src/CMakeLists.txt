@@ -1,27 +1,19 @@
-add_library(mqtt_logic STATIC mqtt_logic.cpp)
-target_link_libraries(
-        mqtt_logic PUBLIC
-        paho-mqttpp3
-        paho-mqtt3as
-        pthread
-)
 
-add_library(
-        dbinterface STATIC
-        dbinterface_sqlite.cpp
-        dbinterface_mongodb.cpp
+add_library(sensorsphere SHARED
+		mqtt_logic.cpp
+		dbinterface_sqlite.cpp
+		dbinterface_mongodb.cpp
+		utils.cpp
+		parseconfig.cpp
 )
 target_link_libraries(
-        dbinterface PUBLIC
-        sqlite3
-        fmt::fmt
-        utils
+		sensorsphere PUBLIC
+		paho-mqttpp3
+		paho-mqtt3as
+		pthread
+		sqlite3
+		fmt::fmt
 		mongocxx
 		bsoncxx
-)
-add_library(utils STATIC utils.cpp)
-add_library(parseconfig STATIC parseconfig.cpp)
-target_link_libraries(
-		parseconfig PUBLIC
 		tomlplusplus::tomlplusplus
 )
