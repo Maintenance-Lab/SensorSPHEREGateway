@@ -8,7 +8,9 @@ services:
       always
     networks:
       - help
-    command: ["./build/apps/cache", "config/docker/sensorsphere.conf"]
+    volumes:
+      - './build-docker:/build-docker'
+    command: ["cache", "config/docker/sensorsphere.conf"]
 
   forward:
     build: .
@@ -19,7 +21,9 @@ services:
       always
     networks:
       - help
-    command: ["./build/apps/forward", "config/docker/sensorsphere.conf"]
+    volumes:
+      - './build-docker:/build-docker'
+    command: ["forward", "config/docker/sensorsphere.conf"]
 
   mosquitto:
     image: eclipse-mosquitto

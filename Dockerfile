@@ -20,8 +20,9 @@ RUN ./scripts/install_deps.sh
 COPY . .
 
 # Compile the project
-RUN cmake -S . -B build -DENABLE_TESTS=OFF
-RUN cmake --build build -j
+RUN cmake -S . -B build-docker -DENABLE_TESTS=OFF
+RUN cmake --build build-docker -j
+RUN cmake --build build-docker --target install
 
 CMD ["./scripts/docker_start.sh"]
 
