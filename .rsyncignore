@@ -3,9 +3,9 @@ deploy.sh
 .git/
 gateway
 gateway-maintenance-lab
-build*/
+build/
+build-*/
 .vscode/
 .idea/
 *.db
 .cache/
-external/libs/
