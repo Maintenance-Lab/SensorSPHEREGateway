@@ -17,7 +17,12 @@ COPY ./scripts/install_deps.sh ./scripts/install_deps.sh
 # Install dependencies
 RUN ./scripts/install_deps.sh
 
-COPY . .
+# Copy files nescessary for compilation of main software
+COPY CMakeLists.txt CMakeLists.txt
+COPY external external
+COPY src src
+COPY apps apps
+COPY test test
 
 # Compile the project
 RUN cmake -S . -B build-docker -DENABLE_TESTS=OFF
