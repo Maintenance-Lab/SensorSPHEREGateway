@@ -24,6 +24,8 @@ services:
     volumes:
       - './build-docker:/build-docker'
     command: ["forward", "config/docker/sensorsphere.conf"]
+    profiles:
+      - forward
 
   mosquitto:
     image: eclipse-mosquitto
