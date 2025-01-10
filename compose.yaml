@@ -40,6 +40,9 @@ services:
       - '27017:27017'
     networks:
       - help
+    volumes:
+      - ./config/docker/mongod.conf:/etc/mongo/mongod.conf
+      - /db/mongodb/:/db/mongodb/
 
 networks:
   help:
