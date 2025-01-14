@@ -9,3 +9,4 @@ build-*/
 .idea/
 *.db
 .cache/
+db/data/
