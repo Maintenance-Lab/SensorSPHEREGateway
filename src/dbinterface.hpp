@@ -22,7 +22,7 @@ public:
     /**
      * @brief Initialize the database and opens a connection
      */
-    virtual void init_db() = 0;
+    virtual bool init_db() = 0;
 
     /**
      * @brief Add one data-entry to the database
@@ -60,7 +60,7 @@ private:
     sqlite3 *sqlitedb;
 
 public:
-    void init_db() override;
+    bool init_db() override;
 
     void add_data(const std::string &topic, const std::string &data) override;
 
@@ -90,7 +90,7 @@ private:
 public:
     dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName);
 
-    void init_db() override;
+    bool init_db() override;
 
     void add_data(const std::string &topic, const std::string &data) override;
 

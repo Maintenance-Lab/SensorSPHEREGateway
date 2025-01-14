@@ -8,7 +8,7 @@
 #include "utils.hpp"
 
 namespace ssphere::db {
-void dbinterface_sqlite::init_db() {
+bool dbinterface_sqlite::init_db() {
     if (sqlite3_open("cache.db", &this->sqlitedb) != 0) {
         std::cerr << "Opening database failed" << std::endl;
     } else {

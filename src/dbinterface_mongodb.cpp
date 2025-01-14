@@ -7,6 +7,7 @@
 #include <bsoncxx/json.hpp>
 #include <cassert>
 #include <mongocxx/client.hpp>
+#include <mongocxx/exception/exception.hpp>
 
 using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
@@ -16,11 +17,17 @@ namespace ssphere::db {
 dbinterface_mongodb::dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName)
     : database_name(databaseName), collection_name(collectionName), conn_str(conn_str) {}
 
-void dbinterface_mongodb::init_db() {
-    client = mongocxx::client(mongocxx::uri{this->conn_str});
+bool dbinterface_mongodb::init_db() {
+    try {
+        client = mongocxx::client(mongocxx::uri{this->conn_str});
+    } catch (const mongocxx::exception &e) {
+        spdlog::info("Could NOT connect to mongodb: {}", conn_str);
+        return false;
+    }
     spdlog::info("Connected to mongodb uri: {}", conn_str);
     database1 = std::move(client.database(database_name));
     spdlog::info("Created dbinterface_mongodb | database = {}", database1.name());
+    return true;
 }
 
 void dbinterface_mongodb::add_data(const std::string &topic, const std::string &data) {
