@@ -10,7 +10,8 @@ services:
       - help
     volumes:
       - './build-docker:/build-docker'
-    command: ["cache", "config/docker/sensorsphere.conf"]
+      - ./config/docker:/config/docker/
+    command: ["./build-docker/apps/cache", "/config/docker/sensorsphere.conf"]
 
   forward:
     build: .
@@ -23,7 +24,8 @@ services:
       - help
     volumes:
       - './build-docker:/build-docker'
-    command: ["forward", "config/docker/sensorsphere.conf"]
+      - ./config/docker:/config/docker/
+    command: ["./build-docker/apps/forward", "/config/docker/sensorsphere.conf"]
     profiles:
       - forward
 
