@@ -5,13 +5,19 @@ if [ `id -u` -ne 0 ]; then
     exit 1
 fi
 
+if [ $# -ne 2 ]; then
+  echo "Error: two arguments required"
+  echo "Usage: $0 <wifi-iface> <hotspt-iface>"
+  exit 1
+fi
+
 WIFI_SSID="Datalab_WIFI"
 WIFI_PASS="SAM_ADMIN"
-WIFI_IFACE="wlx30de4b57c2a8"
+WIFI_IFACE="$1"
 
 HOTSPOT_SSID="sensorspheregateway"
 HOTSPOT_PASS="hahahihi"
-HOTSPOT_IFACE="wlan0"
+HOTSPOT_IFACE="$2"
 
 echo "Initializing Hotspot"
 
