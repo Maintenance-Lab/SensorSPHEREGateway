@@ -46,7 +46,8 @@ services:
       - help
     volumes:
       - ./config/docker/mongod.conf:/etc/mongo/mongod.conf
-      - /db/mongodb/:/db/mongodb/
+      - ./db/mongodb/:/db/mongodb/
+#    command: ["mongod", "--repair", "--dbpath", "/db/data"]
 
 networks:
   help:
