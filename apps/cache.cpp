@@ -24,10 +24,13 @@ using namespace ssphere;
 
 const std::string CLIENT_ID{"cache"};
 atomic loop = true;
+std::condition_variable v;
 
 void sig_handler(int sig) {
     spdlog::info("Signal received: {}", sig);
     loop = false;
+    v.notify_all();
+
 }
 
 int main(int argc, char *argv[]) {
@@ -75,7 +78,13 @@ int main(int argc, char *argv[]) {
             db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
             break;
     }
-    db->init_db();
+
+    if (const bool ret = db->init_db(); !ret) {
+        spdlog::error("Failed to initialize database");
+        return EXIT_FAILURE;
+    } else {
+        spdlog::debug("Tieten");
+    }
 
     // Initialize MQTT connections
     mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
@@ -98,8 +107,12 @@ int main(int argc, char *argv[]) {
 
     // Keep program active
     std::vector<db::dbentry_t> entries;
-    while (loop) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+
+    {
+        std::mutex mut;
+        std::unique_lock lm(mut);
+
+        v.wait(lm, [] {return !loop;});
     }
     async_client.disconnect()->wait();
     spdlog::info("EXITING");
