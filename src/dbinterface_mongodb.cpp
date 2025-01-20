@@ -18,10 +18,11 @@ dbinterface_mongodb::dbinterface_mongodb(const std::string &conn_str, const std:
     : database_name(databaseName), collection_name(collectionName), conn_str(conn_str) {}
 
 bool dbinterface_mongodb::init_db() {
+    spdlog::info("Connecting to mongodb: {}", conn_str);
     try {
         client = mongocxx::client(mongocxx::uri{this->conn_str});
     } catch (const mongocxx::exception &e) {
-        spdlog::info("Could NOT connect to mongodb: {}", conn_str);
+        spdlog::error("Could NOT connect to mongodb: {}, {}", conn_str, e.what());
         return false;
     }
     spdlog::info("Connected to mongodb uri: {}", conn_str);
