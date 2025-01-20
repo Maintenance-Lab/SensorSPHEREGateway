@@ -1,0 +1,13 @@
+[Unit]
+Description=Hotspot Initialization
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/etc/sensorsphere/hotspot.sh
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

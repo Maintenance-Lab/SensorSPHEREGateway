@@ -1,0 +1,53 @@
+services:
+  cache:
+    build: .
+    depends_on:
+      - mongodb
+      - mosquitto
+    restart:
+      always
+    networks:
+      - help
+    volumes:
+      - './build-docker:/build-docker'
+      - ./config/docker:/config/docker/
+    command: ["./build-docker/apps/cache", "/config/docker/sensorsphere.conf"]
+
+  forward:
+    build: .
+    depends_on:
+      - mongodb
+      - mosquitto
+    restart:
+      always
+    networks:
+      - help
+    volumes:
+      - './build-docker:/build-docker'
+      - ./config/docker:/config/docker/
+    command: ["./build-docker/apps/forward", "/config/docker/sensorsphere.conf"]
+    profiles:
+      - forward
+
+  mosquitto:
+    image: eclipse-mosquitto
+    ports:
+      - '1883:1883'
+    networks:
+      - help
+    volumes:
+      - ./config/docker/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  mongodb:
+    image: mongo:4.0
+    ports:
+      - '27017:27017'
+    networks:
+      - help
+    volumes:
+      - ./config/docker/mongod.conf:/etc/mongo/mongod.conf
+      - /db/mongodb/:/db/mongodb/
+
+networks:
+  help:
+    driver: bridge

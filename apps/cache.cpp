@@ -1,20 +1,27 @@
+/**
+ * @author Simon Zweers
+ * @brief Entrypoint of the cache service.
+ *
+ * cache is responisble for saving every message sent by the units.
+ * The cache can be run as a standalone app, so no forwarding to the cloud is required for the sensorsphere to run.
+ */
+
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
-#include <iostream>
 #include <thread>
 
-#include "mqtt/client.h"
 #include "spdlog/spdlog.h"
 
 #include "dbinterface.hpp"
 #include "mqtt_logic.hpp"
 #include "parseconfig.hpp"
+#include "utils.hpp"
 
 using namespace std;
 using namespace std::chrono;
+using namespace ssphere;
 
-const std::string DFLT_ADDRESS{"mqtt://localhost:1883"};
 const std::string CLIENT_ID{"cache"};
 atomic loop = true;
 
@@ -24,11 +31,24 @@ void sig_handler(int sig) {
 }
 
 int main(int argc, char *argv[]) {
+
+    // Make sure cache is a unique process (only one cache can be active at the same time)
+    utils::unique_process p{"sensorsphere_cache"};
+    if (!p.get()) {
+        spdlog::error("cache app already active");
+        return EXIT_FAILURE;
+    }
+
+    // Register signal handlers for SIGINT and SIGTERM (Ctrl-C and systemd stop)
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
-    std::string cfg_filepath;
+
+    // Configure spdlog
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+
+    // Parse CLI arguments
+    std::string cfg_filepath;
     if (argc == 1) {
         cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
         spdlog::warn("No config file given, using default {}", cfg_filepath);
@@ -39,44 +59,49 @@ int main(int argc, char *argv[]) {
         spdlog::error("Too many arguments");
         return EXIT_FAILURE;
     }
-    config cfg(cfg_filepath);
+
+    // Parse configurations
+    config::config cfg(cfg_filepath);
     cfg.parse();
 
-    std::shared_ptr<dbinterface> db;
+    // Initialize Database connections
+    std::shared_ptr<db::dbinterface> db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
-        case DB_TYPE_SQLITE:
-            db = std::make_shared<dbinterface_sqlite>();
+        case config::DB_TYPE_SQLITE:
+            db = std::make_shared<db::dbinterface_sqlite>();
             break;
-        case DB_TYPE_MONGODB:
-            db = std::make_shared<dbinterface_mongodb>("sensorspheresensordata", "measurements");
+        case config::DB_TYPE_MONGODB:
+            db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
             break;
     }
-    db->initDB();
+    db->init_db();
 
-    // Create ASYNC client
-    mqtt::async_client asyncClient(DFLT_ADDRESS, CLIENT_ID);
-    mqtt::connect_options connOpts;
-    connOpts.set_clean_session(true);
-    connOpts.set_user_name("admin");
-    connOpts.set_password("coolrobot");
-    connOpts.set_clean_session(true);
-    connOpts.set_automatic_reconnect(true);
-    callback callback{asyncClient, connOpts};
-    asyncClient.set_callback(callback);
+    // Initialize MQTT connections
+    mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
+    mqtt::connect_options conn_opts;
+    conn_opts.set_clean_session(true);
+    conn_opts.set_user_name("admin");
+    conn_opts.set_password("coolrobot");
+    conn_opts.set_clean_session(true);
+    conn_opts.set_automatic_reconnect(true);
+    callback callback{async_client, conn_opts};
+    async_client.set_callback(callback);
     callback.setDBInterface(db);
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
-        asyncClient.connect(connOpts, nullptr, callback)->wait();
+        async_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
     }
-    std::vector<dbentry_t> entries;
+
+    // Keep program active
+    std::vector<db::dbentry_t> entries;
     while (loop) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
-    asyncClient.disconnect()->wait();
+    async_client.disconnect()->wait();
     spdlog::info("EXITING");
-    return 0;
+    return EXIT_SUCCESS;
 }

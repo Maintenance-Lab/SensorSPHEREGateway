@@ -1,0 +1,6 @@
+.git/
+.github/
+docs/
+external/libs/
+build*/
+**/build/

@@ -1,37 +1,13 @@
 add_executable(cache cache.cpp)
 target_link_libraries(
         cache PUBLIC
-        ${PAHO_CPP_LIB}
-        pthread
-        mqtt_logic
-        sqlite3
-        dbinterface
-		parseconfig
+		sensorsphere
 )
 
-add_executable(gatewaycli gatewaycli.cpp)
-target_link_libraries(
-        gatewaycli PUBLIC
-        paho-mqttpp3
-        paho-mqtt3as
-        sqlite3
-        dbinterface
-)
-
-add_executable(async_test async_test.cpp)
-target_link_libraries(
-        async_test PUBLIC
-        ${PAHO_CPP_LIB}
-        mqtt_logic
-)
 
 add_executable(forward forward.cpp)
 target_link_libraries(
         forward PUBLIC
-        ${PAHO_CPP_LIB}
-        paho-mqttpp3
-        paho-mqtt3as
-		dbinterface
-		parseconfig
+		sensorsphere
 )
 
