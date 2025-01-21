@@ -30,7 +30,6 @@ void sig_handler(int sig) {
     spdlog::info("Signal received: {}", sig);
     loop = false;
     v.notify_all();
-
 }
 
 int main(int argc, char *argv[]) {
@@ -82,8 +81,6 @@ int main(int argc, char *argv[]) {
     if (const bool ret = db->init_db(); !ret) {
         spdlog::error("Failed to initialize database");
         return EXIT_FAILURE;
-    } else {
-        spdlog::debug("Tieten");
     }
 
     // Initialize MQTT connections
@@ -112,7 +109,7 @@ int main(int argc, char *argv[]) {
         std::mutex mut;
         std::unique_lock lm(mut);
 
-        v.wait(lm, [] {return !loop;});
+        v.wait(lm, [] { return !loop; });
     }
     async_client.disconnect()->wait();
     spdlog::info("EXITING");
