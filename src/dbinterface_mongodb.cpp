@@ -21,6 +21,8 @@ bool dbinterface_mongodb::init_db() {
     spdlog::info("Connecting to mongodb: {}", conn_str);
     try {
         client = mongocxx::client(mongocxx::uri{this->conn_str});
+        auto admin = client["admin"];
+        admin.run_command(bsoncxx::from_json(R"({ "ping": 1 })"));
     } catch (const mongocxx::exception &e) {
         spdlog::error("Could NOT connect to mongodb: {}, {}", conn_str, e.what());
         return false;
