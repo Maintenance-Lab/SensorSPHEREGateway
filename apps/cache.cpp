@@ -24,6 +24,8 @@ using namespace ssphere;
 
 const std::string CLIENT_ID{"cache"};
 atomic loop = true;
+
+std::mutex mut;
 std::condition_variable v;
 
 void sig_handler(int sig) {
@@ -106,7 +108,6 @@ int main(int argc, char *argv[]) {
     std::vector<db::dbentry_t> entries;
 
     {
-        std::mutex mut;
         std::unique_lock lm(mut);
 
         v.wait(lm, [] { return !loop; });
