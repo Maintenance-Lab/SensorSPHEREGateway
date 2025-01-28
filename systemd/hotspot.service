@@ -5,7 +5,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/etc/sensorsphere/hotspot.sh
+ExecStart=/etc/sensorsphere/hotspot.sh wlan0 wlan1
 User=root
 Group=root
 
