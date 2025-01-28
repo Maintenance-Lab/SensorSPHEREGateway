@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <string>
+#include "toml++/toml.hpp"
 
 namespace ssphere::config {
 
@@ -40,6 +41,17 @@ public:
     int get_sync_batch_size() { return sync_batch_size; };
     std::string get_mongodb_connstr() { return mongodb_conn_str; };
     std::string get_mosquitto_host() { return mosquitto_host; };
+
+    template<typename T>
+    T parse1(toml::table table, const std::string_view& tab, const std::string_view& key, T def) {
+        const auto t = table[tab];
+        if (!t) return def;
+        auto ret = t.value<T>();
+        if (ret.has_value()) {
+            return ret.value();
+        }
+        return def;
+    }
 };
 }// namespace ssphere::config
 #endif

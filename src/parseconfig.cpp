@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 #include <toml++/impl/parse_error.hpp>
 #include <toml++/impl/table.hpp>
@@ -35,6 +36,7 @@ void config::parse() {
         spdlog::info("configuration | database: none configured, using default mongodb");
     }
 
+    this->sync_interval = parse1<uint64_t>(config, "cloudsync", "sync_interval_seconds", 1u);
     auto cloudsync_table = config["cloudsync"];
     // Get synchronization interval
     auto sync_interval_seconds = cloudsync_table["sync_interval_seconds"].value<int>();
