@@ -30,6 +30,8 @@ services:
       - forward
 
   mosquitto:
+    restart: 
+      always
     image: eclipse-mosquitto
     ports:
       - '1883:1883'
@@ -39,6 +41,8 @@ services:
       - ./config/docker/mosquitto.conf:/mosquitto/config/mosquitto.conf
 
   mongodb:
+    restart: 
+      always
     image: mongo:4.0
     ports:
       - '27017:27017'
