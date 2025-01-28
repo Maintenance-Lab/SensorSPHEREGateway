@@ -54,7 +54,7 @@ public:
     virtual void close() = 0;
     virtual ~dbinterface() = default;
 };
-
+/*
 class dbinterface_sqlite : public dbinterface {
 private:
     sqlite3 *sqlitedb;
@@ -78,6 +78,7 @@ public:
         close();
     }
 };
+*/
 
 class dbinterface_mongodb : public dbinterface {
 private:
