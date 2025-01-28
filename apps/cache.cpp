@@ -73,7 +73,8 @@ int main(int argc, char *argv[]) {
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case config::DB_TYPE_SQLITE:
-            db = std::make_shared<db::dbinterface_sqlite>();
+            spdlog::error("SQLite is not supported anymore as a database");
+            return EXIT_FAILURE;
             break;
         case config::DB_TYPE_MONGODB:
             db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
