@@ -37,32 +37,34 @@ std::string generateRandomMac() {
 
 class UnitSimulation {
 private:
-    std::string mac;
+    std::string mac_;
     std::thread worker;
-
+    volatile bool unitActive = true;
     void work() const {
-        std::printf("Thread %s is going to say hi %d times\n", mac.c_str(), REPETITIONS);
-        while (loop) {
-            if (!loop) break;
+        std::printf("Unit %s is going to start loggin data\n", mac_.c_str());
+        while (unitActive) {
+            if (!unitActive) break;
             std::this_thread::sleep_for(std::chrono::seconds(1));
-            std::printf("Thread %s says hi\n", mac.c_str());
+            std::printf("Thread %s says hi\n", mac_.c_str());
         }
     }
 
 public:
-    explicit UnitSimulation(const std::string &mac)
-        : mac(mac) {
-        std::printf("[%s]\n", mac.c_str());
+    explicit UnitSimulation(std::string mac)
+        : mac_{std::move(mac)} {
+        std::printf("[%s]\n", mac_.c_str());
     }
 
     void run() {
-        std::printf("Running...\n");
+        // std::printf("Running...\n");
+        unitActive = true;
         worker = std::thread{&UnitSimulation::work, this};
     }
 
     void stop() {
+        unitActive = false;
         worker.join();
-        std::printf("Stopped\n");
+        // std::printf("Stopped\n");
     }
 };
 
@@ -79,11 +81,12 @@ int main() {
     signal(SIGINT, sig_handler);
     signal(SIGTERM, sig_handler);
 
-    std::printf("Hello world!\n");
+    std::printf("Starting Unit simulation\n");
+    std::printf("Press <Ctrl-C> to quit\n");
     srand(time(nullptr));
     std::vector<UnitSimulation> units;
     for (int i = 0; i < NUM_THREADS; ++i) {
-        units.emplace_back(generateRandomMac());
+        units.push_back(UnitSimulation{generateRandomMac()});
     }
 
     // START ALL UNITS
