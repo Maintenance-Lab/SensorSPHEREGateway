@@ -70,7 +70,7 @@ docker compose down
 
 Use apt (or another package manager) to install the necessary dependencies.
 ```bash
-sudo apt install -y cmake build-essential gcc g++ make rsync libssl-dev git libsqlite3-0 libsqlite3-dev
+sudo apt install -y cmake build-essential gcc g++ make rsync libssl-dev git
 ```
 
 For convenience, an install script exists.

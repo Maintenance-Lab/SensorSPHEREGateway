@@ -4,7 +4,7 @@ FROM alpine:3.20
 
 #https://wiki.alpinelinux.org/wiki/GCC
 RUN apk update
-RUN apk add --no-cache gcc g++ cmake musl-dev bash git make python3 openssl openssl-dev pkgconfig libsasl zstd sqlite-dev
+RUN apk add --no-cache gcc g++ cmake musl-dev bash git make python3 openssl openssl-dev pkgconfig libsasl zstd
 
 WORKDIR /app
 
