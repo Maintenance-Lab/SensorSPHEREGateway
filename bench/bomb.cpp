@@ -70,10 +70,12 @@ int main() {
         units.emplace_back(generateRandomMac());
     }
 
+    // START ALL UNITS
     for (auto &unit: units) {
         unit.run();
     }
 
+    // STOP ALL UNITS
     for (auto &unit: units) {
         unit.stop();
     }
