@@ -67,9 +67,6 @@ public:
     }
 };
 
-void test(const uint8_t id) {
-}
-
 void sig_handler(int sig) {
     std::printf("Signal %d\n", sig);
     loop = false;
