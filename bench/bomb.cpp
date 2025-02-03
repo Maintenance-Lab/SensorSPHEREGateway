@@ -8,11 +8,26 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
+#include <random>
 #include <thread>
 #include <vector>
 
 constexpr uint32_t REPETITIONS = 5;
 constexpr uint32_t NUM_THREADS = 2;
+
+std::string generateRandomMac() {
+    std::string mac = std::string{"FF:FF:FF:FF"};
+    //generate single parts of mac
+    for (uint32_t i = 0; i < 2; ++i) {
+        // Generate 2 chars
+        mac += ":";
+        char c[3] = {};
+        sprintf(c, "%02X", rand() & 0xFF);
+        mac += std::string{c};
+    }
+    return mac;
+}
 
 class UnitSimulation {
 private:
@@ -26,6 +41,7 @@ private:
             std::printf("Thread %s says hi\n", mac.c_str());
         }
     }
+
 public:
     explicit UnitSimulation(const std::string &mac)
         : mac(mac) {
@@ -44,15 +60,14 @@ public:
 };
 
 void test(const uint8_t id) {
-
 }
 
 int main() {
     std::printf("Hello world!\n");
-
+    srand(time(nullptr));
     std::vector<UnitSimulation> units;
     for (int i = 0; i < NUM_THREADS; ++i) {
-        units.emplace_back("FF:FF...");
+        units.emplace_back(generateRandomMac());
     }
 
     for (auto &unit: units) {
