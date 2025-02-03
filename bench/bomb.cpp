@@ -17,6 +17,11 @@
 constexpr uint32_t REPETITIONS = 5;
 constexpr uint32_t NUM_THREADS = 2;
 
+typedef struct {
+    uint32_t num_units = 1;
+    uint32_t frequecy = 10;
+} CliOpts;
+
 std::atomic loop = true;
 std::mutex mut;
 std::condition_variable v;
@@ -73,10 +78,15 @@ void sig_handler(int sig) {
     v.notify_all();
 }
 
-int main() {
+int getopts(int argc, char **argv, CliOpts &opts);
+
+int main(int argc, char **argv) {
     signal(SIGINT, sig_handler);
     signal(SIGTERM, sig_handler);
-
+    CliOpts cliOpts;
+    if (const int ret = getopts(argc, argv, cliOpts); ret) return EXIT_FAILURE;
+    std::printf("Number of units: %d\n", cliOpts.num_units);
+    std::printf("Number frequency: %d\n", cliOpts.frequecy);
     std::printf("Starting Unit simulation\n");
     std::printf("Press <Ctrl-C> to quit\n");
     srand(time(nullptr));
@@ -101,4 +111,36 @@ int main() {
         unit.stop();
     }
     return EXIT_SUCCESS;
+}
+
+int getopts(int argc, char **argv, CliOpts &opts) {
+    int index;
+    int c;
+
+    opterr = 0;
+    while ((c = getopt(argc, argv, "n:f:")) != -1) {
+        switch (c) {
+            case 'n':
+                opts.num_units = std::atoi(optarg);
+                break;
+            case 'f':
+                opts.frequecy = std::atoi(optarg);
+                break;
+            case '?':
+                if (optopt == 'n' || optopt == 'f')
+                    fprintf(stderr, "Option -%c requires an argument.\n", optopt);
+                else if (isprint(optopt))
+                    fprintf(stderr, "Unknown option `-%c'.\n", optopt);
+                else
+                    fprintf(stderr,
+                            "Unknown option character `\\x%x'.\n",
+                            optopt);
+                return 1;
+                break;
+            default:
+                return 1;
+                break;
+        }
+    }
+    return 0;
 }
