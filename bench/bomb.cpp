@@ -12,26 +12,55 @@
 #include <vector>
 
 constexpr uint32_t REPETITIONS = 5;
-constexpr uint32_t NUM_THREADS = 3;
+constexpr uint32_t NUM_THREADS = 2;
+
+class UnitSimulation {
+private:
+    std::string mac;
+    std::thread worker;
+
+    void loop() const {
+        std::printf("Thread %s is going to say hi %d times\n", mac.c_str(), REPETITIONS);
+        for (uint32_t i = 0; i < REPETITIONS; ++i) {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+            std::printf("Thread %s says hi\n", mac.c_str());
+        }
+    }
+public:
+    explicit UnitSimulation(const std::string &mac)
+        : mac(mac) {
+        std::printf("[%s]\n", mac.c_str());
+    }
+
+    void run() {
+        std::printf("Running...\n");
+        worker = std::thread{&UnitSimulation::loop, this};
+    }
+
+    void stop() {
+        worker.join();
+        std::printf("Stopped\n");
+    }
+};
 
 void test(const uint8_t id) {
-    std::printf("Thread %d is going to say hi %d times\n", id, REPETITIONS);
-    for (uint32_t i = 0; i < REPETITIONS; ++i) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
-        std::printf("Thread %d says hi\n", id);
-    }
+
 }
 
 int main() {
     std::printf("Hello world!\n");
 
-    std::vector<std::thread> threads;
+    std::vector<UnitSimulation> units;
     for (int i = 0; i < NUM_THREADS; ++i) {
-        threads.emplace_back(test, i);
+        units.emplace_back("FF:FF...");
     }
 
-    for (auto& thread : threads) {
-        thread.join();
+    for (auto &unit: units) {
+        unit.run();
+    }
+
+    for (auto &unit: units) {
+        unit.stop();
     }
     return EXIT_SUCCESS;
 }
