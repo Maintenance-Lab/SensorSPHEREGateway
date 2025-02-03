@@ -33,6 +33,12 @@ if (${ENABLE_TESTS})
 	add_subdirectory(test/)
 endif()
 
+option(ENABLE_BENCHMARKS "Compile benchmarks" ON)
+message(STATUS "Compiling benchmarks: ${ENABLE_BENCHMARKS}")
+if (${ENABLE_BENCHMARKS})
+	add_subdirectory(bench/)
+endif()
+
 message(STATUS "CMAKE_BINARY_DIR: ${CMAKE_BINARY_DIR}")
 
 include(GNUInstallDirs)
