@@ -18,7 +18,7 @@ constexpr uint32_t REPETITIONS = 5;
 constexpr uint32_t NUM_THREADS = 2;
 
 typedef struct {
-    uint32_t num_units = 1;
+    uint32_t numUnits = 1;
     uint32_t frequecy = 10;
 } CliOpts;
 
@@ -85,13 +85,13 @@ int main(int argc, char **argv) {
     signal(SIGTERM, sig_handler);
     CliOpts cliOpts;
     if (const int ret = getopts(argc, argv, cliOpts); ret) return EXIT_FAILURE;
-    std::printf("Number of units: %d\n", cliOpts.num_units);
+    std::printf("Number of units: %d\n", cliOpts.numUnits);
     std::printf("Number frequency: %d\n", cliOpts.frequecy);
     std::printf("Starting Unit simulation\n");
     std::printf("Press <Ctrl-C> to quit\n");
     srand(time(nullptr));
     std::vector<UnitSimulation> units;
-    for (int i = 0; i < NUM_THREADS; ++i) {
+    for (int i = 0; i < cliOpts.numUnits; ++i) {
         units.push_back(UnitSimulation{generateRandomMac()});
     }
 
@@ -121,7 +121,7 @@ int getopts(int argc, char **argv, CliOpts &opts) {
     while ((c = getopt(argc, argv, "n:f:")) != -1) {
         switch (c) {
             case 'n':
-                opts.num_units = std::atoi(optarg);
+                opts.numUnits = std::atoi(optarg);
                 break;
             case 'f':
                 opts.frequecy = std::atoi(optarg);
