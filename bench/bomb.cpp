@@ -129,7 +129,6 @@ int main(int argc, char **argv) {
 }
 
 int getopts(int argc, char **argv, CliOpts &opts) {
-    int index;
     int c;
 
     opterr = 0;
