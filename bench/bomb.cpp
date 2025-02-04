@@ -14,6 +14,8 @@
 #include <thread>
 #include <vector>
 
+#include "spdlog/spdlog.h"
+
 constexpr uint32_t REPETITIONS = 5;
 constexpr uint32_t NUM_THREADS = 2;
 
@@ -42,38 +44,50 @@ std::string generateRandomMac() {
 class UnitSimulation {
 private:
     std::string mac_;
-    std::thread worker;
+    uint32_t frequency_;
+    float_t delay_;
+    std::thread worker_;
     volatile bool unitActive = true;
     void work() const {
-        std::printf("Unit %s is going to start loggin data\n", mac_.c_str());
-        while (unitActive) {
-            if (!unitActive) break;
-            std::this_thread::sleep_for(std::chrono::seconds(1));
-            std::printf("Thread %s says hi\n", mac_.c_str());
+        using namespace std::chrono;
+        spdlog::info("Unit {} is going to start loggin data", mac_.c_str());
+        spdlog::info("At f = {}, T = {}", frequency_, delay_);
+
+        const duration<float> delayTime(delay_);
+        const auto delayTimeCast = duration_cast<steady_clock::duration>(delayTime);
+        auto delay_timepoint = steady_clock::now();
+        while (loop) {
+            // if (!unitActive) break;
+            delay_timepoint += delayTimeCast;
+            spdlog::info("Thread {} says hi", mac_.c_str());
+            std::this_thread::sleep_until(delay_timepoint);
+
+            // std::this_thread::sleep_for(std::chrono::seconds(1));
         }
     }
 
 public:
-    explicit UnitSimulation(std::string mac)
-        : mac_{std::move(mac)} {
-        std::printf("[%s]\n", mac_.c_str());
+    explicit UnitSimulation(std::string mac, uint32_t frequency)
+        : mac_{std::move(mac)}, frequency_{frequency} {
+        spdlog::info("[{}]", mac_.c_str());
+        delay_ = 1.0f / frequency;
     }
 
     void run() {
-        // std::printf("Running...\n");
+        // spdlog::info("Running...\n");
         unitActive = true;
-        worker = std::thread{&UnitSimulation::work, this};
+        worker_ = std::thread{&UnitSimulation::work, this};
     }
 
     void stop() {
         unitActive = false;
-        worker.join();
-        // std::printf("Stopped\n");
+        worker_.join();
+        // spdlog::info("Stopped\n");
     }
 };
 
 void sig_handler(int sig) {
-    std::printf("Signal %d\n", sig);
+    spdlog::info("Signal {}\n", sig);
     loop = false;
     v.notify_all();
 }
@@ -85,14 +99,14 @@ int main(int argc, char **argv) {
     signal(SIGTERM, sig_handler);
     CliOpts cliOpts;
     if (const int ret = getopts(argc, argv, cliOpts); ret) return EXIT_FAILURE;
-    std::printf("Number of units: %d\n", cliOpts.numUnits);
-    std::printf("Number frequency: %d\n", cliOpts.frequecy);
-    std::printf("Starting Unit simulation\n");
-    std::printf("Press <Ctrl-C> to quit\n");
+    spdlog::info("Number of units: {}", cliOpts.numUnits);
+    spdlog::info("Number frequency: {}", cliOpts.frequecy);
+    spdlog::info("Starting Unit simulation");
+    spdlog::info("Press <Ctrl-C> to quit");
     srand(time(nullptr));
     std::vector<UnitSimulation> units;
     for (int i = 0; i < cliOpts.numUnits; ++i) {
-        units.push_back(UnitSimulation{generateRandomMac()});
+        units.push_back(UnitSimulation{generateRandomMac(), cliOpts.frequecy});
     }
 
     // START ALL UNITS
