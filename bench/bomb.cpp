@@ -16,6 +16,7 @@
 
 #include "nlohmann/json.hpp"
 #include "spdlog/spdlog.h"
+#include "mqtt/client.h"
 
 using json = nlohmann::json;
 
@@ -49,11 +50,27 @@ int randInt(const int min, const int max) {
     return rand() % (max - min + 1) + min;
 }
 
+class user_callback : public virtual mqtt::callback
+{
+    void connected(const mqtt::string &cause) override {
+    }
+
+    void connection_lost(const std::string& cause) override
+    {
+    }
+
+    void delivery_complete(mqtt::delivery_token_ptr tok) override
+    {
+    }
+};
+
 class UnitSimulation {
 private:
     std::string mac_;
     uint32_t frequency_;
     float_t delay_;
+    std::string host_;
+
     std::thread worker_;
     volatile bool unitActive = true;
     void work() const {
@@ -64,9 +81,22 @@ private:
         const duration<float> delayTime(delay_);
         const auto delayTimeCast = duration_cast<steady_clock::duration>(delayTime);
         auto delay_timepoint = steady_clock::now();
+
+        std::string topic = "data/" + mac_ + "/msg";
         json j;
         j["mac"] = mac_;
         j["data"]["sensor"] = "ENV3";
+
+        std::shared_ptr<mqtt::client> cli_ = std::make_shared<mqtt::client>(host_, "bomb_"+mac_);
+        mqtt::connect_options connOpts;
+        connOpts.set_keep_alive_interval(20);
+        connOpts.set_clean_session(true);
+
+        user_callback cb;
+        cli_->set_callback(cb);
+
+        cli_->connect(connOpts);
+
         while (loop) {
             // if (!unitActive) break;
             delay_timepoint += delayTimeCast;
@@ -79,6 +109,9 @@ private:
             j["data"]["d"]["gZ"] = randInt(1, 4000);
             j["data"]["d"]["tmp"] = randInt(1, 10000);
             spdlog::info("json: {}", j.dump());
+
+            auto pubmsg = mqtt::make_message(topic, j.dump());
+            cli_->publish(pubmsg);
             std::this_thread::sleep_until(delay_timepoint);
 
             // std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -86,8 +119,8 @@ private:
     }
 
 public:
-    explicit UnitSimulation(std::string mac, uint32_t frequency)
-        : mac_{std::move(mac)}, frequency_{frequency} {
+    explicit UnitSimulation(std::string mac, const uint32_t frequency, std::string &host)
+        : mac_{std::move(mac)}, frequency_{frequency}, host_ {host} {
         spdlog::info("[{}]", mac_.c_str());
         delay_ = 1.0f / frequency;
     }
@@ -124,9 +157,10 @@ int main(int argc, char **argv) {
     spdlog::info("Starting Unit simulation");
     spdlog::info("Press <Ctrl-C> to quit");
     srand(time(nullptr));
+
     std::vector<UnitSimulation> units;
     for (int i = 0; i < cliOpts.numUnits; ++i) {
-        units.push_back(UnitSimulation{generateRandomMac(), cliOpts.frequecy});
+        units.push_back(UnitSimulation{generateRandomMac(), cliOpts.frequecy, cliOpts.host});
     }
 
     // START ALL UNITS
