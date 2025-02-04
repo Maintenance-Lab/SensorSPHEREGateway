@@ -12,6 +12,29 @@ data/<MAC-ADDRESS>/msg
 data/<MAC-ADDRESS>/cfg
 ```
 
+### Data messages
+
+Expected format for Units:
+
+```json 
+{
+  "MAC": "<MAC-ADDRESS>",
+  "data": {
+    "sensor": "ENV3",
+    "d": {
+      "t": 33333,
+      "aX": 0.0023121,
+      "aY": 0.0023122,
+      "aZ": 0.0023123,
+      "gX": 0.0023124,
+      "gY": 0.0023125,
+      "gZ": 0.0023126,
+      "tmp": 40.12345
+    }
+  }
+}
+```
+
 ### Discover messages
 
 The microcontrollers need to send a message to the Gateway to make the available sensors known.
@@ -24,11 +47,23 @@ The message is sent by the microcontroller, and parsed by the Gateway.
   "connected": [
     {
       "unit": "ENV3",
-      "variables": ["t", "hu", "te"]
+      "variables": [
+        "t",
+        "hu",
+        "te"
+      ]
     },
     {
       "unit": "IMU",
-      "variables": ["accX", "accY", "accZ", "gyroX", "gyroY", "gyroZ", "temp"]
+      "variables": [
+        "accX",
+        "accY",
+        "accZ",
+        "gyroX",
+        "gyroY",
+        "gyroZ",
+        "temp"
+      ]
     },
     ...
   ]
@@ -45,11 +80,19 @@ Based on this message, the microcontrollers start sampling and sending the data 
   "read": [
     {
       "unit": "ENV3",
-      "variables": ["t", "hu"]
+      "variables": [
+        "t",
+        "hu"
+      ]
     },
     {
       "unit": "IMU",
-      "variables": ["accX", "accY", "accZ", "temp"]
+      "variables": [
+        "accX",
+        "accY",
+        "accZ",
+        "temp"
+      ]
     },
     ...
   ]
