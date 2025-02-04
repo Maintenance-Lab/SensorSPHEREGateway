@@ -66,19 +66,18 @@ private:
         json j;
         j["mac"] = mac_;
         j["data"]["sensor"] = "ENV3";
-        j["data"]["d"]["t"] = randInt(1, 3000);
-        j["data"]["d"]["aX"] = randInt(1, 4000);
-        j["data"]["d"]["aY"] = randInt(1, 4000);
-        j["data"]["d"]["aZ"] = randInt(1, 4000);
-        j["data"]["d"]["gX"] =  randInt(1, 4000);
-        j["data"]["d"]["gY"] = randInt(1, 4000);
-        j["data"]["d"]["gZ"] = randInt(1, 4000);
-        j["data"]["d"]["tmp"] = randInt(1, 10000);
-        spdlog::info("json: {}", j.dump());
         while (loop) {
             // if (!unitActive) break;
             delay_timepoint += delayTimeCast;
-            spdlog::info("Thread {} says hi", mac_.c_str());
+            j["data"]["d"]["t"] = randInt(1, 3000);
+            j["data"]["d"]["aX"] = randInt(1, 4000);
+            j["data"]["d"]["aY"] = randInt(1, 4000);
+            j["data"]["d"]["aZ"] = randInt(1, 4000);
+            j["data"]["d"]["gX"] = randInt(1, 4000);
+            j["data"]["d"]["gY"] = randInt(1, 4000);
+            j["data"]["d"]["gZ"] = randInt(1, 4000);
+            j["data"]["d"]["tmp"] = randInt(1, 10000);
+            spdlog::info("json: {}", j.dump());
             std::this_thread::sleep_until(delay_timepoint);
 
             // std::this_thread::sleep_for(std::chrono::seconds(1));
