@@ -178,6 +178,8 @@ int main(int argc, char **argv) {
     for (auto &unit: units) {
         unit.stop();
     }
+
+    // TODO: count all sent messages
     return EXIT_SUCCESS;
 }
 
