@@ -14,6 +14,7 @@
 #include <thread>
 #include <vector>
 
+#include "nlohmann/json.hpp"
 #include "spdlog/spdlog.h"
 
 constexpr uint32_t REPETITIONS = 5;

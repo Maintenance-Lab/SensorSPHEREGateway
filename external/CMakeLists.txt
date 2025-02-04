@@ -6,6 +6,7 @@ add_subdirectory(fmt)
 add_subdirectory(tomlplusplus)
 
 add_subdirectory(spdlog)
+add_subdirectory(json)
 
 #Mongocxx configuration
 # if(POLICY CMP0025)
