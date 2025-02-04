@@ -33,7 +33,7 @@ std::atomic loop = true;
 std::mutex mut;
 std::condition_variable v;
 
-std::string generateRandomMac() {
+std::string generate_random_mac() {
     std::string mac = std::string{"FF:FF:FF:FF"};
     //generate single parts of mac
     for (uint32_t i = 0; i < 2; ++i) {
@@ -46,7 +46,7 @@ std::string generateRandomMac() {
     return mac;
 }
 
-int randInt(const int min, const int max) {
+int rand_int(const int min, const int max) {
     return rand() % (max - min + 1) + min;
 }
 
@@ -72,7 +72,7 @@ private:
     std::string host_;
 
     std::thread worker_;
-    volatile bool unitActive = true;
+    volatile bool unit_active_ = true;
     void work() const {
         using namespace std::chrono;
         spdlog::info("Unit {} is going to start loggin data", mac_.c_str());
@@ -88,26 +88,26 @@ private:
         j["data"]["sensor"] = "ENV3";
 
         std::shared_ptr<mqtt::client> cli_ = std::make_shared<mqtt::client>(host_, "bomb_"+mac_);
-        mqtt::connect_options connOpts;
-        connOpts.set_keep_alive_interval(20);
-        connOpts.set_clean_session(true);
+        mqtt::connect_options conn_opts;
+        conn_opts.set_keep_alive_interval(20);
+        conn_opts.set_clean_session(true);
 
         user_callback cb;
         cli_->set_callback(cb);
 
-        cli_->connect(connOpts);
+        cli_->connect(conn_opts);
 
         while (loop) {
             // if (!unitActive) break;
             delay_timepoint += delayTimeCast;
-            j["data"]["d"]["t"] = randInt(1, 3000);
-            j["data"]["d"]["aX"] = randInt(1, 4000);
-            j["data"]["d"]["aY"] = randInt(1, 4000);
-            j["data"]["d"]["aZ"] = randInt(1, 4000);
-            j["data"]["d"]["gX"] = randInt(1, 4000);
-            j["data"]["d"]["gY"] = randInt(1, 4000);
-            j["data"]["d"]["gZ"] = randInt(1, 4000);
-            j["data"]["d"]["tmp"] = randInt(1, 10000);
+            j["data"]["d"]["t"] = rand_int(1, 3000);
+            j["data"]["d"]["aX"] = rand_int(1, 4000);
+            j["data"]["d"]["aY"] = rand_int(1, 4000);
+            j["data"]["d"]["aZ"] = rand_int(1, 4000);
+            j["data"]["d"]["gX"] = rand_int(1, 4000);
+            j["data"]["d"]["gY"] = rand_int(1, 4000);
+            j["data"]["d"]["gZ"] = rand_int(1, 4000);
+            j["data"]["d"]["tmp"] = rand_int(1, 10000);
             spdlog::info("json: {}", j.dump());
 
             auto pubmsg = mqtt::make_message(topic, j.dump());
@@ -127,12 +127,12 @@ public:
 
     void run() {
         // spdlog::info("Running...\n");
-        unitActive = true;
+        unit_active_ = true;
         worker_ = std::thread{&UnitSimulation::work, this};
     }
 
     void stop() {
-        unitActive = false;
+        unit_active_ = false;
         worker_.join();
         // spdlog::info("Stopped\n");
     }
@@ -149,18 +149,18 @@ int getopts(int argc, char **argv, CliOpts &opts);
 int main(int argc, char **argv) {
     signal(SIGINT, sig_handler);
     signal(SIGTERM, sig_handler);
-    CliOpts cliOpts;
-    if (const int ret = getopts(argc, argv, cliOpts); ret) return EXIT_FAILURE;
-    spdlog::info("Number of units: {}", cliOpts.numUnits);
-    spdlog::info("Frequency: {}", cliOpts.frequecy);
-    spdlog::info("Host: {}", cliOpts.host);
+    CliOpts cli_opts;
+    if (const int ret = getopts(argc, argv, cli_opts); ret) return EXIT_FAILURE;
+    spdlog::info("Number of units: {}", cli_opts.numUnits);
+    spdlog::info("Frequency: {}", cli_opts.frequecy);
+    spdlog::info("Host: {}", cli_opts.host);
     spdlog::info("Starting Unit simulation");
     spdlog::info("Press <Ctrl-C> to quit");
     srand(time(nullptr));
 
     std::vector<UnitSimulation> units;
-    for (int i = 0; i < cliOpts.numUnits; ++i) {
-        units.push_back(UnitSimulation{generateRandomMac(), cliOpts.frequecy, cliOpts.host});
+    for (int i = 0; i < cli_opts.numUnits; ++i) {
+        units.push_back(UnitSimulation{generate_random_mac(), cli_opts.frequecy, cli_opts.host});
     }
 
     // START ALL UNITS
