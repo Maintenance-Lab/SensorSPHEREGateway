@@ -20,7 +20,6 @@ target_link_libraries(
 		paho-mqttpp3
 		paho-mqtt3as
 		pthread
-		sqlite3
 		fmt::fmt
 		mongocxx
 		bsoncxx
