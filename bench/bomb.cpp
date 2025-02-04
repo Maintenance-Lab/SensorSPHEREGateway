@@ -25,6 +25,7 @@ constexpr uint32_t NUM_THREADS = 2;
 typedef struct {
     uint32_t numUnits = 1;
     uint32_t frequecy = 10;
+    std::string host = "localhost";
 } CliOpts;
 
 std::atomic loop = true;
@@ -119,6 +120,7 @@ int main(int argc, char **argv) {
     if (const int ret = getopts(argc, argv, cliOpts); ret) return EXIT_FAILURE;
     spdlog::info("Number of units: {}", cliOpts.numUnits);
     spdlog::info("Number frequency: {}", cliOpts.frequecy);
+    spdlog::info("Host: {}", cliOpts.host);
     spdlog::info("Starting Unit simulation");
     spdlog::info("Press <Ctrl-C> to quit");
     srand(time(nullptr));
@@ -149,13 +151,16 @@ int getopts(int argc, char **argv, CliOpts &opts) {
     int c;
 
     opterr = 0;
-    while ((c = getopt(argc, argv, "n:f:")) != -1) {
+    while ((c = getopt(argc, argv, "n:f:h:")) != -1) {
         switch (c) {
             case 'n':
                 opts.numUnits = std::atoi(optarg);
                 break;
             case 'f':
                 opts.frequecy = std::atoi(optarg);
+                break;
+            case 'h':
+                opts.host = std::string{optarg};
                 break;
             case '?':
                 if (optopt == 'n' || optopt == 'f')
