@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
     CliOpts cliOpts;
     if (const int ret = getopts(argc, argv, cliOpts); ret) return EXIT_FAILURE;
     spdlog::info("Number of units: {}", cliOpts.numUnits);
-    spdlog::info("Number frequency: {}", cliOpts.frequecy);
+    spdlog::info("Frequency: {}", cliOpts.frequecy);
     spdlog::info("Host: {}", cliOpts.host);
     spdlog::info("Starting Unit simulation");
     spdlog::info("Press <Ctrl-C> to quit");
