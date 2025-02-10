@@ -70,10 +70,11 @@ private:
     uint32_t frequency_;
     float_t delay_;
     std::string host_;
+    uint64_t msg_count_ = 0;
 
     std::thread worker_;
     volatile bool unit_active_ = true;
-    void work() const {
+    void work() {
         using namespace std::chrono;
         spdlog::info("Unit {} is going to start loggin data", mac_.c_str());
         spdlog::info("At f = {}, T = {}", frequency_, delay_);
@@ -113,7 +114,7 @@ private:
             auto pubmsg = mqtt::make_message(topic, j.dump());
             cli_->publish(pubmsg);
             std::this_thread::sleep_until(delay_timepoint);
-
+            msg_count_++;
             // std::this_thread::sleep_for(std::chrono::seconds(1));
         }
     }
@@ -133,8 +134,13 @@ public:
 
     void stop() {
         unit_active_ = false;
+        spdlog::info("[{}] sent {} messages", mac_.c_str(), msg_count_);
         worker_.join();
         // spdlog::info("Stopped\n");
+    }
+
+    [[nodiscard]] uint64_t get_message_count() const {
+        return msg_count_;
     }
 };
 
@@ -175,9 +181,12 @@ int main(int argc, char **argv) {
     }
 
     // STOP ALL UNITS
+    uint64_t sum = 0;
     for (auto &unit: units) {
         unit.stop();
+        sum += unit.get_message_count();
     }
+    spdlog::info("Total message count: {}", sum);
 
     // TODO: count all sent messages
     return EXIT_SUCCESS;
