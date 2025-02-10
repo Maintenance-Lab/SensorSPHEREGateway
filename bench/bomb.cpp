@@ -14,9 +14,9 @@
 #include <thread>
 #include <vector>
 
+#include "mqtt/client.h"
 #include "nlohmann/json.hpp"
 #include "spdlog/spdlog.h"
-#include "mqtt/client.h"
 
 using json = nlohmann::json;
 
@@ -50,17 +50,14 @@ int rand_int(const int min, const int max) {
     return rand() % (max - min + 1) + min;
 }
 
-class user_callback : public virtual mqtt::callback
-{
+class user_callback : public virtual mqtt::callback {
     void connected(const mqtt::string &cause) override {
     }
 
-    void connection_lost(const std::string& cause) override
-    {
+    void connection_lost(const std::string &cause) override {
     }
 
-    void delivery_complete(mqtt::delivery_token_ptr tok) override
-    {
+    void delivery_complete(mqtt::delivery_token_ptr tok) override {
     }
 };
 
@@ -96,7 +93,14 @@ private:
         user_callback cb;
         cli_->set_callback(cb);
 
-        cli_->connect(conn_opts);
+        try {
+            cli_->connect(conn_opts);
+        } catch (mqtt::exception &e) {
+            spdlog::error("MQTT exception occured: {}", e.what());
+            loop = false;
+            v.notify_all();
+            return;
+        }
 
         while (loop) {
             // if (!unitActive) break;
@@ -121,7 +125,7 @@ private:
 
 public:
     explicit UnitSimulation(std::string mac, const uint32_t frequency, std::string &host)
-        : mac_{std::move(mac)}, frequency_{frequency}, host_ {host} {
+        : mac_{std::move(mac)}, frequency_{frequency}, host_{host} {
         spdlog::info("[{}]", mac_.c_str());
         delay_ = 1.0f / frequency;
     }
