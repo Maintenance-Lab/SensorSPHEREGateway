@@ -46,10 +46,11 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     //               msg->get_topic(),
     //               msg->to_string());
     json message = json::parse(msg->to_string());
+    constexpr char *batch_key = "batch";
 
     // Check if message is a batch message
-    if (int res = message.contains("batch"); res == true) {
-        if (int res = message["batch"].is_array(); res == true) {
+    if (int res = message.contains(batch_key); res == true) {
+        if (int res = message[batch_key].is_array(); res == true) {
             spdlog::debug("batch: {}", message.dump());
             // TODO: add data batch to database
         } else
