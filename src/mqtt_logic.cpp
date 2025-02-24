@@ -2,7 +2,10 @@
 
 #include <spdlog/spdlog.h>
 
+#include "nlohmann/json.hpp"
+
 using namespace ssphere;
+using json = nlohmann::json;
 
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
     spdlog::info("{} failure", name_);
@@ -39,20 +42,28 @@ void callback::connected(const std::string &cause) {
 }
 
 void callback::message_arrived(mqtt::const_message_ptr msg) {
-    spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
-                  msg->get_topic(),
-                  msg->to_string());
-    if (db != nullptr) {
+    // spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
+    //               msg->get_topic(),
+    //               msg->to_string());
+    json message = json::parse(msg->to_string());
+
+    // Check if message is a batch message
+    if (int res = message.contains("batch"); res == true) {
+        if (int res = message["batch"].is_array(); res == true) {
+            spdlog::debug("batch: {}", message.dump());
+            // TODO: add data batch to database
+        } else
+            spdlog::error("message contains \"batch\" key, but it is not an array");
+    } else if (int res = message.contains("data"); res == true) {
+        spdlog::debug("single msg: {}", message.dump());
         db->add_data(msg->get_topic(), msg->to_string());
-    } else {
-        spdlog::error("No db, not updating db");
     }
 }
 
 void forward_callback::delivery_complete(mqtt::delivery_token_ptr token) {
     spdlog::debug("Delivery complete: | topic: {}, payload: {}",
-              token->get_message()->get_topic().c_str(),
-              token->get_message()->get_payload_str().c_str());
+                  token->get_message()->get_topic().c_str(),
+                  token->get_message()->get_payload_str().c_str());
 }
 
 void forward_callback::message_arrived(mqtt::const_message_ptr token) {
@@ -90,7 +101,7 @@ void forward_callback::on_failure(const mqtt::token &asyncActionToken) {
 }
 
 forward_callback::forward_callback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
-                 std::shared_ptr<db::dbinterface> dbinterface, utils::forward_context_t &forwardContext)
+                                   std::shared_ptr<db::dbinterface> dbinterface, utils::forward_context_t &forwardContext)
     : client_(client),
       connectOptions_(connectOptions),
       forwardContext_(forwardContext),
