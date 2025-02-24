@@ -1,5 +1,6 @@
 #include "mqtt_logic.hpp"
 
+#include <exception>
 #include <spdlog/spdlog.h>
 
 #include "nlohmann/json.hpp"
@@ -45,7 +46,13 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     // spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
     //               msg->get_topic(),
     //               msg->to_string());
-    json message = json::parse(msg->to_string());
+    json message;
+    try {
+        message = json::parse(msg->to_string());
+    } catch (std::exception &e) {
+        spdlog::error("parse error: {}", msg->to_string());
+        return;
+    }
 
     // Check if message is a batch message
     if (int res = message.contains(batch_key); res == true) {
@@ -57,6 +64,8 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     } else if (int res = message.contains("data"); res == true) {
         spdlog::debug("single msg: {}", message.dump());
         db->add_data(msg->get_topic(), msg->to_string());
+    } else {
+        spdlog::error("JSON formatted incorrectly {}", message.dump());
     }
 }
 
