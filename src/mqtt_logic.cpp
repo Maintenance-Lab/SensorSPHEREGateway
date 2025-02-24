@@ -46,7 +46,7 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     //               msg->get_topic(),
     //               msg->to_string());
     json message = json::parse(msg->to_string());
-    constexpr char *batch_key = "batch";
+    constexpr std::string batch_key = "batch";
 
     // Check if message is a batch message
     if (int res = message.contains(batch_key); res == true) {
