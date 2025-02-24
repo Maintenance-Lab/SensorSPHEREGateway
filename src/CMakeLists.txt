@@ -24,4 +24,5 @@ target_link_libraries(
 		mongocxx
 		bsoncxx
 		tomlplusplus::tomlplusplus
+		nlohmann_json::nlohmann_json
 )
