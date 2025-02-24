@@ -13,6 +13,8 @@ The documents are structured like this:
 {
   "_id": "<ObjectID>",
   "topic": "data/<MAC-ADDRESS>/msg",
+  "synced": false,
+  "timestamp": "<datetime>",
   "data": [
     {
       "sensor": "ENV3",

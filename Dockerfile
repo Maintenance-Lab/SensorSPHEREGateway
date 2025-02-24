@@ -25,7 +25,7 @@ COPY apps apps
 COPY test test
 
 # Compile the project
-RUN cmake -S . -B build-docker -DENABLE_TESTS=OFF
+RUN cmake -S . -B build-docker -DENABLE_TESTS=OFF -DENABLE_BENCHMARKS=OFF
 RUN cmake --build build-docker -j
 
 CMD ["./scripts/docker_start.sh"]
