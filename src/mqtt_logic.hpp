@@ -11,6 +11,7 @@ using namespace ssphere;
 
 const std::string TOPIC{"data/+/msg"};
 const int QOS = 0;
+const std::string batch_key = "batch";
 
 const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
 
