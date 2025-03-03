@@ -9,6 +9,7 @@
 #include <bsoncxx/json.hpp>
 #include <cassert>
 #include <cstdint>
+#include <exception>
 #include <mongocxx/client.hpp>
 #include <mongocxx/exception/exception.hpp>
 
@@ -62,22 +63,33 @@ void dbinterface_mongodb::add_data(const std::string &topic, const std::string &
 }
 
 void dbinterface_mongodb::add_batch_data(const std::string &topic, const json &data) {
+    // TODO: optimize maybe with write_bulk?
+
+    auto collection = database1.collection(collection_name);
     auto bson = json::to_bson(data);
     // https://stackoverflow.com/questions/2923272/how-to-convert-vector-to-array
     uint8_t *a = &bson[0];
     // https://mongocxx.org/api/mongocxx-4.0.0/topic-bsoncxx-examples-bson-documents.html
-    bsoncxx::document::view doc{a, bson.size()};
-    auto batch_bson = doc[batch_key].get_array().value;
-    bsoncxx::types::b_date date(std::chrono::system_clock::now());
-    std::vector<bsoncxx::document::value> documents;
-    for (auto &el: batch_bson) {
-        documents.emplace_back(make_document(
-                kvp("topic", topic),
-                kvp("data", el["data"].get_document().value),
-                kvp("synced", false),
-                kvp("timestamp", date)));
+    try {
+        bsoncxx::document::view doc{a, bson.size()};
+        auto batch_bson = doc[batch_key].get_array().value;
+        bsoncxx::types::b_date date(std::chrono::system_clock::now());
+        std::vector<bsoncxx::document::value> documents;
+        for (auto &el: batch_bson) {
+            documents.emplace_back(make_document(
+                    kvp("topic", topic),
+                    // TODO: Maybe insert the `&el` value instead of "data" key within it
+                    kvp("data", el["data"].get_document().value),
+                    kvp("synced", false),
+                    kvp("timestamp", date)));
 
-        // spdlog::debug("el: {}", bsoncxx::to_json(document));
+            // spdlog::debug("el: {}", bsoncxx::to_json(document));
+        }
+        auto insert_result = collection.insert_many(documents);
+        assert(insert_result);
+
+    } catch (std::exception &e) {
+        spdlog::error("Could not add batch data: {}", e.what());
     }
     // spdlog::debug("BATH RECEIVED: {}", batch_bson);
 }
