@@ -8,6 +8,10 @@
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
 
+#include "nlohmann/json.hpp"
+
+using json = nlohmann::json;
+
 namespace ssphere::db {
 typedef struct dbentry {
     std::string id;
@@ -26,10 +30,20 @@ public:
     /**
      * @brief Add one data-entry to the database
      *
+	 * // TODO: Rewrite this function signature to use a json object too
+	 *
      * @param topic The topic the data was published on as std::string&
      * @param data The raw data that was published on the topic as std::string&
      */
     virtual void add_data(const std::string &topic, const std::string &data) = 0;
+
+    /**
+     * @brief Add one data-entry to the database
+	 *
+     * @param topic The topic the data was published on as std::string&
+     * @param data The raw data that was published on the topic as std::string&
+	 */
+    virtual void add_batch_data(const std::string &topic, const json &data) = 0;
 
     /**
      * @brief gets all measurements from the database
@@ -93,6 +107,8 @@ public:
     bool init_db() override;
 
     void add_data(const std::string &topic, const std::string &data) override;
+
+    void add_batch_data(const std::string &topic, const json &a) override;
 
     void get_all_measurements(std::vector<dbentry_t> &entries, bool only_unsynced) override;
 

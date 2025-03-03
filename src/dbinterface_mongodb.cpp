@@ -1,4 +1,5 @@
 #include "bsoncxx/builder/basic/kvp.hpp"
+#include "bsoncxx/document/value-fwd.hpp"
 #include "bsoncxx/types-fwd.hpp"
 #include "dbinterface.hpp"
 #include "spdlog/spdlog.h"
@@ -6,12 +7,16 @@
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/json.hpp>
 #include <cassert>
+#include <cstdint>
 #include <mongocxx/client.hpp>
 #include <mongocxx/exception/exception.hpp>
+
+#include "nlohmann/json.hpp"
 
 using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_document;
+using json = nlohmann::json;
 
 namespace ssphere::db {
 dbinterface_mongodb::dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName)
@@ -52,6 +57,16 @@ void dbinterface_mongodb::add_data(const std::string &topic, const std::string &
     } catch (std::exception &e) {
         spdlog::error("Could not add data: {}", e.what());
     }
+}
+
+void dbinterface_mongodb::add_batch_data(const std::string &topic, const json &data) {
+    auto bson = json::to_bson(data);
+    uint8_t *a = &bson[0];
+    // bsoncxx::document::view doc{a, bson.size()};
+
+    // TODO: Check if there is a better way to do this
+    bsoncxx::document::value doc(json);
+    assert(doc);
 }
 
 void dbinterface_mongodb::get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {
