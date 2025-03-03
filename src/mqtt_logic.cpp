@@ -59,6 +59,7 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
         if (int res = message[batch_key].is_array(); res == true) {
             spdlog::debug("batch: {}", message.dump());
             // TODO: add data batch to database
+            db->add_batch_data(msg->get_topic(), message);
         } else
             spdlog::error("message contains \"batch\" key, but it is not an array");
     } else if (int res = message.contains("data"); res == true) {
