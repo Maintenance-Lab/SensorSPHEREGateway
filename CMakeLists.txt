@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_FLAGS "-Wall")
-project(sensorspheregateway VERSION 0.2.0)
+project(sensorspheregateway VERSION 0.2.1)
 
 link_directories(/usr/local/lib64/ /usr/local/lib/ /lib64/)
 link_directories(
