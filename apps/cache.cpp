@@ -13,6 +13,7 @@
 
 #include "spdlog/spdlog.h"
 
+#include "config.h"
 #include "dbinterface.hpp"
 #include "mqtt_logic.hpp"
 #include "parseconfig.hpp"
@@ -50,6 +51,8 @@ int main(int argc, char *argv[]) {
     // Configure spdlog
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+
+    spdlog::info("Version: {}", PROJECT_VER);
 
     // Parse CLI arguments
     std::string cfg_filepath;
