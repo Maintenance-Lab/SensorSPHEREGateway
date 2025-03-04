@@ -20,6 +20,14 @@ include_directories(
 		external/spdlog/include/
 )
 
+message(STATUS "INCLUDE_DIRECTORIES: ${INCLUDE_DIRECTORIES}")
+
+# https://riptutorial.com/cmake/example/32603/using-cmake-to-define-the-version-number-for-cplusplus-usage
+# https://cmake.org/cmake/help/v3.12/command/configure_file.html#command:configure_file
+configure_file("config.h.in" "config.h")
+message(STATUS "CMAKE_CURRENT_BINARY_DIR: ${CMAKE_CURRENT_BINARY_DIR}")
+include_directories(BEFORE "${CMAKE_CURRENT_BINARY_DIR}")
+
 enable_testing()
 
 add_subdirectory(external/)
