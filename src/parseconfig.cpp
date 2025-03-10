@@ -22,7 +22,6 @@ void config::parse() {
     }
 
     // Get DB type
-    // auto db_type_str = bridge_table["database"].value<std::string>();
     auto db_type_str = parse<std::string>(config, "database", "mongodb");
     if (db_type_str == "mongodb") {
         spdlog::info("configuration | database: mongodb");
@@ -35,29 +34,14 @@ void config::parse() {
     }
 
     this->sync_interval = parse<uint64_t>(config, "cloudsync.sync_interval_seconds", 1u);
-    // auto cloudsync_table = config["cloudsync"];
-    // // Get synchronization interval
-    // auto sync_interval_seconds = cloudsync_table["sync_interval_seconds"].value<int>();
-    // if (sync_interval_seconds.has_value()) {
-    //     this->sync_interval = sync_interval_seconds.value();
-    // }
     spdlog::info("configuration | sync interval: {}", this->sync_interval);
 
     // Get synchronization batch size
     this->sync_batch_size = parse<int>(config, "cloudsync.batch_size", DEFAULT_BATCH_SIZE);
-    // auto sync_batch_size = cloudsync_table["batch_size"].value<int>();
-    // if (sync_batch_size.has_value()) {
-    //     this->sync_batch_size = sync_batch_size.value();
-    // }
     spdlog::info("configuration | sync batch size: {}", this->sync_batch_size);
 
     // Get MONGODB Config TABLE
     this->mongodb_conn_str = parse<std::string>(config, "database.mongodb.uri", "localhost");
-    // auto database_mongodb_table = config["database"]["mongodb"];
-    // auto mongdo_uri = database_mongodb_table["uri"].value<std::string>();
-    // if (mongdo_uri.has_value()) {
-    //     this->mongodb_conn_str = mongdo_uri.value_or("localhost");
-    // }
     spdlog::info("configuration | mongodb connection uri: {}", this->mongodb_conn_str);
 
     // Get MQTT Config TABLE
