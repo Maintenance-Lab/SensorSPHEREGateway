@@ -1,9 +1,9 @@
 #ifndef PARSECONFIG_HPP
 #define PARSECONFIG_HPP
 
+#include "toml++/toml.hpp"
 #include <optional>
 #include <string>
-#include "toml++/toml.hpp"
 
 namespace ssphere::config {
 
@@ -42,15 +42,22 @@ public:
     std::string get_mongodb_connstr() { return mongodb_conn_str; };
     std::string get_mosquitto_host() { return mosquitto_host; };
 
+    /**
+	 * @brief parse a single value
+	 */
     template<typename T>
-    T parse1(toml::table table, const std::string_view& tab, const std::string_view& key, T def) {
-        const auto t = table[tab];
-        if (!t) return def;
-        auto ret = t.value<T>();
-        if (ret.has_value()) {
-            return ret.value();
+    T parse(const toml::table &root, const std::string &path, T def) {
+        const toml::node *node = &root;
+        std::istringstream iss(path);
+        std::string segment;
+
+        while (std::getline(iss, segment, '.')) {
+            if (!node->is_table() || !(node = node->as_table()->get(segment)))
+                return def;
         }
-        return def;
+
+        auto val = node->value<T>();
+        return val ? *val : def;
     }
 };
 }// namespace ssphere::config
