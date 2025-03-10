@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_FLAGS "-Wall")
-project(sensorspheregateway VERSION 0.2.0)
+project(sensorspheregateway VERSION 0.2.1)
 
 link_directories(/usr/local/lib64/ /usr/local/lib/ /lib64/)
 link_directories(
@@ -19,6 +19,12 @@ include_directories(
 		/usr/local/include/mongocxx/v_noabi/
 		external/spdlog/include/
 )
+
+# https://riptutorial.com/cmake/example/32603/using-cmake-to-define-the-version-number-for-cplusplus-usage
+# https://cmake.org/cmake/help/v3.12/command/configure_file.html#command:configure_file
+configure_file("config.h.in" "config.h")
+message(STATUS "CMAKE_CURRENT_BINARY_DIR: ${CMAKE_CURRENT_BINARY_DIR}")
+include_directories(BEFORE "${CMAKE_CURRENT_BINARY_DIR}")
 
 enable_testing()
 
