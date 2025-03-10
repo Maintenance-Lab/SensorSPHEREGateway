@@ -22,6 +22,8 @@
 #include <thread>
 #include <vector>
 
+#include "config.h"
+
 //Ad $SYS/broker/connection
 using namespace ssphere;
 
@@ -65,6 +67,8 @@ int main(int argc, char *argv[]) {
     // Configure spdlog
     spdlog::set_level(spdlog::level::debug);
     spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+
+    spdlog::info("Version: {}", PROJECT_VER);
 
     utils::forward_context_t ctxt{};
 
