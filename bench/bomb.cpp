@@ -8,6 +8,7 @@
 
 #include <condition_variable>
 #include <csignal>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -27,6 +28,7 @@ typedef struct {
     uint32_t numUnits = 1;
     uint32_t frequecy = 10;
     std::string host = "localhost";
+    bool batch = false;
 } CliOpts;
 
 std::atomic loop = true;
@@ -68,9 +70,26 @@ private:
     float_t delay_;
     std::string host_;
     uint64_t msg_count_ = 0;
+    uint32_t batch_size_max = 10;
 
     std::thread worker_;
     volatile bool unit_active_ = true;
+
+    json gen_json(std::string mac_) {
+        json j;
+        j["mac"] = mac_;
+        j["data"]["sensor"] = "ENV3";
+        j["data"]["d"]["t"] = rand_int(1, 3000);
+        j["data"]["d"]["aX"] = rand_int(1, 4000);
+        j["data"]["d"]["aY"] = rand_int(1, 4000);
+        j["data"]["d"]["aZ"] = rand_int(1, 4000);
+        j["data"]["d"]["gX"] = rand_int(1, 4000);
+        j["data"]["d"]["gY"] = rand_int(1, 4000);
+        j["data"]["d"]["gZ"] = rand_int(1, 4000);
+        j["data"]["d"]["tmp"] = rand_int(1, 10000);
+        return j;
+    }
+
     void work() {
         using namespace std::chrono;
         spdlog::info("Unit {} is going to start loggin data", mac_.c_str());
@@ -82,10 +101,8 @@ private:
 
         std::string topic = "data/" + mac_ + "/msg";
         json j;
-        j["mac"] = mac_;
-        j["data"]["sensor"] = "ENV3";
 
-        std::shared_ptr<mqtt::client> cli_ = std::make_shared<mqtt::client>(host_, "bomb_"+mac_);
+        std::shared_ptr<mqtt::client> cli_ = std::make_shared<mqtt::client>(host_, "bomb_" + mac_);
         mqtt::connect_options conn_opts;
         conn_opts.set_keep_alive_interval(20);
         conn_opts.set_clean_session(true);
@@ -104,23 +121,24 @@ private:
 
         while (loop) {
             // if (!unitActive) break;
-            delay_timepoint += delayTimeCast;
-            j["data"]["d"]["t"] = rand_int(1, 3000);
-            j["data"]["d"]["aX"] = rand_int(1, 4000);
-            j["data"]["d"]["aY"] = rand_int(1, 4000);
-            j["data"]["d"]["aZ"] = rand_int(1, 4000);
-            j["data"]["d"]["gX"] = rand_int(1, 4000);
-            j["data"]["d"]["gY"] = rand_int(1, 4000);
-            j["data"]["d"]["gZ"] = rand_int(1, 4000);
-            j["data"]["d"]["tmp"] = rand_int(1, 10000);
-            spdlog::info("json: {}", j.dump());
+            delay_timepoint += delayTimeCast * batch_size_max;
 
+            j["batch"] = json::array();
+            for (uint32_t i = 0; i < batch_size_max; i++) {
+                j["batch"].push_back(gen_json(mac_));
+            }
+            spdlog::info("json: {}", j.dump());
             auto pubmsg = mqtt::make_message(topic, j.dump());
             cli_->publish(pubmsg);
+
             std::this_thread::sleep_until(delay_timepoint);
             msg_count_++;
+            j["batch"].empty();
             // std::this_thread::sleep_for(std::chrono::seconds(1));
         }
+    }
+
+    void work_single_msg() {
     }
 
 public:
@@ -200,7 +218,7 @@ int getopts(int argc, char **argv, CliOpts &opts) {
     int c;
 
     opterr = 0;
-    while ((c = getopt(argc, argv, "n:f:h:")) != -1) {
+    while ((c = getopt(argc, argv, "n:f:h:b")) != -1) {
         switch (c) {
             case 'n':
                 opts.numUnits = std::atoi(optarg);
@@ -210,6 +228,9 @@ int getopts(int argc, char **argv, CliOpts &opts) {
                 break;
             case 'h':
                 opts.host = std::string{optarg};
+                break;
+            case 'b':
+                opts.batch = true;
                 break;
             case '?':
                 if (optopt == 'n' || optopt == 'f')

@@ -1,17 +1,25 @@
 #include "bsoncxx/builder/basic/kvp.hpp"
+#include "bsoncxx/document/value-fwd.hpp"
 #include "bsoncxx/types-fwd.hpp"
+#include "bsoncxx/types.hpp"
 #include "dbinterface.hpp"
 #include "spdlog/spdlog.h"
 
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/json.hpp>
 #include <cassert>
+#include <cstdint>
+#include <exception>
 #include <mongocxx/client.hpp>
 #include <mongocxx/exception/exception.hpp>
+
+#include "mqtt_logic.hpp"
+#include "nlohmann/json.hpp"
 
 using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_document;
+using json = nlohmann::json;
 
 namespace ssphere::db {
 dbinterface_mongodb::dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName)
@@ -52,6 +60,38 @@ void dbinterface_mongodb::add_data(const std::string &topic, const std::string &
     } catch (std::exception &e) {
         spdlog::error("Could not add data: {}", e.what());
     }
+}
+
+void dbinterface_mongodb::add_batch_data(const std::string &topic, const json &data) {
+    // TODO: optimize maybe with write_bulk?
+
+    auto collection = database1.collection(collection_name);
+    auto bson = json::to_bson(data);
+    // https://stackoverflow.com/questions/2923272/how-to-convert-vector-to-array
+    uint8_t *a = &bson[0];
+    // https://mongocxx.org/api/mongocxx-4.0.0/topic-bsoncxx-examples-bson-documents.html
+    try {
+        bsoncxx::document::view doc{a, bson.size()};
+        auto batch_bson = doc[batch_key].get_array().value;
+        bsoncxx::types::b_date date(std::chrono::system_clock::now());
+        std::vector<bsoncxx::document::value> documents;
+        for (auto &el: batch_bson) {
+            documents.emplace_back(make_document(
+                    kvp("topic", topic),
+                    // TODO: Maybe insert the `&el` value instead of "data" key within it
+                    kvp("data", el["data"].get_document().value),
+                    kvp("synced", false),
+                    kvp("timestamp", date)));
+
+            // spdlog::debug("el: {}", bsoncxx::to_json(document));
+        }
+        auto insert_result = collection.insert_many(documents);
+        assert(insert_result);
+
+    } catch (std::exception &e) {
+        spdlog::error("Could not add batch data: {}", e.what());
+    }
+    // spdlog::debug("BATH RECEIVED: {}", batch_bson);
 }
 
 void dbinterface_mongodb::get_all_measurements(std::vector<dbentry_t> &entries, bool onlyUnsynced) {

@@ -9,8 +9,9 @@
 
 using namespace ssphere;
 
-const std::string TOPIC{"data/#"};
+const std::string TOPIC{"data/+/msg"};
 const int QOS = 0;
+const std::string batch_key = "batch";
 
 const std::string CONNECT_TOPIC{"$SYS/broker/connection/#"};
 
@@ -80,7 +81,7 @@ public:
 };
 
 class forward_callback : public virtual mqtt::callback,
-                               public virtual mqtt::iaction_listener {
+                         public virtual mqtt::iaction_listener {
     mqtt::async_client &client_;
     mqtt::connect_options &connectOptions_;
     utils::forward_context_t &forwardContext_;
