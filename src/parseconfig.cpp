@@ -24,14 +24,13 @@ void config::parse() {
     // Get DB type
     auto db_type_str = parse<std::string>(config, "database", "mongodb");
     if (db_type_str == "mongodb") {
-        spdlog::info("configuration | database: mongodb");
         db_type = DB_TYPE_MONGODB;
     } else if (db_type_str == "sqlite") {
-        spdlog::info("configuration | database: sqlite");
         db_type = DB_TYPE_SQLITE;
     } else {
         spdlog::info("configuration | database: none configured, using default mongodb");
     }
+    spdlog::info("configuration | {}", db_type_str);
 
     this->sync_interval = parse<uint64_t>(config, "cloudsync.sync_interval_seconds", 1u);
     spdlog::info("configuration | sync interval: {}", this->sync_interval);
