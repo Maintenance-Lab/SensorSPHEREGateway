@@ -19,6 +19,7 @@ RUN ./scripts/install_deps.sh
 
 # Copy files nescessary for compilation of main software
 COPY CMakeLists.txt CMakeLists.txt
+COPY config.h.in config.h.in
 COPY external external
 COPY src src
 COPY apps apps

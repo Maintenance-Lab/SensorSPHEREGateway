@@ -30,7 +30,7 @@ void config::parse() {
     } else {
         spdlog::info("configuration | database: none configured, using default mongodb");
     }
-    spdlog::info("configuration | {}", db_type_str);
+    spdlog::info("configuration | db type: {}", db_type_str);
 
     this->sync_interval = parse<uint64_t>(config, "cloudsync.sync_interval_seconds", 1u);
     spdlog::info("configuration | sync interval: {}", this->sync_interval);
