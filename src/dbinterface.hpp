@@ -1,3 +1,8 @@
+/**
+ * @file dbinterface.hpp
+ * @author Simon Zweers
+ * @brief Everything relating to interfacing with databases.
+ */
 #ifndef DATABASE_HPP
 #define DATABASE_HPP
 
