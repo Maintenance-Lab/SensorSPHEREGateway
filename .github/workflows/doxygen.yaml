@@ -4,8 +4,8 @@ name: Deploy Doxygen to GitHub Pages
 
 on:
   push:
-    branches:
-      - development
+    # branches:
+    #   - development
 
 jobs:
   deploy:
