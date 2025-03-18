@@ -11,9 +11,6 @@ namespace ssphere::unittracker {
 class unittracker {
 private:
 public:
-    enum help {
-
-    };
     /**
 	 * Create a unit tracker
 	 */
