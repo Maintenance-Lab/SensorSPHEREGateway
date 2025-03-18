@@ -18,12 +18,21 @@
 using json = nlohmann::json;
 
 namespace ssphere::db {
+
+/**
+ * @brief key-value pair for adding data to the database.
+ */
 typedef struct dbentry {
     std::string id;
     std::string topic;
     std::string data;
 } dbentry_t;
 
+/**
+ * Base class for database interfaces
+ * Contains all possible functions for interfacing with the database,
+ * and all methods should be overwritten.
+ */
 class dbinterface {
 private:
 public:
