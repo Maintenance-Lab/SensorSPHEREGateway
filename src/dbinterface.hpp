@@ -107,6 +107,9 @@ public:
 };
 */
 
+/**
+ * @brief Implementation of the dbinterface class for the mongodb database
+ */
 class dbinterface_mongodb : public dbinterface {
 private:
     mongocxx::database database1;
