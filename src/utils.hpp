@@ -1,3 +1,8 @@
+/**
+ * @file utils.hpp
+ * @author Simon Zweers
+ * @brief Utility functions which are separate from other internal logic.
+ */
 #ifndef UTILS_HPP
 #define UTILS_HPP
 

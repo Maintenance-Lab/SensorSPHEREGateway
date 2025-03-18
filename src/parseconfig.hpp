@@ -1,3 +1,8 @@
+/**
+ * @file parseconfig.hpp
+ * @author Simon Zweers
+ * @brief Parsing the SensorSPHERE configuration file
+ */
 #ifndef PARSECONFIG_HPP
 #define PARSECONFIG_HPP
 
