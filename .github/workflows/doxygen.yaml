@@ -1,0 +1,32 @@
+# https://github.com/markhj/doxygen-cicd-example/blob/master/.github/workflows/doxygen.yml
+
+name: Deploy Doxygen to GitHub Pages
+
+on:
+  push:
+    branches:
+      - development
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+        with:
+          submodules: true
+
+      - name: Install Doxygen
+        run: |
+          sudo apt update
+          sudo apt install -y doxygen
+
+      - name: Generate Doxygen documentation
+        run: doxygen Doxyfile
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.RELEASE_TOKEN }}
+          publish_dir: ./doxygen-out/html
