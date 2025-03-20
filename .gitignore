@@ -5,3 +5,4 @@ build*/
 passwords.txt
 *.db
 external/libs/
+doxygen-out/

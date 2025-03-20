@@ -1,3 +1,8 @@
+/**
+ * @file mqtt_logic.hpp
+ * @author Simon Zweers
+ * @brief MQTT callbacks and logic
+ */
 #ifndef MOSQUITTO_HPP
 #define MOSQUITTO_HPP
 
