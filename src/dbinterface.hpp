@@ -1,3 +1,8 @@
+/**
+ * @file dbinterface.hpp
+ * @author Simon Zweers
+ * @brief Everything relating to interfacing with databases.
+ */
 #ifndef DATABASE_HPP
 #define DATABASE_HPP
 
@@ -13,12 +18,21 @@
 using json = nlohmann::json;
 
 namespace ssphere::db {
+
+/**
+ * @brief key-value pair for adding data to the database.
+ */
 typedef struct dbentry {
     std::string id;
     std::string topic;
     std::string data;
 } dbentry_t;
 
+/**
+ * Base class for database interfaces
+ * Contains all possible functions for interfacing with the database,
+ * and all methods should be overwritten.
+ */
 class dbinterface {
 private:
 public:
@@ -93,6 +107,9 @@ public:
 };
 */
 
+/**
+ * @brief Implementation of the dbinterface class for the mongodb database
+ */
 class dbinterface_mongodb : public dbinterface {
 private:
     mongocxx::database database1;
