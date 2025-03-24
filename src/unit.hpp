@@ -1,16 +1,16 @@
-#ifndef UNITTRACKER_HPP
-#define UNITTRACKER_HPP
+#ifndef UNIT_HPP
+#define UNIT_HPP
 
 #include <cstdint>
 #include <string>
 
-namespace ssphere::unittracker {
+namespace ssphere::unit {
 
 /**
  * The unittracker class keeps track of the state in a single unit.
  * It Updates the database with status updates.
  */
-class unittracker {
+class unit {
 private:
 public:
     /**
@@ -26,11 +26,11 @@ public:
     /**
 	 * Create a unit tracker
 	 */
-    unittracker(const std::string &mac);
+    unit(const std::string &mac);
 
-    ~unittracker();
+    ~unit();
 };
 
-}// namespace ssphere::unittracker
+}// namespace ssphere::unit
 
 #endif// UNITTRACKER

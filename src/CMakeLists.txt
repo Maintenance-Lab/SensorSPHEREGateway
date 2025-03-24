@@ -7,7 +7,7 @@ list(
 		"dbinterface_mongodb.cpp"
 		"utils.cpp"
 		"parseconfig.cpp"
-		"unittracker.cpp"
+		"unit.cpp"
 )
 
 # Define sensorsphere library
