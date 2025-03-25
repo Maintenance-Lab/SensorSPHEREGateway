@@ -1,8 +1,12 @@
 #ifndef UNIT_HPP
 #define UNIT_HPP
 
+#include <chrono>
 #include <cstdint>
 #include <string>
+
+using namespace std;
+using namespace std::chrono;
 
 namespace ssphere::unit {
 
@@ -12,7 +16,7 @@ namespace ssphere::unit {
  */
 class unit {
 private:
-public:
+    void update_last_seen(chrono::time_point<chrono::system_clock>);
     /**
 	 * @brief Update battery percentage in database
 	 */
@@ -23,6 +27,7 @@ public:
 	 */
     void set_is_online(bool online);
 
+public:
     /**
 	 * Create a unit tracker
 	 */
