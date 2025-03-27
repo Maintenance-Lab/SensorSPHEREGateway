@@ -9,7 +9,7 @@
 #include <thread>
 #include <utils.hpp>
 
-#include "dbinterface.hpp"
+#include "dbinterface/dbinterface_mongodb.hpp"
 #include "mqtt/client.h"
 
 using namespace ssphere;

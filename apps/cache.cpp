@@ -14,8 +14,8 @@
 
 #include "spdlog/spdlog.h"
 
+#include "../src/dbinterface/dbinterface_mongodb.hpp"
 #include "config.h"
-#include "dbinterface.hpp"
 #include "mqtt_logic.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"
