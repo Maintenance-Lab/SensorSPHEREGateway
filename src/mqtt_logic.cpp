@@ -2,8 +2,11 @@
 
 #include <exception>
 #include <spdlog/spdlog.h>
+#include <string>
 
 #include "nlohmann/json.hpp"
+#include "unitmanager.hpp"
+#include "utils.hpp"
 
 using namespace ssphere;
 using json = nlohmann::json;
@@ -77,10 +80,24 @@ void operation_callback::connected(const std::string &cause) {
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
-    spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
+    spdlog::debug("Operation arrived | topic: '{}' payload: '{}'",
                   msg->get_topic(),
                   msg->to_string());
+    // Obtain all of the subtopics for determining command type
+    std::vector<std::string> sub_topics = utils::split(msg->get_topic(), '/');
+
+    unitmanager::unitmanager *um = unitmanager::unitmanager::get();
+    std::string mac = sub_topics[1];
+
+    if (sub_topics[2] == "handshake") {
+        if (sub_topics[3] == "hello") {
+            spdlog::debug("Handshake initiated");
+        }
+    } else if (sub_topics[2] == "handshake") {
+    }
+    spdlog::debug("mac: {}", mac);
 }
+
 
 void operation_callback::reconnect() {
     std::this_thread::sleep_for(std::chrono::milliseconds(2500));
