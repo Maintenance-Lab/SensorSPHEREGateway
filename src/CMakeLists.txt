@@ -8,6 +8,7 @@ list(
 		"utils.cpp"
 		"parseconfig.cpp"
 		"unit.cpp"
+		"unitmanager.cpp"
 )
 
 # Define sensorsphere library

@@ -1,0 +1,43 @@
+/**
+ * @file dbinterface.hpp
+ * @author Simon Zweers
+ * @brief Manages units, and database transactions
+ */
+
+#ifndef UNITMANAGER_HPP
+#define UNITMANAGER_HPP
+
+#include "dbinterface.hpp"
+#include "unit.hpp"
+#include <vector>
+
+namespace ssphere::unitmanager {
+
+class unitmanager {
+private:
+    std::vector<unit::unit> units;
+    static unitmanager *instance;
+
+public:
+    ~unitmanager();
+
+    static unitmanager *get();
+
+    unit::unit *get_unit(std::string &mac);
+    void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
+
+    /**
+	 * @brief Update battery percentage in database
+	 */
+    void update_battery(shared_ptr<db::dbinterface> db, unit::unit *unit, const uint32_t percentage);
+
+    void update_last_seen(shared_ptr<db::dbinterface> db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
+
+    void update_config(shared_ptr<db::dbinterface> db, unit::unit *unit);
+
+    void update_session(shared_ptr<db::dbinterface> db, unit::unit *unit);
+};
+
+}// namespace ssphere::unitmanager
+
+#endif// UNIT_MANAGER_HPP
