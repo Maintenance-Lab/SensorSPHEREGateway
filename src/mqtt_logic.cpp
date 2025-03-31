@@ -89,6 +89,11 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     unitmanager::unitmanager *um = unitmanager::unitmanager::get();
     std::string mac = sub_topics[1];
 
+    unit::unit *unit_p = um->get_unit(mac);
+    // if (unit_p == nullptr) {
+    //     um->add_unit(mac);
+    // }
+
     if (sub_topics[2] == "handshake") {
         if (sub_topics[3] == "hello") {
             spdlog::debug("Handshake initiated");

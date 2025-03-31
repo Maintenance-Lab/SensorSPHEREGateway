@@ -24,6 +24,9 @@ public:
     static unitmanager *get();
 
     unit::unit *get_unit(std::string &mac);
+
+    void add_unit(std::string &mac);
+
     void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
 
     /**
