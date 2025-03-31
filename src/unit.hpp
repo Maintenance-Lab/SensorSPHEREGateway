@@ -5,8 +5,12 @@
 #include <cstdint>
 #include <string>
 
+#include "nlohmann/json.hpp"
+
 using namespace std;
 using namespace std::chrono;
+
+using json = nlohmann::json;
 
 namespace ssphere::unit {
 
@@ -16,16 +20,21 @@ namespace ssphere::unit {
  */
 class unit {
 private:
-    void update_last_seen(chrono::time_point<chrono::system_clock>);
+    std::string mac_;
+    uint32_t battery_;
+    json config_;
+    std::chrono::time_point<std::chrono::system_clock> last_seen_;
+
     /**
 	 * @brief Update battery percentage in database
 	 */
     void update_battery(const uint32_t percentage);
 
-    /**
-	 * @brief update the status of the Unit in database
-	 */
-    void set_is_online(bool online);
+    void update_last_seen(chrono::time_point<chrono::system_clock>);
+
+    void update_config();
+
+    void update_session();
 
 public:
     /**
