@@ -115,7 +115,7 @@ private:
     mongocxx::database database1;
     mongocxx::client client;
     std::string database_name;
-    std::string collection_name;
+    std::string data_collection;
     std::string conn_str;
 
 public:
