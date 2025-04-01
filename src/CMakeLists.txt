@@ -3,8 +3,8 @@
 list(
 		APPEND sources
 		"mqtt_logic.cpp"
-		"dbinterface_sqlite.cpp"
-		"dbinterface_mongodb.cpp"
+		"dbinterface/dbinterface_sqlite.cpp"
+		"dbinterface/dbinterface_mongodb.cpp"
 		"utils.cpp"
 		"parseconfig.cpp"
 )
