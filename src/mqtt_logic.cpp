@@ -89,6 +89,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
     std::string mac = sub_topics[1];
 
+    spdlog::debug("mac: {}", mac);
     unit::unit *unit_p = um->get_unit(mac);
     if (unit_p == nullptr) {
         unit_p = um->add_unit(mac);
@@ -100,13 +101,24 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     // 3. Update unit class with new data, (TODO)
     // 4. Write to database (TODO)
 
-    if (sub_topics[2] == "handshake") {
+    // Parse topic
+    std::string command = sub_topics[2];
+    if (command == "handshake") {
         if (sub_topics[3] == "hello") {
-            spdlog::debug("Handshake initiated");
+            spdlog::info("handshake initiated");
+            spdlog::warn("not implemented yet!");
         }
-    } else if (sub_topics[2] == "handshake") {
+
+    } else if (command == "heartbeat") {
+        spdlog::info("command: heartbeat received");
+        spdlog::warn("not implemented yet!");
+    } else if (command == "start") {
+        spdlog::info("command: start received");
+        spdlog::warn("not implemented yet!");
+    } else if (command == "stop") {
+        spdlog::info("command: stop received");
+        spdlog::warn("not implemented yet!");
     }
-    spdlog::debug("mac: {}", mac);
 }
 
 
