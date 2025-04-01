@@ -94,6 +94,12 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         unit_p = um->add_unit(mac);
     }
 
+    // Workflow:
+    // 1. Get unit from unitmanager (see above)
+    // 2. Parse message to determine msg type/command, (TODO)
+    // 3. Update unit class with new data, (TODO)
+    // 4. Write to database (TODO)
+
     if (sub_topics[2] == "handshake") {
         if (sub_topics[3] == "hello") {
             spdlog::debug("Handshake initiated");
