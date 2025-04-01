@@ -10,4 +10,6 @@ unit::unit(const std::string &mac) : mac{mac} {
     spdlog::debug("Created unit {}", mac);
 }
 
+unit::~unit() = default;
+
 }// namespace ssphere::unit
