@@ -13,19 +13,22 @@
 
 namespace ssphere::unitmanager {
 
+using mac_addr = std::string;
+
 class unitmanager {
 private:
     std::vector<unit::unit> units;
     static unitmanager *instance;
+    std::unordered_map<mac_addr, unique_ptr<unit::unit>> unit_map;
 
 public:
     ~unitmanager();
 
-    static unitmanager *get();
+    static unitmanager *get_instance();
 
     unit::unit *get_unit(std::string &mac);
 
-    void add_unit(std::string &mac);
+    unit::unit *add_unit(std::string &mac);
 
     void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
 
