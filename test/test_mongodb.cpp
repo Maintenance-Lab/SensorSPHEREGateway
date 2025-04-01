@@ -1,4 +1,4 @@
-#include "../src/dbinterface/dbinterface.hpp"
+#include "dbinterface/dbinterface.hpp"
 #include <gtest/gtest.h>
 
 class MongoDBTest : public testing::Test {

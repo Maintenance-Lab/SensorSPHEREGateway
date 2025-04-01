@@ -7,7 +7,7 @@
  * forward is not required for using the base functionality of the SensorSPHERE.
  */
 
-#include "../src/dbinterface/dbinterface.hpp"
+#include "dbinterface/dbinterface.hpp"
 #include "mqtt/async_client.h"
 #include "parseconfig.hpp"
 #include "spdlog/spdlog.h"
