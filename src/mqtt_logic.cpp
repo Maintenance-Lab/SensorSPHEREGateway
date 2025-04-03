@@ -70,6 +70,39 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     }
 }
 
+void operation_callback::connected(const std::string &cause) {
+    spdlog::info("Operations client connection success");
+    cli_.subscribe(HANDSHAKEHELLOTOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(HEARTBEATTOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACELISTUNITS, QOS, nullptr, subListener_);
+}
+
+
+void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
+    spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
+                  msg->get_topic(),
+                  msg->to_string());
+    std::string topic = msg->get_topic();
+}
+
+void operation_callback::reconnect() {
+    std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+    try {
+        cli_.connect(connOpts_, nullptr, *this);
+    } catch (const mqtt::exception &exc) {
+        spdlog::error("Reconnecting failed {}", exc.what());
+    }
+}
+
+void operation_callback::on_failure(const mqtt::token &tok) {
+    spdlog::error("Operation Connection attempt failed, reconnecting");
+    if (++nretry_ > 5) {
+        spdlog::error("All connection attempts failed, exiting");
+        exit(1);
+    }
+    reconnect();
+}
+
 void forward_callback::delivery_complete(mqtt::delivery_token_ptr token) {
     spdlog::debug("Delivery complete: | topic: {}, payload: {}",
                   token->get_message()->get_topic().c_str(),
