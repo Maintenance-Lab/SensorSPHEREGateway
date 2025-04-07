@@ -8,6 +8,7 @@
 #define DATABASE_HPP
 
 #include "nlohmann/json.hpp"
+#include <cstdint>
 #include <string>
 
 using json = nlohmann::json;
@@ -68,6 +69,15 @@ public:
     * @brief clears all of the measurements from the database
     */
     virtual void set_synced_flag(const std::string &objid, bool value) = 0;
+
+    virtual void update_battery(const std::string &mac, const uint32_t percentage) = 0;
+
+    virtual void update_last_seen(const std::string &mac) = 0;
+
+    virtual void update_config(const std::string &mac) = 0;
+
+    virtual void update_session(const std::string &mac) = 0;
+
     virtual void clear_measurements() = 0;
 
     /**
@@ -76,5 +86,5 @@ public:
     virtual void close() = 0;
     virtual ~dbinterface() = default;
 };
-}
+}// namespace ssphere::db
 #endif// DATABASE_HPP

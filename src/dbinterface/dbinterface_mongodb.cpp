@@ -1,5 +1,6 @@
 
 #include "dbinterface_mongodb.hpp"
+#include "spdlog/spdlog.h"
 
 
 using bsoncxx::type;
@@ -132,6 +133,22 @@ void dbinterface_mongodb::get_measurement_batch(std::vector<dbentry_t> &entries,
 }
 
 void dbinterface_mongodb::clear_measurements() {
+}
+
+void dbinterface_mongodb::update_battery(const std::string &mac, const uint32_t percentage) {
+    spdlog::error("dbinterface_mongodb: update_battery not implemented yet");
+}
+
+void dbinterface_mongodb::update_last_seen(const std::string &mac) {
+    spdlog::error("dbinterface_mongodb: update_last_seen not implemented yet");
+}
+
+void dbinterface_mongodb::update_config(const std::string &mac) {
+    spdlog::error("dbinterface_mongodb: update_config not implemented yet");
+}
+
+void dbinterface_mongodb::update_session(const std::string &mac) {
+    spdlog::error("dbinterface_mongodb: update_session not implemented yet");
 }
 
 void dbinterface_mongodb::close() {

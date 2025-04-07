@@ -54,6 +54,14 @@ public:
 
     void clear_measurements() override;
 
+    void update_battery(const std::string &mac, const uint32_t percentage) override;
+
+    void update_last_seen(const std::string &mac) override;
+
+    void update_config(const std::string &mac) override;
+
+    void update_session(const std::string &mac) override;
+
     void close() override;
 
     ~dbinterface_mongodb() override {
