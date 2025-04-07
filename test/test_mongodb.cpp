@@ -1,5 +1,5 @@
+#include "dbinterface/dbinterface.hpp"
 #include <gtest/gtest.h>
-#include "dbinterface.hpp"
 
 class MongoDBTest : public testing::Test {
 protected:

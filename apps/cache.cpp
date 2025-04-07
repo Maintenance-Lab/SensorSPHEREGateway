@@ -3,7 +3,7 @@
  * @author Simon Zweers
  * @brief Entrypoint of the cache service.
  *
- * cache is responisble for saving every message sent by the units.
+ * cache is responsible for saving every message sent by the units.
  * The cache can be run as a standalone app, so no forwarding to the cloud is required for the sensorsphere to run.
  */
 
@@ -14,8 +14,8 @@
 
 #include "spdlog/spdlog.h"
 
+#include "dbinterface/dbinterface_mongodb.hpp"
 #include "config.h"
-#include "dbinterface.hpp"
 #include "mqtt_logic.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"

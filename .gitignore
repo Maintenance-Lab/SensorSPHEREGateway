@@ -6,3 +6,4 @@ passwords.txt
 *.db
 external/libs/
 doxygen-out/
+/cmake-build-debug/

@@ -1,20 +1,6 @@
-#include "bsoncxx/builder/basic/kvp.hpp"
-#include "bsoncxx/document/value-fwd.hpp"
-#include "bsoncxx/types-fwd.hpp"
-#include "bsoncxx/types.hpp"
-#include "dbinterface.hpp"
-#include "spdlog/spdlog.h"
 
-#include <bsoncxx/builder/basic/document.hpp>
-#include <bsoncxx/json.hpp>
-#include <cassert>
-#include <cstdint>
-#include <exception>
-#include <mongocxx/client.hpp>
-#include <mongocxx/exception/exception.hpp>
+#include "dbinterface_mongodb.hpp"
 
-#include "mqtt_logic.hpp"
-#include "nlohmann/json.hpp"
 
 using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
