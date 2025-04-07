@@ -11,6 +11,10 @@ unitmanager::~unitmanager() {
     delete _instance;
 }
 
+void unitmanager::create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+    ;
+}
+
 unitmanager *unitmanager::get_instance() {
     if (_instance == nullptr)
         _instance = new unitmanager();
@@ -26,6 +30,9 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
     unique_ptr<unit::unit> new_unit = make_unique<unit::unit>(mac);
     unit::unit *new_unit_p = new_unit.get();
     _unit_map[mac] = std::move(new_unit);
+
+    // TODO: add unit in database
+
     return new_unit_p;
 }
 

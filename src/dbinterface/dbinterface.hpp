@@ -70,6 +70,8 @@ public:
     */
     virtual void set_synced_flag(const std::string &objid, bool value) = 0;
 
+    virtual void create_unit(const std::string &mac) = 0;
+
     virtual void update_battery(const std::string &mac, const uint32_t percentage) = 0;
 
     virtual void update_last_seen(const std::string &mac) = 0;

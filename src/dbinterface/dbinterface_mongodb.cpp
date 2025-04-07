@@ -135,6 +135,10 @@ void dbinterface_mongodb::get_measurement_batch(std::vector<dbentry_t> &entries,
 void dbinterface_mongodb::clear_measurements() {
 }
 
+void dbinterface_mongodb::create_unit(const std::string &mac) {
+    spdlog::error("dbinterface_mongodb: create_unit not implemented yet");
+}
+
 void dbinterface_mongodb::update_battery(const std::string &mac, const uint32_t percentage) {
     spdlog::error("dbinterface_mongodb: update_battery not implemented yet");
 }

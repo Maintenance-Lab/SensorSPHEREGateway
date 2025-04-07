@@ -21,6 +21,13 @@ private:
     static unitmanager *_instance;
     std::unordered_map<mac_addr, unique_ptr<unit::unit>> _unit_map;
 
+    unitmanager() = default;
+
+    /**
+	 * @brief Create unit in database
+	 */
+    void create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
+
     /**
 	 * @brief Update battery percentage in database
 	 */
