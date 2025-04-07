@@ -3,7 +3,7 @@
 #include <exception>
 #include <spdlog/spdlog.h>
 
-#include "nlohmann/json.hpp"
+#include "../../external/json/include/nlohmann/json.hpp"
 
 using namespace ssphere;
 using json = nlohmann::json;
