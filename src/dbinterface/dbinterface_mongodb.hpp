@@ -13,7 +13,7 @@
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
 
-#include "mqtt_logic.hpp"
+#include "mqtt_logic/mqtt_logic.hpp"
 
 #include "bsoncxx/builder/basic/kvp.hpp"
 #include "bsoncxx/v_noabi/bsoncxx/document/value-fwd.hpp"
