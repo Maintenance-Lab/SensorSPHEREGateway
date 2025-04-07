@@ -119,6 +119,8 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         spdlog::info("command: stop received");
         spdlog::warn("not implemented yet!");
     }
+
+    um->update_unit(db, unit_p);
 }
 
 
