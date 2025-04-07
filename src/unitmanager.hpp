@@ -21,17 +21,6 @@ private:
     static unitmanager *_instance;
     std::unordered_map<mac_addr, unique_ptr<unit::unit>> _unit_map;
 
-public:
-    ~unitmanager();
-
-    static unitmanager *get_instance();
-
-    unit::unit *get_unit(std::string &mac);
-
-    unit::unit *add_unit(std::string &mac);
-
-    void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
-
     /**
 	 * @brief Update battery percentage in database
 	 */
@@ -42,6 +31,17 @@ public:
     void update_config(shared_ptr<db::dbinterface> db, unit::unit *unit);
 
     void update_session(shared_ptr<db::dbinterface> db, unit::unit *unit);
+
+public:
+    ~unitmanager();
+
+    static unitmanager *get_instance();
+
+    unit::unit *get_unit(std::string &mac);
+
+    unit::unit *add_unit(std::string &mac);
+
+    void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
 };
 
 }// namespace ssphere::unitmanager
