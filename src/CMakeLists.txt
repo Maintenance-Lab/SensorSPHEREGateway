@@ -2,7 +2,7 @@
 # Define all source files
 list(
 		APPEND sources
-		"mqtt_logic.cpp"
+		"mqtt_logic/mqtt_logic.cpp"
 		"dbinterface/dbinterface_sqlite.cpp"
 		"dbinterface/dbinterface_mongodb.cpp"
 		"utils.cpp"
