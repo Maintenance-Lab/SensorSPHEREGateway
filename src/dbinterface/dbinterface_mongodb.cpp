@@ -8,6 +8,9 @@ using bsoncxx::builder::basic::make_document;
 using json = nlohmann::json;
 
 namespace ssphere::db {
+
+const std::string batch_key = "batch";
+
 dbinterface_mongodb::dbinterface_mongodb(const std::string &conn_str, const std::string &databaseName, const std::string &collectionName)
     : database_name(databaseName), data_collection(collectionName), conn_str(conn_str) {}
 

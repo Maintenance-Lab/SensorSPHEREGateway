@@ -1,10 +1,11 @@
-#pragma clang diagnostic push
-#pragma ide diagnostic ignored "VirtualCallInCtorOrDtor"
 /**
  * @file dbinterface_mongodb.hpp
  * @author Simon Zweers
  * @brief Interface for MongoDB
  */
+
+#ifndef DATABASE_MONGODB_HPP
+#define DATABASE_MONGODB_HPP
 
 #include "dbinterface.hpp"
 
@@ -12,8 +13,6 @@
 #include <mongocxx/instance.hpp>
 #include <mongocxx/stdx.hpp>
 #include <mongocxx/uri.hpp>
-
-#include "mqtt_logic.hpp"
 
 #include "bsoncxx/builder/basic/kvp.hpp"
 #include "bsoncxx/v_noabi/bsoncxx/document/value-fwd.hpp"
@@ -28,11 +27,6 @@
 #include <exception>
 #include <mongocxx/client.hpp>
 #include <mongocxx/exception/exception.hpp>
-
-
-#ifndef DATABASE_MONGODB_HPP
-#define DATABASE_MONGODB_HPP
-
 namespace ssphere::db {
 
 class dbinterface_mongodb : public dbinterface {
@@ -40,7 +34,7 @@ private:
     mongocxx::database database1;
     mongocxx::client client;
     std::string database_name;
-    std::string collection_name;
+    std::string data_collection;
     std::string conn_str;
 
 public:
@@ -66,6 +60,5 @@ public:
         this->close();
     }
 };
-}
+}// namespace ssphere::db
 #endif
-#pragma clang diagnostic pop
