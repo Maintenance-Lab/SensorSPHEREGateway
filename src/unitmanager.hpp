@@ -7,7 +7,7 @@
 #ifndef UNITMANAGER_HPP
 #define UNITMANAGER_HPP
 
-#include "dbinterface.hpp"
+#include "dbinterface/dbinterface.hpp"
 #include "unit.hpp"
 #include <vector>
 
@@ -17,9 +17,9 @@ using mac_addr = std::string;
 
 class unitmanager {
 private:
-    std::vector<unit::unit> units;
-    static unitmanager *instance;
-    std::unordered_map<mac_addr, unique_ptr<unit::unit>> unit_map;
+    std::vector<unit::unit> _units;
+    static unitmanager *_instance;
+    std::unordered_map<mac_addr, unique_ptr<unit::unit>> _unit_map;
 
 public:
     ~unitmanager();
