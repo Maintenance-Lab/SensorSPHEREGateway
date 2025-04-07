@@ -12,13 +12,13 @@
 #include "parseconfig.hpp"
 #include "spdlog/spdlog.h"
 #include "utils.hpp"
+#include "mqtt_logic/mqtt_logic.hpp"
 #include <atomic>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
-#include <mqtt_logic.hpp>
 #include <spdlog/common.h>
 #include <thread>
 #include <vector>
