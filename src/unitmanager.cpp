@@ -32,11 +32,13 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
     _unit_map[mac] = std::move(new_unit);
 
     // TODO: add unit in database
+    spdlog::warn("unigmanager::add_unit() not updating database yet");
 
     return new_unit_p;
 }
 
 void unitmanager::update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+    spdlog::warn("unigmanager::add_unit() not implemented yet");
     spdlog::debug("Updating unit {}", unit->mac);
 }
 
