@@ -25,6 +25,7 @@ using namespace std::chrono;
 using namespace ssphere;
 
 const std::string CLIENT_ID{"cache"};
+const std::string OP_CLIENT_ID{"operation"};
 atomic loop = true;
 
 std::mutex mut;
@@ -74,6 +75,7 @@ int main(int argc, char *argv[]) {
 
     // Initialize Database connections
     std::shared_ptr<db::dbinterface> db;
+    std::shared_ptr<db::dbinterface> unit_db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case config::DB_TYPE_SQLITE:
@@ -82,11 +84,17 @@ int main(int argc, char *argv[]) {
             break;
         case config::DB_TYPE_MONGODB:
             db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
+            unit_db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorsphereunits", "units");
             break;
     }
 
     if (const bool ret = db->init_db(); !ret) {
         spdlog::error("Failed to initialize database");
+        return EXIT_FAILURE;
+    }
+
+    if (const bool unit_ret = unit_db->init_db(); !unit_ret) {
+        spdlog::error("Failed to initialize unit database");
         return EXIT_FAILURE;
     }
 
@@ -104,6 +112,18 @@ int main(int argc, char *argv[]) {
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
         async_client.connect(conn_opts, nullptr, callback)->wait();
+    } catch (const mqtt::exception &exc) {
+        spdlog::error("Unable to connect to MQTT server {}", exc.what());
+        return 1;
+    }
+
+    // Initializes operations MQTT client
+    mqtt::async_client operation_client(cfg.get_mosquitto_host(), OP_CLIENT_ID);
+    operation_callback op_callback{operation_client, conn_opts};
+    operation_client.set_callback(op_callback);
+    op_callback.setDBInterface(unit_db);
+    try {
+        operation_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
