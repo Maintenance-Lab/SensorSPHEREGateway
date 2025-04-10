@@ -11,6 +11,7 @@
 #include <semaphore.h>
 #include <string>
 #include <sys/stat.h>
+#include <vector>
 
 namespace ssphere::utils {
 
@@ -34,6 +35,9 @@ public:
 std::string get_mac_from_topic(const std::string &topic);
 
 std::string get_bridge_topic(const std::string &baseTopic);
+
+std::vector<std::string> split(const std::string &str, char delimiter);
+
 }// namespace ssphere::utils
 
 #endif//UTILS_HPP

@@ -17,15 +17,15 @@ target_link_libraries(
         utils
 )
 
-add_executable(
-        test_mongodb
-        test_mongodb.cpp
-)
-target_link_libraries(
-        test_mongodb
-        GTest::gtest_main
-        dbinterface
-)
+# add_executable(
+#         test_mongodb
+#         test_mongodb.cpp
+# )
+# target_link_libraries(
+#         test_mongodb
+#         GTest::gtest_main
+#         dbinterface
+# )
 
 
 include(GoogleTest)

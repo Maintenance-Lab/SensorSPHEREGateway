@@ -2,8 +2,11 @@
 
 #include <exception>
 #include <spdlog/spdlog.h>
+#include <string>
 
 #include "nlohmann/json.hpp"
+#include "unitmanager.hpp"
+#include "utils.hpp"
 
 using namespace ssphere;
 using json = nlohmann::json;
@@ -68,6 +71,75 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     } else {
         spdlog::error("JSON formatted incorrectly {}", message.dump());
     }
+}
+
+void operation_callback::connected(const std::string &cause) {
+    spdlog::info("Operations client connection success");
+    cli_.subscribe(HANDSHAKEHELLOTOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(HEARTBEATTOPIC, QOS, nullptr, subListener_);
+}
+
+void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
+    spdlog::debug("Operation arrived | topic: '{}' payload: '{}'",
+                  msg->get_topic(),
+                  msg->to_string());
+    // Obtain all of the subtopics for determining command type
+    std::vector<std::string> sub_topics = utils::split(msg->get_topic(), '/');
+
+    unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
+    std::string mac = sub_topics[1];
+
+    spdlog::debug("mac: {}", mac);
+    unit::unit *unit_p = um->get_unit(mac);
+    if (unit_p == nullptr) {
+        unit_p = um->add_unit(mac);
+    }
+
+    // Workflow:
+    // 1. Get unit from unitmanager (see above)
+    // 2. Parse message to determine msg type/command, (TODO)
+    // 3. Update unit class with new data, (TODO)
+    // 4. Write to database (TODO)
+
+    // Parse topic
+    std::string command = sub_topics[2];
+    if (command == "handshake") {
+        if (sub_topics[3] == "hello") {
+            spdlog::info("handshake initiated");
+            spdlog::warn("not implemented yet!");
+        }
+
+    } else if (command == "heartbeat") {
+        spdlog::info("command: heartbeat received");
+        spdlog::warn("not implemented yet!");
+    } else if (command == "start") {
+        spdlog::info("command: start received");
+        spdlog::warn("not implemented yet!");
+    } else if (command == "stop") {
+        spdlog::info("command: stop received");
+        spdlog::warn("not implemented yet!");
+    }
+
+    um->update_unit(db, unit_p);
+}
+
+
+void operation_callback::reconnect() {
+    std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+    try {
+        cli_.connect(connOpts_, nullptr, *this);
+    } catch (const mqtt::exception &exc) {
+        spdlog::error("Reconnecting failed {}", exc.what());
+    }
+}
+
+void operation_callback::on_failure(const mqtt::token &tok) {
+    spdlog::error("Operation Connection attempt failed, reconnecting");
+    if (++nretry_ > 5) {
+        spdlog::error("All connection attempts failed, exiting");
+        exit(1);
+    }
+    reconnect();
 }
 
 void forward_callback::delivery_complete(mqtt::delivery_token_ptr token) {

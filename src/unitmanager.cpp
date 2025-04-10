@@ -1,0 +1,45 @@
+#include "unitmanager.hpp"
+#include "spdlog/spdlog.h"
+#include <memory>
+#include <utility>
+
+namespace ssphere::unitmanager {
+
+unitmanager *unitmanager::_instance = NULL;
+
+unitmanager::~unitmanager() {
+    delete _instance;
+}
+
+void unitmanager::create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+    ;
+}
+
+unitmanager *unitmanager::get_instance() {
+    if (_instance == nullptr)
+        _instance = new unitmanager();
+    return _instance;
+}
+
+unit::unit *unitmanager::get_unit(std::string &mac) {
+    unit::unit *unit = _unit_map[mac].get();
+    return unit;
+}
+
+unit::unit *unitmanager::add_unit(std::string &mac) {
+    unique_ptr<unit::unit> new_unit = make_unique<unit::unit>(mac);
+    unit::unit *new_unit_p = new_unit.get();
+    _unit_map[mac] = std::move(new_unit);
+
+    // TODO: add unit in database
+    spdlog::warn("unigmanager::add_unit() not updating database yet");
+
+    return new_unit_p;
+}
+
+void unitmanager::update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+    spdlog::warn("unigmanager::add_unit() not implemented yet");
+    spdlog::debug("Updating unit {}", unit->mac);
+}
+
+}// namespace ssphere::unitmanager

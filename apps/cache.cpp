@@ -25,6 +25,7 @@ using namespace std::chrono;
 using namespace ssphere;
 
 const std::string CLIENT_ID{"cache"};
+const std::string OP_CLIENT_ID{"operation"};
 atomic loop = true;
 
 std::mutex mut;
@@ -104,6 +105,17 @@ int main(int argc, char *argv[]) {
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
         async_client.connect(conn_opts, nullptr, callback)->wait();
+    } catch (const mqtt::exception &exc) {
+        spdlog::error("Unable to connect to MQTT server {}", exc.what());
+        return 1;
+    }
+
+    // Initializes operations MQTT client
+    mqtt::async_client operation_client(cfg.get_mosquitto_host(), OP_CLIENT_ID);
+    operation_callback op_callback{operation_client, conn_opts};
+    operation_client.set_callback(op_callback);
+    try {
+        operation_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
         spdlog::error("Unable to connect to MQTT server {}", exc.what());
         return 1;
