@@ -78,12 +78,49 @@ void operation_callback::connected(const std::string &cause) {
     cli_.subscribe(INTERFACELISTUNITS, QOS, nullptr, subListener_);
 }
 
+mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_payload) {
+    spdlog::debug("Sending handshake ack");
+
+        // Make json from incoming payload
+        json incomingJson = json::parse(in_payload);
+
+        // Extract mac from incoming handshake
+        std::string unit_id = incomingJson["mac"];
+
+        // Add unit MAC to Handshakeack topic
+        std::string parsed_handshaketopic = "op/" + unit_id + HANDSHAKEACKTOPIC;
+
+        // Make new mqtt message
+        mqtt::message_ptr handshake_ack_message_pointer = mqtt::make_message(parsed_handshaketopic, "");
+
+        // Create handshake ack/response json
+        json payloadJson = {
+            {"unit_id", unit_id},
+            {"status", "ok"},
+            {"type", "handshake_ack"}
+        };
+        std::string out_payload = payloadJson.dump();
+        handshake_ack_message_pointer->set_payload(out_payload);
+        handshake_ack_message_pointer->set_qos(2);
+
+        return handshake_ack_message_pointer;
+}
+
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
                   msg->get_topic(),
                   msg->to_string());
     std::string topic = msg->get_topic();
     std::string payload = msg->get_payload_str();
+
+    // send handshake ack to the unit
+    if (topic.find("/handshake/hello") != std::string::npos) {
+
+        // Create outgoing MQTT handshake ack message
+        mqtt::message_ptr handshake_ack_message_pointer = handshake_ack(topic, payload);
+        // Send handshakeack mqtt message
+        cli_.publish(handshake_ack_message_pointer);
+    }
 }
 
 void operation_callback::reconnect() {
