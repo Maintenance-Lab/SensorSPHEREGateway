@@ -102,20 +102,17 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     // 4. Write to database (TODO)
 
     // Parse topic
-    std::string command = sub_topics[2];
-    if (command == "handshake") {
-        if (sub_topics[3] == "hello") {
-            spdlog::info("handshake initiated");
-            spdlog::warn("not implemented yet!");
-        }
-
-    } else if (command == "heartbeat") {
+    std::string topic = msg->get_topic();
+    if (topic.find("/handshake/hello") != std::string::npos) {
+        spdlog::info("command: /handshake/hello received");
+        spdlog::warn("not implemented yet!");
+    } else if (topic.find("/heartbeat") != std::string::npos) {
         spdlog::info("command: heartbeat received");
         spdlog::warn("not implemented yet!");
-    } else if (command == "start") {
+    } else if (topic.find("/start") != std::string::npos) {
         spdlog::info("command: start received");
         spdlog::warn("not implemented yet!");
-    } else if (command == "stop") {
+    } else if (topic.find("/stop") != std::string::npos) {
         spdlog::info("command: stop received");
         spdlog::warn("not implemented yet!");
     }
