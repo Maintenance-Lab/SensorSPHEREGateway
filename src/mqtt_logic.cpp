@@ -103,23 +103,34 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
 
     // Parse topic
     std::string topic = msg->get_topic();
-    if (topic.find("/handshake/hello") != std::string::npos) {
-        spdlog::info("command: /handshake/hello received");
-        spdlog::warn("not implemented yet!");
-    } else if (topic.find("/heartbeat") != std::string::npos) {
-        spdlog::info("command: heartbeat received");
-        spdlog::warn("not implemented yet!");
-    } else if (topic.find("/start") != std::string::npos) {
-        spdlog::info("command: start received");
-        spdlog::warn("not implemented yet!");
-    } else if (topic.find("/stop") != std::string::npos) {
-        spdlog::info("command: stop received");
-        spdlog::warn("not implemented yet!");
+    // Messages from Unit
+    if (sub_topics[0] == "op") {
+        if (topic.find("/handshake/hello") != std::string::npos) {
+            spdlog::info("command: /handshake/hello received");
+        } else if (topic.find("/heartbeat") != std::string::npos) {
+            spdlog::info("command: heartbeat received");
+        } else if (topic.find("/validateConfigurationResult") != std::string::npos) {
+            spdlog::info("command: validateConfigurationResult received");
+            spdlog::warn("not implemented yet!");
+        } 
+        um->update_unit(db, unit_p);
+    // Messages from Portal
+    } else if (sub_topics[0] == "interface") {
+        if (topic.find("handshake/requestStatusResult") != std::string::npos) {
+            spdlog::info("command: /handshake/requestStatusResult");
+            spdlog::warn("not implemented yet!");
+        } else if ("interface/listUnits") {
+            spdlog::info("command: interface/listUnits");
+            spdlog::warn("not implemented yet!");
+        } else if ("/validateConfiguration") {
+            spdlog::info("command: /validateConfiguration");
+            spdlog::warn("not implemented yet!");
+        } else if ("/interface/startBatch") {
+            spdlog::info("command: /interface/startBatch");
+            spdlog::warn("not implemented yet!");
+        }
     }
-
-    um->update_unit(db, unit_p);
 }
-
 
 void operation_callback::reconnect() {
     std::this_thread::sleep_for(std::chrono::milliseconds(2500));
