@@ -78,6 +78,7 @@ void operation_callback::connected(const std::string &cause) {
     spdlog::info("Operations client connection success");
     cli_.subscribe(HANDSHAKEHELLOTOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEATTOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACELISTUNITS, QOS, nullptr, subListener_);
 }
 
 mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_payload) {
@@ -150,7 +151,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::warn("not implemented yet!");
         } else if ("interface/listUnits") {
             spdlog::info("command: interface/listUnits");
-            spdlog::warn("not implemented yet!");
+            spdlog::debug("listUnits received: {}", payload);
         } else if ("/validateConfiguration") {
             spdlog::info("command: /validateConfiguration");
             spdlog::warn("not implemented yet!");
