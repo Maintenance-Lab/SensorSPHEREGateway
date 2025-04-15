@@ -2,8 +2,11 @@
 
 #include <exception>
 #include <spdlog/spdlog.h>
+#include <string>
 
 #include "nlohmann/json.hpp"
+#include "unitmanager.hpp"
+#include "utils.hpp"
 
 using namespace ssphere;
 using json = nlohmann::json;
@@ -75,7 +78,6 @@ void operation_callback::connected(const std::string &cause) {
     spdlog::info("Operations client connection success");
     cli_.subscribe(HANDSHAKEHELLOTOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEATTOPIC, QOS, nullptr, subListener_);
-    cli_.subscribe(INTERFACELISTUNITS, QOS, nullptr, subListener_);
 }
 
 mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_payload) {
@@ -103,23 +105,66 @@ mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_
         handshake_ack_message_pointer->set_payload(out_payload);
         handshake_ack_message_pointer->set_qos(2);
 
+        spdlog::debug("Sending handshake ack to topic: {}", topic.c_str());
+        spdlog::debug("Sending handshake ack payload: {}", in_payload.c_str());
         return handshake_ack_message_pointer;
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
-    spdlog::debug("Message arrived | topic: '{}' payload: '{}'",
+    spdlog::debug("Operation arrived | topic: '{}' payload: '{}'",
                   msg->get_topic(),
                   msg->to_string());
     std::string topic = msg->get_topic();
     std::string payload = msg->get_payload_str();
 
-    // send handshake ack to the unit
-    if (topic.find("/handshake/hello") != std::string::npos) {
+    // Obtain all of the subtopics for determining command type
+    std::vector<std::string> sub_topics = utils::split(topic, '/');
 
-        // Create outgoing MQTT handshake ack message
-        mqtt::message_ptr handshake_ack_message_pointer = handshake_ack(topic, payload);
-        // Send handshakeack mqtt message
-        cli_.publish(handshake_ack_message_pointer);
+    unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
+    std::string mac = sub_topics[1];
+
+    spdlog::debug("mac: {}", mac);
+    unit::unit *unit_p = um->get_unit(mac);
+    if (unit_p == nullptr) {
+        unit_p = um->add_unit(mac);
+    }
+
+    // Workflow:
+    // 1. Get unit from unitmanager (see above)
+    // 2. Parse message to determine msg type/command, (TODO)
+    // 3. Update unit class with new data, (TODO)
+    // 4. Write to database (TODO)
+
+    // Messages from Unit
+    if (sub_topics[0] == "op") {
+        if (topic.find("/handshake/hello") != std::string::npos) {
+            spdlog::info("command: /handshake/hello received");
+            // Create outgoing MQTT handshake ack message
+            mqtt::message_ptr handshake_ack_message_pointer = handshake_ack(topic, payload);
+            // Send handshakeack mqtt message
+            cli_.publish(handshake_ack_message_pointer);
+        } else if (topic.find("/heartbeat") != std::string::npos) {
+            spdlog::info("command: heartbeat received");
+        } else if (topic.find("/validateConfigurationResult") != std::string::npos) {
+            spdlog::info("command: validateConfigurationResult received");
+            spdlog::warn("not implemented yet!");
+        } 
+        um->update_unit(db, unit_p);
+    // Messages from Portal
+    } else if (sub_topics[0] == "interface") {
+        if (topic.find("handshake/requestStatusResult") != std::string::npos) {
+            spdlog::info("command: /handshake/requestStatusResult");
+            spdlog::warn("not implemented yet!");
+        } else if ("interface/listUnits") {
+            spdlog::info("command: interface/listUnits");
+            spdlog::warn("not implemented yet!");
+        } else if ("/validateConfiguration") {
+            spdlog::info("command: /validateConfiguration");
+            spdlog::warn("not implemented yet!");
+        } else if ("/interface/startBatch") {
+            spdlog::info("command: /interface/startBatch");
+            spdlog::warn("not implemented yet!");
+        }
     }
 }
 
