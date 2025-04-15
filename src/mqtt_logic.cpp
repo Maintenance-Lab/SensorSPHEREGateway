@@ -116,17 +116,20 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         um->update_unit(db, unit_p);
     // Messages from Portal
     } else if (sub_topics[0] == "interface") {
-        if (topic.find("handshake/requestStatusResult") != std::string::npos) {
+        if (topic.find("/handshake/requestStatusResult") != std::string::npos) {
             spdlog::info("command: /handshake/requestStatusResult");
             spdlog::warn("not implemented yet!");
-        } else if ("interface/listUnits") {
+        } else if (topic.find("/listUnits") != std::string::npos) {
             spdlog::info("command: interface/listUnits");
             spdlog::warn("not implemented yet!");
-        } else if ("/validateConfiguration") {
+        } else if (topic.find("/validateConfiguration") != std::string::npos) {
             spdlog::info("command: /validateConfiguration");
             spdlog::warn("not implemented yet!");
-        } else if ("/interface/startBatch") {
+        } else if (topic.find("/startBatch") != std::string::npos) {
             spdlog::info("command: /interface/startBatch");
+            spdlog::warn("not implemented yet!");
+        } else if (topic.find("/stopBatch") != std::string::npos) {
+            spdlog::info("command: /interface/stopBatch");
             spdlog::warn("not implemented yet!");
         }
     }
