@@ -152,6 +152,14 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         } else if ("interface/listUnits") {
             spdlog::info("command: interface/listUnits");
             spdlog::debug("listUnits received: {}", payload);
+            json inPayloadJson = json::parse(payload);
+            if (inPayloadJson["filterActiveOnly"]) {
+                spdlog::info("payload: filterActiveOnly==True");
+                spdlog::warn("not implemented yet!");
+            } else {
+                spdlog::info("command: filterActiveOnly==False");
+                spdlog::warn("not implemented yet!");
+            }
         } else if ("/validateConfiguration") {
             spdlog::info("command: /validateConfiguration");
             spdlog::warn("not implemented yet!");

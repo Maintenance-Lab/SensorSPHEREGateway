@@ -75,7 +75,6 @@ int main(int argc, char *argv[]) {
 
     // Initialize Database connections
     std::shared_ptr<db::dbinterface> db;
-    std::shared_ptr<db::dbinterface> unit_db;
     mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case config::DB_TYPE_SQLITE:
@@ -84,17 +83,11 @@ int main(int argc, char *argv[]) {
             break;
         case config::DB_TYPE_MONGODB:
             db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
-            unit_db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorsphereunits", "units");
             break;
     }
 
     if (const bool ret = db->init_db(); !ret) {
         spdlog::error("Failed to initialize database");
-        return EXIT_FAILURE;
-    }
-
-    if (const bool unit_ret = unit_db->init_db(); !unit_ret) {
-        spdlog::error("Failed to initialize unit database");
         return EXIT_FAILURE;
     }
 
