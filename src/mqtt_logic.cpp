@@ -81,33 +81,26 @@ void operation_callback::connected(const std::string &cause) {
 }
 
 mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_payload) {
-    spdlog::debug("Sending handshake ack");
-
-        // Make json from incoming payload
-        json incomingJson = json::parse(in_payload);
-
-        // Extract mac from incoming handshake
-        std::string unit_id = incomingJson["mac"];
-
-        // Add unit MAC to Handshakeack topic
-        std::string parsed_handshaketopic = "op/" + unit_id + HANDSHAKEACKTOPIC;
-
-        // Make new mqtt message
-        mqtt::message_ptr handshake_ack_message_pointer = mqtt::make_message(parsed_handshaketopic, "");
-
-        // Create handshake ack/response json
-        json payloadJson = {
-            {"unit_id", unit_id},
-            {"status", "ok"},
-            {"type", "handshake_ack"}
-        };
-        std::string out_payload = payloadJson.dump();
-        handshake_ack_message_pointer->set_payload(out_payload);
-        handshake_ack_message_pointer->set_qos(2);
-
-        spdlog::debug("Sending handshake ack to topic: {}", topic.c_str());
-        spdlog::debug("Sending handshake ack payload: {}", in_payload.c_str());
-        return handshake_ack_message_pointer;
+    // Make json from incoming payload
+    json incomingJson = json::parse(in_payload);
+    // Extract mac from incoming handshake
+    std::string unit_id = incomingJson["mac"];
+    // Add unit MAC to Handshakeack topic
+    std::string parsed_handshaketopic = "op/" + unit_id + HANDSHAKEACKTOPIC;
+    // Make new mqtt message
+    mqtt::message_ptr handshake_ack_message_pointer = mqtt::make_message(parsed_handshaketopic, "");
+    // Create handshake ack/response json
+    json payloadJson = {
+        {"unit_id", unit_id},
+        {"status", "ok"},
+        {"type", "handshake_ack"}
+    };
+    std::string out_payload = payloadJson.dump();
+    handshake_ack_message_pointer->set_payload(out_payload);
+    handshake_ack_message_pointer->set_qos(2);
+    spdlog::debug("Sending handshake ack to topic: {}", parsed_handshaketopic.c_str());
+    spdlog::debug("Sending handshake ack payload: {}", in_payload.c_str());
+    return handshake_ack_message_pointer;
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
