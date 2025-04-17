@@ -2,15 +2,14 @@
 #define _DBMANAGER_HPP_
 
 #include "dbinterface/dbinterface.hpp"
+#include <memory>
 namespace ssphere::db {
 
-template<typename D>
 class dbmanager {
-    static_assert(std::is_base_of<db::dbinterface, D>::value,
-                  "D must inherit from db::dbinterface");
 
 public:
-    static dbmanager<D> *get_instance();
+    static void set_dbinterface(std::unique_ptr<db::dbinterface> db);
+    static dbmanager *get_instance();
 
 private:
     dbmanager() = default;
@@ -20,9 +19,8 @@ private:
     dbmanager &operator=(const dbmanager &) = delete;
     ~dbmanager();
     static dbmanager *_instance;
-    db::dbinterface *db;
+    std::unique_ptr<db::dbinterface> db;
 };
-#include "dbmanager.tpp"
 
 }// namespace ssphere::db
 
