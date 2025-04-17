@@ -10,6 +10,7 @@
 #include <utils.hpp>
 
 #include "dbinterface/dbinterface_mongodb.hpp"
+#include "dbinterface/dbmanager.hpp"
 #include "mqtt/client.h"
 
 using namespace ssphere;
@@ -48,7 +49,7 @@ class callback : public virtual mqtt::callback,
     mqtt::connect_options &connOpts_;
     // An action listener to display the result of actions.
     action_listener subListener_;
-    std::shared_ptr<db::dbinterface> db;
+    db::dbmanager *dbmanager_;
 
     void reconnect();
 
@@ -78,14 +79,6 @@ public:
     callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
         : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {
     }
-
-    /**
-     * @brief Set the database interface
-     * @param dbinterface pointer to a object of a subclass of dbinterface
-     */
-    void setDBInterface(std::shared_ptr<db::dbinterface> ptr) {
-        this->db = ptr;
-    }
 };
 
 class operation_callback : public virtual mqtt::callback,
@@ -98,7 +91,7 @@ class operation_callback : public virtual mqtt::callback,
     mqtt::connect_options &connOpts_;
     // An action listener to display the result of actions.
     action_listener subListener_;
-    std::shared_ptr<db::dbinterface> db;
+    db::dbmanager *dbmanager_;
 
     void reconnect();
 
@@ -121,10 +114,6 @@ class operation_callback : public virtual mqtt::callback,
     void message_arrived(mqtt::const_message_ptr msg) override;
 
 public:
-    void setDBInterface(std::shared_ptr<db::dbinterface> ptr) {
-        this->db = ptr;
-    }
-
     /**
      * @brief Create callback for the Operation MQTT client
      * @param cli MQTT asynchronous client
@@ -133,6 +122,7 @@ public:
     operation_callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
         : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {
     }
+
 };
 
 class forward_callback : public virtual mqtt::callback,
