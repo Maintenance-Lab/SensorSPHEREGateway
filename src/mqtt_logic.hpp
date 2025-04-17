@@ -77,7 +77,8 @@ public:
      * @param connOpts MQTT connect options
      */
     callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
-        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {
+        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription"),
+          dbmanager_(db::dbmanager::get_instance()) {
     }
 };
 
@@ -120,7 +121,8 @@ public:
      * @param connOpts MQTT connect options
      */
     operation_callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
-        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription") {
+        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription"),
+          dbmanager_(db::dbmanager::get_instance()) {
     }
 
 };
