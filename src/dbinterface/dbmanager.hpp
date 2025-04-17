@@ -8,8 +8,28 @@ namespace ssphere::db {
 class dbmanager {
 
 public:
+    std::unique_ptr<db::dbinterface> db;
+
     static void set_dbinterface(std::unique_ptr<db::dbinterface> db);
     static dbmanager *get_instance();
+
+    /**
+    * @brief Add one data-entry to the database
+    *
+    * // TODO: Rewrite this function signature to use a json object too
+    *
+    * @param topic The topic the data was published on as std::string&
+    * @param data The raw data that was published on the topic as std::string&
+    */
+    void add_data(const std::string &topic, const std::string &data);
+
+    /**
+    * @brief Add one data-entry to the database
+    *
+    * @param topic The topic the data was published on as std::string&
+    * @param data The raw data that was published on the topic as std::string&
+    */
+    void add_batch_data(const std::string &topic, const json &data);
 
 private:
     dbmanager() = default;
@@ -19,7 +39,6 @@ private:
     dbmanager &operator=(const dbmanager &) = delete;
     ~dbmanager();
     static dbmanager *_instance;
-    std::unique_ptr<db::dbinterface> db;
 };
 
 }// namespace ssphere::db
