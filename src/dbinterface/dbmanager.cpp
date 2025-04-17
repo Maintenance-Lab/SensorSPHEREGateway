@@ -1,4 +1,5 @@
 #include "dbmanager.hpp"
+#include <mutex>
 
 namespace ssphere::db {
 
@@ -15,8 +16,36 @@ dbmanager *dbmanager::get_instance() {
     return _instance;
 }
 
+
+void dbmanager::add_data(const std::string &topic, const std::string &data) {
+    push(
+            [this, topic, data] {
+                db->add_data(topic, data);
+            });
+}
+
 dbmanager::~dbmanager() {
     delete _instance;
 }
 
+void dbmanager::push(std::function<void()> function_call) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    queue.push_back(function_call);
+    cv_.notify_one();
+}
+
+bool dbmanager::pop(std::function<void()> &function_call) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    cv_.wait(lock, [this] { return !queue.empty() || stopping_; });
+    if (stopping_ && queue.empty()) return false;
+    function_call = queue.front();
+    queue.pop_front();
+    return true;
+}
+
+void dbmanager::stop() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    stopping_ = true;
+    cv_.notify_all();
+}
 }// namespace ssphere::db

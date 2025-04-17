@@ -2,13 +2,17 @@
 #define _DBMANAGER_HPP_
 
 #include "dbinterface/dbinterface.hpp"
+#include <condition_variable>
+#include <deque>
+#include <functional>
 #include <memory>
+
 namespace ssphere::db {
 
 class dbmanager {
 
 public:
-    std::unique_ptr<db::dbinterface> db;
+    std::shared_ptr<db::dbinterface> db;
 
     static void set_dbinterface(std::unique_ptr<db::dbinterface> db);
     static dbmanager *get_instance();
@@ -32,13 +36,22 @@ public:
     void add_batch_data(const std::string &topic, const json &data);
 
 private:
+    std::deque<std::function<void()>> queue;
+    std::mutex mutex_;
+    std::condition_variable cv_;
+    bool stopping_ = false;
+    static dbmanager *_instance;
+
     dbmanager() = default;
     dbmanager(dbmanager &&) = delete;
     dbmanager(const dbmanager &) = delete;
     dbmanager &operator=(dbmanager &&) = delete;
     dbmanager &operator=(const dbmanager &) = delete;
     ~dbmanager();
-    static dbmanager *_instance;
+
+    void push(std::function<void()> function_call);
+    bool pop(std::function<void()> &function_call);
+    void stop();
 };
 
 }// namespace ssphere::db
