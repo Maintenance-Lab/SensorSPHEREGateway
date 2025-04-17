@@ -28,6 +28,16 @@ dbmanager::~dbmanager() {
     delete _instance;
 }
 
+void dbmanager::start() {
+}
+
+void dbmanager::work() {
+    std::function<void()> function_call;
+    while (pop(function_call)) {
+        function_call();
+    }
+}
+
 void dbmanager::push(std::function<void()> function_call) {
     std::lock_guard<std::mutex> lock(mutex_);
     queue.push_back(function_call);
