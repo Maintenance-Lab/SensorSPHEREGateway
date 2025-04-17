@@ -41,6 +41,7 @@ private:
     std::condition_variable cv_;
     bool stopping_ = false;
     static dbmanager *_instance;
+    std::thread worker_;
 
     dbmanager() = default;
     dbmanager(dbmanager &&) = delete;
@@ -49,6 +50,8 @@ private:
     dbmanager &operator=(const dbmanager &) = delete;
     ~dbmanager();
 
+    void start();
+    void work();
     void push(std::function<void()> function_call);
     bool pop(std::function<void()> &function_call);
     void stop();
