@@ -120,7 +120,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         spdlog::warn("not implemented yet!");
     }
 
-    um->update_unit(dbmanager_->db, unit_p);
+    um->update_unit(dbmanager_->db.get(), unit_p);
 }
 
 

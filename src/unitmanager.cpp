@@ -1,5 +1,4 @@
 #include "unitmanager.hpp"
-#include "dbinterface/dbinterface.hpp"
 #include "spdlog/spdlog.h"
 #include <memory>
 #include <utility>
@@ -31,6 +30,9 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
     unique_ptr<unit::unit> new_unit = make_unique<unit::unit>(mac);
     unit::unit *new_unit_p = new_unit.get();
     _unit_map[mac] = std::move(new_unit);
+
+    // TODO: add unit in database
+    spdlog::warn("unigmanager::add_unit() not updating database yet");
 
     return new_unit_p;
 }
