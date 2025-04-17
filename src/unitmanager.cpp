@@ -11,7 +11,7 @@ unitmanager::~unitmanager() {
     delete _instance;
 }
 
-void unitmanager::create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+void unitmanager::create_unit(db::dbinterface *db, unit::unit *unit) {
     ;
 }
 
@@ -37,7 +37,7 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
     return new_unit_p;
 }
 
-void unitmanager::update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+void unitmanager::update_unit(db::dbinterface *db, unit::unit *unit) {
     spdlog::warn("unigmanager::add_unit() not implemented yet");
     spdlog::debug("Updating unit {}", unit->mac);
 }
