@@ -10,12 +10,14 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
+#include <memory>
 #include <thread>
 
+#include "dbinterface/dbmanager.hpp"
 #include "spdlog/spdlog.h"
 
-#include "dbinterface/dbinterface_mongodb.hpp"
 #include "config.h"
+#include "dbinterface/dbinterface_mongodb.hpp"
 #include "mqtt_logic.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"
@@ -90,6 +92,10 @@ int main(int argc, char *argv[]) {
         spdlog::error("Failed to initialize database");
         return EXIT_FAILURE;
     }
+
+    // Change internal logic to use unique_ptr instead and rest of the code to use dbmanager
+    // db::dbmanager::set_dbinterface(db);
+    db::dbmanager *dbmanager = db::dbmanager::get_instance();
 
     // Initialize MQTT connections
     mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
