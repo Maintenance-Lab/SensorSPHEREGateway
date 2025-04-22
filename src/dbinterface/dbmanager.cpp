@@ -56,6 +56,7 @@ void dbmanager::push(std::function<void()> function_call) {
 }
 
 bool dbmanager::pop(std::function<void()> &function_call) {
+    spdlog::debug("dbmanager::pop called");
     std::unique_lock<std::mutex> lock(mutex_);
     cv_.wait(lock, [this] { return !queue.empty() || stopping_; });
     if (stopping_ && queue.empty()) return false;
