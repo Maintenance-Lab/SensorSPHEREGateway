@@ -1,4 +1,5 @@
 #include "dbmanager.hpp"
+#include "spdlog/spdlog.h"
 #include <mutex>
 
 namespace ssphere::db {
@@ -11,31 +12,36 @@ void dbmanager::set_dbinterface(std::unique_ptr<db::dbinterface> db) {
 }
 
 dbmanager *dbmanager::get_instance() {
-    if (_instance == nullptr)
-        _instance = new dbmanager();
+    if (_instance == nullptr) _instance = new dbmanager();
     return _instance;
 }
 
 
 void dbmanager::add_data(const std::string &topic, const std::string &data) {
-    push(
-            [this, topic, data] {
-                db->add_data(topic, data);
-            });
+    spdlog::debug("dbmanager: add_data pushed");
+    push([this, topic, data] {
+        spdlog::debug("dbmanager: add_data {} {}", topic, data);
+        db->add_data(topic, data);
+    });
 }
 
-dbmanager::~dbmanager() {
-    delete _instance;
+void dbmanager::add_batch_data(const std::string &topic, const json &data) {
+    spdlog::debug("dbmanager: add_batch_data pushed");
+    push([this, topic, data] {
+        spdlog::debug(
+            "dbmanager: add_batch_data {} {}",
+            topic,
+            std::string{data});
+        db->add_batch_data(topic, data);
+    });
 }
+dbmanager::~dbmanager() { delete _instance; }
 
-void dbmanager::start() {
-}
+void dbmanager::start() {}
 
 void dbmanager::work() {
     std::function<void()> function_call;
-    while (pop(function_call)) {
-        function_call();
-    }
+    while (pop(function_call)) { function_call(); }
 }
 
 void dbmanager::push(std::function<void()> function_call) {
