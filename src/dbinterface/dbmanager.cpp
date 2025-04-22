@@ -1,5 +1,6 @@
 #include "dbmanager.hpp"
 #include "spdlog/spdlog.h"
+#include <exception>
 #include <mutex>
 
 namespace ssphere::db {
@@ -29,20 +30,24 @@ void dbmanager::add_batch_data(const std::string &topic, const json &data) {
     spdlog::debug("dbmanager: add_batch_data pushed");
     push([this, topic, data] {
         spdlog::debug(
-            "dbmanager: add_batch_data {} {}",
-            topic,
-            std::string{data});
+                "dbmanager: add_batch_data {} {}",
+                topic,
+                std::string{data});
         db->add_batch_data(topic, data);
     });
 }
-dbmanager::~dbmanager() { delete _instance; }
 
-void dbmanager::start() {}
-
-void dbmanager::work() {
-    std::function<void()> function_call;
-    while (pop(function_call)) { function_call(); }
+void dbmanager::start() {
+    spdlog::debug("dbmanager::start started");
+    worker_ = std::thread([this] {
+        std::function<void()> function_call;
+        while (pop(function_call)) {
+            function_call();
+        }
+    });
 }
+
+dbmanager::~dbmanager() { delete _instance; }
 
 void dbmanager::push(std::function<void()> function_call) {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -60,8 +65,14 @@ bool dbmanager::pop(std::function<void()> &function_call) {
 }
 
 void dbmanager::stop() {
-    std::lock_guard<std::mutex> lock(mutex_);
-    stopping_ = true;
-    cv_.notify_all();
+    try {
+        spdlog::debug("dbmanager::stop started");
+        cv_.notify_all();
+        stopping_ = true;
+        worker_.join();
+        spdlog::debug("dbmanager::stop finished!");
+    } catch (std::exception &e) {
+        spdlog::error("dbmanager::stop failed  {}", e.what());
+    }
 }
 }// namespace ssphere::db

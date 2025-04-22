@@ -35,6 +35,16 @@ public:
     */
     void add_batch_data(const std::string &topic, const json &data);
 
+    /**
+	 * Start the worker thread
+	 */
+    void start();
+
+    /**
+	 * Stop the worker thread
+	 */
+    void stop();
+
 private:
     std::deque<std::function<void()>> queue;
     std::mutex mutex_;
@@ -50,11 +60,15 @@ private:
     dbmanager &operator=(const dbmanager &) = delete;
     ~dbmanager();
 
-    void start();
-    void work();
+    /**
+	 * Push a database call to the queue
+	 */
     void push(std::function<void()> function_call);
+
+    /**
+	 * Pop a database call from the queue
+	 */
     bool pop(std::function<void()> &function_call);
-    void stop();
 };
 
 }// namespace ssphere::db
