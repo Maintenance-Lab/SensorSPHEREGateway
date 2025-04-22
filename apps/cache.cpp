@@ -97,6 +97,7 @@ int main(int argc, char *argv[]) {
     // Change internal logic to use unique_ptr instead and rest of the code to use dbmanager
     db::dbmanager::set_dbinterface(std::move(db));
     db::dbmanager *dbmanager = db::dbmanager::get_instance();
+    dbmanager->start();
 
     // Initialize MQTT connections
     mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
@@ -138,6 +139,7 @@ int main(int argc, char *argv[]) {
         v.wait(lm, [] { return !loop; });
     }
     async_client.disconnect()->wait();
+    dbmanager->stop();
     spdlog::info("EXITING");
     return EXIT_SUCCESS;
 }
