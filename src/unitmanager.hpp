@@ -8,6 +8,7 @@
 #define UNITMANAGER_HPP
 
 #include "dbinterface/dbinterface.hpp"
+#include "dbinterface/dbmanager.hpp"
 #include "unit.hpp"
 #include <vector>
 
@@ -26,18 +27,18 @@ private:
     /**
 	 * @brief Create unit in database
 	 */
-    void create_unit(db::dbinterface *db, unit::unit *unit);
+    void create_unit(unit::unit *unit);
 
     /**
 	 * @brief Update battery percentage in database
 	 */
-    void update_battery(db::dbinterface *db, unit::unit *unit, const uint32_t percentage);
+    void update_battery(db::dbmanager *db, unit::unit *unit, const uint32_t percentage);
 
-    void update_last_seen(db::dbinterface *db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
+    void update_last_seen(db::dbmanager *db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
 
-    void update_config(db::dbinterface *db, unit::unit *unit);
+    void update_config(db::dbmanager *db, unit::unit *unit);
 
-    void update_session(db::dbinterface *db, unit::unit *unit);
+    void update_session(db::dbmanager *db, unit::unit *unit);
 
 public:
     ~unitmanager();

@@ -11,7 +11,7 @@ unitmanager::~unitmanager() {
     delete _instance;
 }
 
-void unitmanager::create_unit(db::dbinterface *db, unit::unit *unit) {
+void unitmanager::create_unit(unit::unit *unit) {
     ;
 }
 
