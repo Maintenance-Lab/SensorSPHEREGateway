@@ -32,7 +32,7 @@ void dbmanager::add_batch_data(const std::string &topic, const json &data) {
         spdlog::debug(
                 "dbmanager: add_batch_data {} {}",
                 topic,
-                std::string{data});
+                data.dump());
         db->add_batch_data(topic, data);
     });
 }
