@@ -50,7 +50,7 @@ private:
     std::mutex mutex_;
     std::condition_variable cv_;
     bool stopping_ = false;
-    static dbmanager *_instance;
+    // static dbmanager *_instance;
     std::thread worker_;
 
     dbmanager() = default;
@@ -58,7 +58,7 @@ private:
     dbmanager(const dbmanager &) = delete;
     dbmanager &operator=(dbmanager &&) = delete;
     dbmanager &operator=(const dbmanager &) = delete;
-    ~dbmanager();
+    ~dbmanager() = default;
 
     /**
 	 * Push a database call to the queue
