@@ -38,7 +38,7 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
 }
 
 void unitmanager::update_unit(db::dbinterface *db, unit::unit *unit) {
-    spdlog::warn("unigmanager::add_unit() not implemented yet");
+    spdlog::warn("unigmanager::update_unit() not implemented yet");
     spdlog::debug("Updating unit {}", unit->mac);
 }
 
