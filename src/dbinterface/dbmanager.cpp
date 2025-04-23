@@ -5,7 +5,7 @@
 
 namespace ssphere::db {
 
-dbmanager *dbmanager::_instance = nullptr;
+// dbmanager *dbmanager::_instance = nullptr;
 
 void dbmanager::set_dbinterface(std::unique_ptr<db::dbinterface> db) {
     dbmanager *instance = get_instance();
@@ -13,8 +13,11 @@ void dbmanager::set_dbinterface(std::unique_ptr<db::dbinterface> db) {
 }
 
 dbmanager *dbmanager::get_instance() {
-    if (_instance == nullptr) _instance = new dbmanager();
-    return _instance;
+    // if (_instance == nullptr) _instance = new dbmanager();
+    // Stackoverflow answer on singleton implementations
+    // https://stackoverflow.com/questions/33379162/singleton-class-implementation-using-shared-ptr
+    static dbmanager _instance;
+    return &_instance;
 }
 
 
@@ -46,8 +49,6 @@ void dbmanager::start() {
         }
     });
 }
-
-dbmanager::~dbmanager() { delete _instance; }
 
 void dbmanager::push(std::function<void()> function_call) {
     std::lock_guard<std::mutex> lock(mutex_);
