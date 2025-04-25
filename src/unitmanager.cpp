@@ -41,4 +41,12 @@ void unitmanager::update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) 
     create_unit(db, unit);
 }
 
+std::vector<unit::unit> *unitmanager::get_all_units() {
+    std::vector<unit::unit> *units = new std::vector<unit::unit>();
+    for (auto &pair : _unit_map) {
+        units->push_back(*pair.second);
+    }
+    return units;
+}
+
 }// namespace ssphere::unitmanager

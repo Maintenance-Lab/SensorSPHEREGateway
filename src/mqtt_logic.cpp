@@ -3,6 +3,7 @@
 #include <exception>
 #include <spdlog/spdlog.h>
 #include <string>
+#include <sstream>
 
 #include "nlohmann/json.hpp"
 #include "unitmanager.hpp"
@@ -81,7 +82,7 @@ void operation_callback::connected(const std::string &cause) {
     cli_.subscribe(INTERFACELISTUNITS, QOS, nullptr, subListener_);
 }
 
-mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_payload) {
+mqtt::message_ptr handshake_ack(const std::string &in_payload) {
     // Make json from incoming payload
     json incomingJson = json::parse(in_payload);
     // Extract mac from incoming handshake
@@ -104,6 +105,41 @@ mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_
     return handshake_ack_message_pointer;
 }
 
+mqtt::message_ptr list_units_result(std::vector<unit::unit> *units_p, const bool filterActiveOnly) {
+    // Make json from incoming units
+    json out_payload_json;
+    // Add filteractiveonly to beginning of json
+    out_payload_json["filterActiveOnly"] = filterActiveOnly;
+    // Add units to json
+    json units = json::array();
+
+    // Parse units to outgoing json
+    for (const auto &unit : *units_p) {
+        spdlog::debug("unit: {}", unit.mac);
+        spdlog::debug("last_seen: {}", unit.last_seen.time_since_epoch().count());
+        json unit_json;
+        unit_json["mac"] = unit.mac;
+        // Need change (chatgpt for now)->
+        std::time_t last_seen_time_t = std::chrono::system_clock::to_time_t(unit.last_seen);
+        std::stringstream ss;
+        ss << std::put_time(std::gmtime(&last_seen_time_t), "%FT%TZ"); // ISO 8601 in UTC
+        unit_json["last_seen"] = ss.str();
+        units.push_back(unit_json);
+    }
+    out_payload_json["units"] = units;
+
+
+    // Make new mqtt message
+    mqtt::message_ptr list_units_result_message_pointer = mqtt::make_message(INTERFACELISTUNITSRESULT, "");
+    // Create handshake ack/response json
+    std::string out_payload = out_payload_json.dump();
+    list_units_result_message_pointer->set_payload(out_payload);
+    list_units_result_message_pointer->set_qos(2);
+    spdlog::debug("Sending list units result to topic: {}", INTERFACELISTUNITSRESULT.c_str());
+    spdlog::debug("Sending list units result payload: {}", out_payload.c_str());
+    return list_units_result_message_pointer;
+}
+
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     spdlog::debug("Operation arrived | topic: '{}' payload: '{}'",
                   msg->get_topic(),
@@ -115,13 +151,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     std::vector<std::string> sub_topics = utils::split(topic, '/');
 
     unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
-    std::string mac = sub_topics[1];
-
-    spdlog::debug("mac: {}", mac);
-    unit::unit *unit_p = um->get_unit(mac);
-    if (unit_p == nullptr) {
-        unit_p = um->add_unit(mac);
-    }
 
     // Workflow:
     // 1. Get unit from unitmanager (see above)
@@ -131,10 +160,17 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
 
     // Messages from Unit
     if (sub_topics[0] == "op") {
+        std::string mac = sub_topics[1];
+
+        spdlog::debug("mac: {}", mac);
+        unit::unit *unit_p = um->get_unit(mac);
+        if (unit_p == nullptr) {
+            unit_p = um->add_unit(mac);
+        }
         if (topic.find("/handshake/hello") != std::string::npos) {
             spdlog::info("command: /handshake/hello received");
             // Create outgoing MQTT handshake ack message
-            mqtt::message_ptr handshake_ack_message_pointer = handshake_ack(topic, payload);
+            mqtt::message_ptr handshake_ack_message_pointer = handshake_ack(payload);
             // Send handshakeack mqtt message
             cli_.publish(handshake_ack_message_pointer);
         } else if (topic.find("/heartbeat") != std::string::npos) {
@@ -160,6 +196,11 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
                 spdlog::info("command: filterActiveOnly==False");
                 spdlog::warn("not implemented yet!");
             }
+            std::vector<unit::unit> *units_p = um->get_all_units();
+            // Create outgoing MQTT list units result message
+            mqtt::message_ptr list_units_result_message_pointer = list_units_result(units_p, inPayloadJson["filterActiveOnly"]);
+            // Send list units result mqtt message
+            cli_.publish(list_units_result_message_pointer);
         } else if (topic.find("/validateConfiguration") != std::string::npos) {
             spdlog::info("command: /validateConfiguration");
             spdlog::warn("not implemented yet!");

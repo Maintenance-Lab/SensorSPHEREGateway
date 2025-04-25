@@ -49,6 +49,8 @@ public:
     unit::unit *add_unit(std::string &mac);
 
     void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
+
+    std::vector<unit::unit> *get_all_units();
 };
 
 }// namespace ssphere::unitmanager
