@@ -128,10 +128,8 @@ mqtt::message_ptr list_units_result(std::vector<unit::unit> *units_p, const bool
     }
     out_payload_json["units"] = units;
 
-
     // Make new mqtt message
     mqtt::message_ptr list_units_result_message_pointer = mqtt::make_message(INTERFACELISTUNITSRESULT, "");
-    // Create handshake ack/response json
     std::string out_payload = out_payload_json.dump();
     list_units_result_message_pointer->set_payload(out_payload);
     list_units_result_message_pointer->set_qos(2);
@@ -189,14 +187,12 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::info("command: interface/listUnits");
             spdlog::debug("listUnits received: {}", payload);
             json inPayloadJson = json::parse(payload);
+            std::vector<unit::unit> *units_p;
             if (inPayloadJson["filterActiveOnly"]) {
-                spdlog::info("payload: filterActiveOnly==True");
-                spdlog::warn("not implemented yet!");
+                units_p = um->get_all_active_units();
             } else {
-                spdlog::info("command: filterActiveOnly==False");
-                spdlog::warn("not implemented yet!");
+                units_p = um->get_all_units();
             }
-            std::vector<unit::unit> *units_p = um->get_all_units();
             // Create outgoing MQTT list units result message
             mqtt::message_ptr list_units_result_message_pointer = list_units_result(units_p, inPayloadJson["filterActiveOnly"]);
             // Send list units result mqtt message
