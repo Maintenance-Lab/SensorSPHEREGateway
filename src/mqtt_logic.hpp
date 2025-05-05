@@ -16,7 +16,7 @@ using namespace ssphere;
 
 const std::string TOPIC{"data/+/msg"};
 const std::string HANDSHAKEHELLOTOPIC{"op/+/handshake/hello"};
-const std::string HANDSHAKEACKTOPIC{"op/+/handshake/ack"};
+const std::string HANDSHAKEACKTOPIC{"/handshake/ack"};
 const std::string HEARTBEATTOPIC{"op/+/heartbeat"};
 const std::string INTERFACELISTUNITS{"interface/listUnits"};
 const std::string INTERFACELISTUNITSRESULT{"interface/listUnitsResult"};
