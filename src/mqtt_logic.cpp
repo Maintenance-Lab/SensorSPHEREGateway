@@ -99,7 +99,7 @@ mqtt::message_ptr handshake_ack(const std::string &topic, const std::string &in_
     handshake_ack_message_pointer->set_payload(out_payload);
     handshake_ack_message_pointer->set_qos(2);
     spdlog::debug("Sending handshake ack to topic: {}", parsed_handshaketopic.c_str());
-    spdlog::debug("Sending handshake ack payload: {}", in_payload.c_str());
+    spdlog::debug("Sending handshake ack payload: {}", out_payload.c_str());
     return handshake_ack_message_pointer;
 }
 
@@ -131,6 +131,14 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     // Messages from Unit
     if (sub_topics[0] == "op") {
         if (topic.find("/handshake/hello") != std::string::npos) {
+            // Create outgoing MQTT handshake hello topic
+            size_t pos = topic.find("/");
+            std::string new_topic = "interface/" + topic.substr(pos + 1);
+            // Create outgoing MQTT handshake hello message with passthrough of config payload
+            mqtt::message_ptr handshake_hello_message_pointer = mqtt::make_message(new_topic, payload);
+            spdlog::debug("Sending handshake hello to topic: {}", new_topic.c_str());
+            spdlog::debug("Sending handshake hello payload: {}", payload.c_str());
+            cli_.publish(handshake_hello_message_pointer);
             spdlog::info("command: /handshake/hello received");
             // Create outgoing MQTT handshake ack message
             mqtt::message_ptr handshake_ack_message_pointer = handshake_ack(topic, payload);
