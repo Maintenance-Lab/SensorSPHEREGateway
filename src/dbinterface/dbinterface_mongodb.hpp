@@ -35,6 +35,7 @@ private:
     mongocxx::client client;
     std::string database_name;
     std::string data_collection;
+    std::string unit_collection = "sensorsphereunits";
     std::string conn_str;
 
 public:

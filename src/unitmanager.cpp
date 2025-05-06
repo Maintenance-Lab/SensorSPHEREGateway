@@ -1,4 +1,5 @@
 #include "unitmanager.hpp"
+#include "dbinterface/dbinterface.hpp"
 #include "spdlog/spdlog.h"
 #include <memory>
 #include <utility>
@@ -12,7 +13,7 @@ unitmanager::~unitmanager() {
 }
 
 void unitmanager::create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
-    ;
+    db->create_unit(unit->mac);
 }
 
 unitmanager *unitmanager::get_instance() {
@@ -38,8 +39,8 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
 }
 
 void unitmanager::update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
-    spdlog::warn("unigmanager::add_unit() not implemented yet");
     spdlog::debug("Updating unit {}", unit->mac);
+    create_unit(db, unit);
 }
 
 }// namespace ssphere::unitmanager
