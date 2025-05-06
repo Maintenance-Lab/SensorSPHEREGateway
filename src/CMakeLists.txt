@@ -5,6 +5,7 @@ list(
 		"mqtt_logic.cpp"
 		"dbinterface/dbinterface_sqlite.cpp"
 		"dbinterface/dbinterface_mongodb.cpp"
+		"dbinterface/dbmanager.cpp"
 		"utils.cpp"
 		"parseconfig.cpp"
 		"unit.cpp"

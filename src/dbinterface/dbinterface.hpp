@@ -45,7 +45,8 @@ public:
     * @param topic The topic the data was published on as std::string&
     * @param data The raw data that was published on the topic as std::string&
     */
-    virtual void add_data(const std::string &topic, const std::string &data) = 0;
+    virtual void
+    add_data(const std::string &topic, const std::string &data) = 0;
 
     /**
     * @brief Add one data-entry to the database
@@ -58,12 +59,17 @@ public:
     /**
     * @brief gets all measurements from the database
     */
-    virtual void get_all_measurements(std::vector<dbentry_t> &entries, bool only_unsynced) = 0;
+    virtual void get_all_measurements(
+        std::vector<dbentry_t> &entries,
+        bool only_unsynced) = 0;
 
     /**
     * @brief gets a batch of measurements from the database
     */
-    virtual void get_measurement_batch(std::vector<dbentry_t> &entries, int batch_size, bool only_unsynced) = 0;
+    virtual void get_measurement_batch(
+        std::vector<dbentry_t> &entries,
+        int batch_size,
+        bool only_unsynced) = 0;
 
     /**
     * @brief clears all of the measurements from the database
@@ -72,7 +78,8 @@ public:
 
     virtual void create_unit(const std::string &mac) = 0;
 
-    virtual void update_battery(const std::string &mac, const uint32_t percentage) = 0;
+    virtual void
+    update_battery(const std::string &mac, const uint32_t percentage) = 0;
 
     virtual void update_last_seen(const std::string &mac) = 0;
 
