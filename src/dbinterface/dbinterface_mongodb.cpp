@@ -17,7 +17,8 @@ const std::string batch_key = "batch";
 dbinterface_mongodb::dbinterface_mongodb(
     const std::string &conn_str,
     const std::string &databaseName,
-    const std::string &collectionName)
+    const std::string &collectionName
+)
     : database_name(databaseName), data_collection(collectionName),
       conn_str(conn_str) {}
 
@@ -31,20 +32,23 @@ bool dbinterface_mongodb::init_db() {
         spdlog::error(
             "Could NOT connect to mongodb: {}, {}",
             conn_str,
-            e.what());
+            e.what()
+        );
         return false;
     }
     spdlog::info("Connected to mongodb uri: {}", conn_str);
     database1 = std::move(client.database(database_name));
     spdlog::info(
         "Created dbinterface_mongodb | database = {}",
-        database1.name());
+        database1.name()
+    );
     return true;
 }
 
 void dbinterface_mongodb::add_data(
     const std::string &topic,
-    const std::string &data) {
+    const std::string &data
+) {
     auto collection = database1.collection(data_collection);
     bsoncxx::view_or_value<bsoncxx::document::view, bsoncxx::document::value>
         document = bsoncxx::document::value(nullptr, 0, nullptr);
@@ -55,7 +59,8 @@ void dbinterface_mongodb::add_data(
             kvp("topic", topic),
             kvp("data", data_document),
             kvp("synced", false),
-            kvp("timestamp", date));
+            kvp("timestamp", date)
+        );
         auto insert_one_result = collection.insert_one(document);
         assert(insert_one_result);
         auto doc_id = insert_one_result->inserted_id();
@@ -67,7 +72,8 @@ void dbinterface_mongodb::add_data(
 
 void dbinterface_mongodb::add_batch_data(
     const std::string &topic,
-    const json &data) {
+    const json &data
+) {
     // TODO: optimize maybe with write_bulk?
 
     auto collection = database1.collection(data_collection);
@@ -86,7 +92,8 @@ void dbinterface_mongodb::add_batch_data(
                 // TODO: Maybe insert the `&el` value instead of "data" key within it
                 kvp("data", el["data"].get_document().value),
                 kvp("synced", false),
-                kvp("timestamp", date)));
+                kvp("timestamp", date)
+            ));
 
             // spdlog::debug("el: {}", bsoncxx::to_json(document));
         }
@@ -101,7 +108,8 @@ void dbinterface_mongodb::add_batch_data(
 
 void dbinterface_mongodb::get_all_measurements(
     std::vector<dbentry_t> &entries,
-    bool onlyUnsynced) {
+    bool onlyUnsynced
+) {
     auto collection = database1.collection(data_collection);
     auto cursor_all = onlyUnsynced
                           ? collection.find(make_document(kvp("synced", false)))
@@ -129,13 +137,15 @@ void dbinterface_mongodb::get_all_measurements(
 void dbinterface_mongodb::get_measurement_batch(
     std::vector<dbentry_t> &entries,
     int batchSize,
-    bool onlyUnsynced) {
+    bool onlyUnsynced
+) {
     auto collection = database1.collection(data_collection);
     auto cursor_all =
         onlyUnsynced
             ? collection.find(
                   make_document(kvp("synced", false)),
-                  mongocxx::options::find{}.limit(batchSize))
+                  mongocxx::options::find{}.limit(batchSize)
+              )
             : collection.find({}, mongocxx::options::find{}.limit(batchSize));
 
     // TODO: Refactor for-loop into function
@@ -174,26 +184,26 @@ void dbinterface_mongodb::create_unit(const std::string &mac) {
     } catch (const mongocxx::exception &e) {
         spdlog::error(
             "dbinterface_mongodb::create_unit | A Mongodb Error ocurred: {}",
-            e.what());
+            e.what()
+        );
     }
 }
 
 void dbinterface_mongodb::update_battery(
     const std::string &mac,
-    const uint32_t percentage) {
+    const uint32_t percentage
+) {
     auto collection = database1.collection(unit_collection);
     try {
-        auto query_filter = make_document(kvp("_id", mac));
-        auto update_doc = make_document(
-            kvp("$set", make_document(kvp("battery", percentage))));
         mongocxx::options::update opts;
         opts.upsert(true);
-        auto result =
-            collection.update_one(query_filter.view(), update_doc.view(), opts);
+        auto update_result =
+            update_one(collection, opts, "battery", percentage);
     } catch (const mongocxx::exception &e) {
         spdlog::error(
             "dbinterface_mongodb::update_battery | A Mongodb Error ocurred: {}",
-            e.what());
+            e.what()
+        );
     }
 }
 
@@ -213,7 +223,8 @@ void dbinterface_mongodb::close() {}
 
 void dbinterface_mongodb::set_synced_flag(
     const std::string &objid,
-    bool value) {
+    bool value
+) {
     auto collection = database1.collection(data_collection);
     auto obj =
         collection.find_one(make_document(kvp("_id", bsoncxx::oid{objid})));
@@ -223,7 +234,8 @@ void dbinterface_mongodb::set_synced_flag(
         //        printf("setSyncedFlag | id: %s\n", _id_str.c_str());
         auto update_result = collection.update_one(
             make_document(kvp("_id", bsoncxx::oid{objid})),
-            make_document(kvp("$set", make_document(kvp("synced", value)))));
+            make_document(kvp("$set", make_document(kvp("synced", value))))
+        );
         assert(update_result);// Acknowledged writes return results.
     } else {
         spdlog::error("setSyncedFlag | No obj found");
