@@ -8,17 +8,42 @@ namespace ssphere::unitmanager {
 
 unitmanager *unitmanager::_instance = NULL;
 
-unitmanager::~unitmanager() {
-    delete _instance;
-}
+unitmanager::~unitmanager() { delete _instance; }
 
-void unitmanager::create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+void unitmanager::create_unit(
+    shared_ptr<db::dbinterface> db,
+    unit::unit *unit
+) {
     db->create_unit(unit->mac);
 }
 
+void unitmanager::update_battery(
+    shared_ptr<db::dbinterface> db,
+    unit::unit *unit,
+    const uint32_t percentage
+) {
+    unit->battery = percentage;
+    db->update_battery(unit->mac, percentage);
+}
+
+void unitmanager::update_last_seen(
+    shared_ptr<db::dbinterface> db,
+    unit::unit *unit,
+    chrono::time_point<chrono::system_clock>
+) {}
+
+void unitmanager::update_config(
+    shared_ptr<db::dbinterface> db,
+    unit::unit *unit
+) {}
+
+void unitmanager::update_session(
+    shared_ptr<db::dbinterface> db,
+    unit::unit *unit
+) {}
+
 unitmanager *unitmanager::get_instance() {
-    if (_instance == nullptr)
-        _instance = new unitmanager();
+    if (_instance == nullptr) _instance = new unitmanager();
     return _instance;
 }
 
@@ -38,9 +63,14 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
     return new_unit_p;
 }
 
-void unitmanager::update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit) {
+void unitmanager::update_unit(
+    shared_ptr<db::dbinterface> db,
+    unit::unit *unit
+) {
     spdlog::debug("Updating unit {}", unit->mac);
     create_unit(db, unit);
+    update_battery(db, unit, unit->battery);
+    update_config(db, unit);
 }
 
 }// namespace ssphere::unitmanager
