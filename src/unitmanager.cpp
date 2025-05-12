@@ -1,6 +1,7 @@
 #include "unitmanager.hpp"
 #include "dbinterface/dbinterface.hpp"
 #include "spdlog/spdlog.h"
+#include <chrono>
 #include <memory>
 #include <utility>
 
@@ -70,7 +71,9 @@ void unitmanager::update_unit(
     spdlog::debug("Updating unit {}", unit->mac);
     create_unit(db, unit);
     update_battery(db, unit, unit->battery);
-    update_config(db, unit);
+    // update_config(db, unit);
+    // update_last_seen(db, unit, chrono::system_clock::now());
+    // update_session(db, unit);
 }
 
 }// namespace ssphere::unitmanager
