@@ -8,6 +8,7 @@
 #define UNITMANAGER_HPP
 
 #include "dbinterface/dbinterface.hpp"
+#include "dbinterface/dbmanager.hpp"
 #include "unit.hpp"
 #include <vector>
 
@@ -26,18 +27,18 @@ private:
     /**
 	 * @brief Create unit in database
 	 */
-    void create_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
+    void create_unit(db::dbmanager *db, unit::unit *unit);
 
     /**
 	 * @brief Update battery percentage in database
 	 */
-    void update_battery(shared_ptr<db::dbinterface> db, unit::unit *unit, const uint32_t percentage);
+    void update_battery(db::dbmanager *db, unit::unit *unit, const uint32_t percentage);
 
-    void update_last_seen(shared_ptr<db::dbinterface> db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
+    void update_last_seen(db::dbmanager *db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
 
-    void update_config(shared_ptr<db::dbinterface> db, unit::unit *unit);
+    void update_config(db::dbmanager *db, unit::unit *unit);
 
-    void update_session(shared_ptr<db::dbinterface> db, unit::unit *unit);
+    void update_session(db::dbmanager *db, unit::unit *unit);
 
 public:
     ~unitmanager();
@@ -48,7 +49,7 @@ public:
 
     unit::unit *add_unit(std::string &mac);
 
-    void update_unit(shared_ptr<db::dbinterface> db, unit::unit *unit);
+    void update_unit(db::dbmanager *db, unit::unit *unit);
 };
 
 }// namespace ssphere::unitmanager

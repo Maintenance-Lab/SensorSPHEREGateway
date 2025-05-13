@@ -34,7 +34,7 @@ BraceWrapping:
   SplitEmptyRecord: true
 BreakBeforeBinaryOperators: None
 BreakBeforeTernaryOperators: true
-BreakConstructorInitializers: BeforeColon
+BreakConstructorInitializers: AfterColor
 BreakInheritanceList: BeforeColon
 ColumnLimit: 80
 CompactNamespaces: false

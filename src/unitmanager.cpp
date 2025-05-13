@@ -12,34 +12,34 @@ unitmanager *unitmanager::_instance = NULL;
 unitmanager::~unitmanager() { delete _instance; }
 
 void unitmanager::create_unit(
-    shared_ptr<db::dbinterface> db,
+    db::dbmanager* db,
     unit::unit *unit
 ) {
-    db->create_unit(unit->mac);
+    db->db->create_unit(unit->mac);
 }
 
 void unitmanager::update_battery(
-    shared_ptr<db::dbinterface> db,
+    db::dbmanager* db,
     unit::unit *unit,
     const uint32_t percentage
 ) {
     unit->battery = percentage;
-    db->update_battery(unit->mac, percentage);
+    db->db->update_battery(unit->mac, percentage);
 }
 
 void unitmanager::update_last_seen(
-    shared_ptr<db::dbinterface> db,
+    db::dbmanager* db,
     unit::unit *unit,
     chrono::time_point<chrono::system_clock>
 ) {}
 
 void unitmanager::update_config(
-    shared_ptr<db::dbinterface> db,
+    db::dbmanager* db,
     unit::unit *unit
 ) {}
 
 void unitmanager::update_session(
-    shared_ptr<db::dbinterface> db,
+    db::dbmanager* db,
     unit::unit *unit
 ) {}
 
@@ -65,9 +65,10 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
 }
 
 void unitmanager::update_unit(
-    shared_ptr<db::dbinterface> db,
+    db::dbmanager* db,
     unit::unit *unit
 ) {
+    spdlog::warn("unigmanager::update_unit() not implemented yet");
     spdlog::debug("Updating unit {}", unit->mac);
     create_unit(db, unit);
     update_battery(db, unit, unit->battery);
