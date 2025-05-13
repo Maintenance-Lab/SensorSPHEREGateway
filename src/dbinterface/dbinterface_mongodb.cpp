@@ -172,15 +172,15 @@ void dbinterface_mongodb::get_measurement_batch(
 void dbinterface_mongodb::clear_measurements() {}
 
 void dbinterface_mongodb::create_unit(const std::string &mac) {
+	assert(!mac.empty());
     auto collection = database1.collection(unit_collection);
     try {
         bsoncxx::types::b_date date(std::chrono::system_clock::now());
-        auto unit_doc = make_document(kvp("_id", bsoncxx::oid{mac}), kvp("last_seen", date));
+        auto unit_doc = make_document(kvp("_id", mac), kvp("last_seen", date));
         auto result = collection.insert_one(unit_doc.view());
         assert(result);
         auto doc_id = result->inserted_id();
         assert(std::string{doc_id.get_string()} == mac);
-        assert(doc_id.type() == bsoncxx::type::k_oid);
     } catch (const mongocxx::exception &e) {
         spdlog::error(
             "dbinterface_mongodb::create_unit | A Mongodb Error ocurred: {}",

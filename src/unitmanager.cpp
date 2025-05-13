@@ -68,9 +68,9 @@ void unitmanager::update_unit(
     db::dbmanager* db,
     unit::unit *unit
 ) {
-    spdlog::warn("unigmanager::update_unit() not implemented yet");
-    spdlog::debug("Updating unit {}", unit->mac);
+    spdlog::debug("Creating unit if not exists unit {}", unit->mac);
     create_unit(db, unit);
+    spdlog::debug("Updating unit {}", unit->mac);
     update_battery(db, unit, unit->battery);
     // update_config(db, unit);
     // update_last_seen(db, unit, chrono::system_clock::now());
