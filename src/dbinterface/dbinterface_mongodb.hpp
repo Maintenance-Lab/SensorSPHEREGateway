@@ -56,7 +56,7 @@ private:
         const T value
     ) {
         auto update_result = collection.update_one(
-            make_document(kvp("_id", bsoncxx::oid{key})),
+            make_document(kvp("_id", key)),
             make_document(kvp("$set", make_document(kvp("battery", value)))),
             opts
         );
