@@ -90,6 +90,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     std::vector<std::string> sub_topics = utils::split(topic, '/');
 
     unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
+    // NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
     std::string mac = sub_topics[1];
 
     spdlog::debug("mac: {}", mac);
@@ -119,7 +120,9 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::info("command: validateConfigurationResult received");
             spdlog::warn("not implemented yet!");
         } 
-        um->update_unit(db, unit_p);
+        assert(dbmanager_ != nullptr);
+	    assert(unit_p != nullptr);
+        um->update_unit(dbmanager_, unit_p);
     // Messages from Portal
     } else if (sub_topics[0] == "interface") {
         if (topic.find("/handshake/requestStatusResult") != std::string::npos) {
@@ -139,10 +142,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::warn("not implemented yet!");
         }
     }
-
-	assert(dbmanager_ != nullptr);
-	assert(unit_p != nullptr);
-    um->update_unit(dbmanager_, unit_p);
 }
 
 void operation_callback::reconnect() {
