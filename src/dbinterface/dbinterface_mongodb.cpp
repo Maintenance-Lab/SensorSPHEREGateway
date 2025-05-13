@@ -198,7 +198,7 @@ void dbinterface_mongodb::update_battery(
         mongocxx::options::update opts;
         opts.upsert(true);
         auto update_result =
-            update_one(collection, opts, "battery", percentage);
+            update_one(collection, opts, "battery", (int) percentage);
     } catch (const mongocxx::exception &e) {
         spdlog::error(
             "dbinterface_mongodb::update_battery | A Mongodb Error ocurred: {}",
