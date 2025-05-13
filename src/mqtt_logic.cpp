@@ -42,7 +42,6 @@ void callback::on_failure(const mqtt::token &tok) {
 
 void callback::connected(const std::string &cause) {
     spdlog::info("Connection success");
-    spdlog::info("Subscribing to topic '{}', with clientid '{}'", TOPIC, cli_.get_client_id());
     cli_.subscribe(TOPIC, QOS, nullptr, subListener_);
 }
 
@@ -63,12 +62,12 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
         if (int res = message[batch_key].is_array(); res == true) {
             spdlog::debug("batch: {}", message.dump());
             // TODO: add data batch to database
-            db->add_batch_data(msg->get_topic(), message);
+            dbmanager_->add_batch_data(msg->get_topic(), message);
         } else
             spdlog::error("message contains \"batch\" key, but it is not an array");
     } else if (int res = message.contains("data"); res == true) {
         spdlog::debug("single msg: {}", message.dump());
-        db->add_data(msg->get_topic(), msg->to_string());
+        dbmanager_->add_data(msg->get_topic(), msg->to_string());
     } else {
         spdlog::error("JSON formatted incorrectly {}", message.dump());
     }
@@ -140,6 +139,10 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::warn("not implemented yet!");
         }
     }
+
+	assert(dbmanager_ != nullptr);
+	assert(unit_p != nullptr);
+    um->update_unit(dbmanager_, unit_p);
 }
 
 void operation_callback::reconnect() {
