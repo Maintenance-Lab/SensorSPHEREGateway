@@ -20,6 +20,8 @@ const std::string HANDSHAKEACKTOPIC{"/handshake/ack"};
 const std::string HEARTBEATTOPIC{"op/+/heartbeat"};
 const std::string INTERFACELISTUNITS{"interface/listUnits"};
 const std::string INTERFACELISTUNITSRESULT{"interface/listUnitsResult"};
+const std::string INTERFACEREQUESTSTATUS{"interface/handshake/requestStatus"};
+const std::string INTERFACEREQUESTSTATUSRESULT{"interface/handshake/requestStatusResult"};
 const int QOS = 0;
 const std::string batch_key = "batch";
 
