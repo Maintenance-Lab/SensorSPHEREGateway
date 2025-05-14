@@ -77,6 +77,7 @@ void operation_callback::connected(const std::string &cause) {
     spdlog::info("Operations client connection success");
     cli_.subscribe(HANDSHAKEHELLOTOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEATTOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACEREQUESTSTATUSRESULT, QOS, nullptr, subListener_);
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
@@ -127,7 +128,16 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     } else if (sub_topics[0] == "interface") {
         if (topic.find("/handshake/requestStatusResult") != std::string::npos) {
             spdlog::info("command: /handshake/requestStatusResult");
-            spdlog::warn("not implemented yet!");
+            // Create outgoing MQTT handshake hello ack message,
+            // with passthrough of status from the portal
+            json incomingJson = json::parse(payload);
+            std::string unit_id = incomingJson["mac"];
+            // Add unit MAC to Handshakeack topic
+            std::string parsed_handshake_ack_topic = "op/" + unit_id + HANDSHAKEACKTOPIC;
+            mqtt::message_ptr handshake_hello_message_pointer = mqtt::make_message(parsed_handshake_ack_topic, payload);
+            spdlog::debug("Sending handshake ack to topic: {}", parsed_handshake_ack_topic.c_str());
+            spdlog::debug("Sending handshake ack payload: {}", payload.c_str());
+            cli_.publish(handshake_hello_message_pointer);
         } else if (topic.find("/listUnits") != std::string::npos) {
             spdlog::info("command: interface/listUnits");
             spdlog::warn("not implemented yet!");
