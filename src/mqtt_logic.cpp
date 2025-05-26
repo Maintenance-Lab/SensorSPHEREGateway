@@ -91,7 +91,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     std::vector<std::string> sub_topics = utils::split(topic, '/');
 
     unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
-    // NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
+    // FIXME: NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
     std::string mac = sub_topics[1];
 
     spdlog::debug("mac: {}", mac);

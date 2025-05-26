@@ -19,6 +19,8 @@ const std::string TOPIC{"data/+/msg"};
 const std::string HANDSHAKEHELLOTOPIC{"op/+/handshake/hello"};
 const std::string HANDSHAKEACKTOPIC{"/handshake/ack"};
 const std::string HEARTBEATTOPIC{"op/+/heartbeat"};
+
+// NOTE: These constants are all separately defined, becausesome are subscribed on, and some are published on
 const std::string INTERFACELISTUNITS{"interface/listUnits"};
 const std::string INTERFACELISTUNITSRESULT{"interface/listUnitsResult"};
 const std::string INTERFACEREQUESTSTATUS{"interface/handshake/requestStatus"};
