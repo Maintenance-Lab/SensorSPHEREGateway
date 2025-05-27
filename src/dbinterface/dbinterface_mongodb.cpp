@@ -3,6 +3,7 @@
 #include "bsoncxx/builder/basic/document.hpp"
 #include "mongocxx/exception/exception-fwd.hpp"
 #include "spdlog/spdlog.h"
+#include <cassert>
 
 
 using bsoncxx::type;
