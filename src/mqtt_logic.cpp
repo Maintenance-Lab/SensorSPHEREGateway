@@ -94,7 +94,7 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
         }
     } else {
         spdlog::error(
-            "data is not being sent on the corrent topic",
+            "data is not being sent on the correct topic",
             message.dump()
         );
     }
