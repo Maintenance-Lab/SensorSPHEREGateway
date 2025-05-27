@@ -75,9 +75,9 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
 
 void operation_callback::connected(const std::string &cause) {
     spdlog::info("Operations client connection success");
-    cli_.subscribe(HANDSHAKEHELLOTOPIC, QOS, nullptr, subListener_);
-    cli_.subscribe(HEARTBEATTOPIC, QOS, nullptr, subListener_);
-    cli_.subscribe(INTERFACEREQUESTSTATUSRESULT, QOS, nullptr, subListener_);
+    cli_.subscribe(HANDSHAKE_HELLO_TOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(HEARTBEAT_TOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_REQUEST_STATUS_RESULT, QOS, nullptr, subListener_);
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
@@ -110,8 +110,8 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     if (sub_topics[0] == "op") {
         if (topic.find("/handshake/hello") != std::string::npos) {
             // Create outgoing MQTT handshake hello message with passthrough of config payload
-            mqtt::message_ptr handshake_hello_message_pointer = mqtt::make_message(INTERFACEREQUESTSTATUS, payload);
-            spdlog::debug("Sending handshake hello to topic: {}", INTERFACEREQUESTSTATUS.c_str());
+            mqtt::message_ptr handshake_hello_message_pointer = mqtt::make_message(INTERFACE_REQUEST_STATUS, payload);
+            spdlog::debug("Sending handshake hello to topic: {}", INTERFACE_REQUEST_STATUS.c_str());
             spdlog::debug("Sending handshake hello payload: {}", payload.c_str());
             cli_.publish(handshake_hello_message_pointer);
             spdlog::info("command: /handshake/hello received");
@@ -133,7 +133,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             json incomingJson = json::parse(payload);
             std::string unit_id = incomingJson["mac"];
             // Add unit MAC to Handshakeack topic
-            std::string parsed_handshake_ack_topic = "op/" + unit_id + HANDSHAKEACKTOPIC;
+            std::string parsed_handshake_ack_topic = "op/" + unit_id + HANDSHAKE_ACK_TOPIC;
             mqtt::message_ptr handshake_hello_message_pointer = mqtt::make_message(parsed_handshake_ack_topic, payload);
             spdlog::debug("Sending handshake ack to topic: {}", parsed_handshake_ack_topic.c_str());
             spdlog::debug("Sending handshake ack payload: {}", payload.c_str());

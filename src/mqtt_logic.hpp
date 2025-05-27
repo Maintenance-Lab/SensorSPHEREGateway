@@ -16,15 +16,15 @@
 using namespace ssphere;
 
 const std::string TOPIC{"data/+/msg"};
-const std::string HANDSHAKEHELLOTOPIC{"op/+/handshake/hello"};
-const std::string HANDSHAKEACKTOPIC{"/handshake/ack"};
-const std::string HEARTBEATTOPIC{"op/+/heartbeat"};
+const std::string HANDSHAKE_HELLO_TOPIC{"op/+/handshake/hello"};
+const std::string HANDSHAKE_ACK_TOPIC{"/handshake/ack"};
+const std::string HEARTBEAT_TOPIC{"op/+/heartbeat"};
 
 // NOTE: These constants are all separately defined, becausesome are subscribed on, and some are published on
-const std::string INTERFACELISTUNITS{"interface/listUnits"};
-const std::string INTERFACELISTUNITSRESULT{"interface/listUnitsResult"};
-const std::string INTERFACEREQUESTSTATUS{"interface/handshake/requestStatus"};
-const std::string INTERFACEREQUESTSTATUSRESULT{"interface/handshake/requestStatusResult"};
+const std::string INTERFACE_LISTUNITS{"interface/listUnits"};
+const std::string INTERFACE_LISTUNITS_RESULT{"interface/listUnitsResult"};
+const std::string INTERFACE_REQUEST_STATUS{"interface/handshake/requestStatus"};
+const std::string INTERFACE_REQUEST_STATUS_RESULT{"interface/handshake/requestStatusResult"};
 const int QOS = 0;
 const std::string batch_key = "batch";
 
