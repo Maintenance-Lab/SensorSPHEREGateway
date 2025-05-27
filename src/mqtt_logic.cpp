@@ -68,14 +68,14 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
         // data is sent on data/<mac>/sendBatch
 
         // Check if batch key exists
-        if (int res = message.contains(batch_key); res == false) {
+        if (bool res = message.contains(batch_key); res == false) {
             spdlog::error(
                 "message is sent on {}, but does not contain \"batch\" key",
                 topic
             );
             return;
         }
-        if (int res = message[batch_key].is_array(); res == false) {
+        if (bool res = message[batch_key].is_array(); res == false) {
             spdlog::error(
                 "message contains \"batch\" key, but it is not an array"
             );
