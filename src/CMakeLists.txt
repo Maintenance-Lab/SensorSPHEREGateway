@@ -3,6 +3,9 @@
 list(
 		APPEND sources
 		"mqtt_logic/mqtt_logic.cpp"
+		"mqtt_logic/data_callback.cpp"
+		"mqtt_logic/forward_callback.cpp"
+		"mqtt_logic/operation_callback.cpp"
 		"dbinterface/dbinterface_sqlite.cpp"
 		"dbinterface/dbinterface_mongodb.cpp"
 		"dbinterface/dbmanager.cpp"
