@@ -84,7 +84,7 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
         spdlog::debug("batch: {}", message.dump());
         dbmanager_->add_batch_data(msg->get_topic(), message);
 
-    } else if (strcmp(data_type.c_str(), "msg")) {
+    } else if (strcmp(data_type.c_str(), "msg") == 0) {
         // data is sent on data/<mac>/msg
 
         // data contains data key
