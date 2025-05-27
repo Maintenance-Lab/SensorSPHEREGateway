@@ -15,7 +15,7 @@
 using namespace ssphere;
 
 const std::string DATA_SINGLE_TOPIC{"data/+/msg"};
-const std::string DATA_BATCH_TOPIC{"data/+/msg"};
+const std::string DATA_BATCH_TOPIC{"data/+/sendBatch"};
 const std::string HANDSHAKE_HELLO_TOPIC{"op/+/handshake/hello"};
 const std::string HANDSHAKE_ACK_TOPIC{"/handshake/ack"};
 const std::string HEARTBEAT_TOPIC{"op/+/heartbeat"};
