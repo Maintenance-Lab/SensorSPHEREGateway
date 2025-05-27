@@ -1,5 +1,6 @@
 #include "mqtt_logic.hpp"
 
+#include <cstring>
 #include <exception>
 #include <spdlog/spdlog.h>
 #include <string>
@@ -57,21 +58,45 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
         return;
     }
 
+    std::string topic = msg->get_topic();
+    std::vector<std::string> sub_topics = utils::split(topic, '/');
+
     // Check if message is a batch message
-    if (int res = message.contains(batch_key); res == true) {
-        if (int res = message[batch_key].is_array(); res == true) {
-            spdlog::debug("batch: {}", message.dump());
-            // TODO: add data batch to database
-            dbmanager_->add_batch_data(msg->get_topic(), message);
-        } else
+    // example topic: data/<mac>/sendBatch
+    std::string &data_type = sub_topics[2];
+    if (strcmp(data_type.c_str(), "sendBatch") == 0) {
+        // data is sent on data/<mac>/sendBatch
+
+        // Check if batch key exists
+        if (int res = message.contains(batch_key); res == false) {
+            spdlog::error(
+                "message is sent on {}, but does not contain \"batch\" key",
+                topic
+            );
+            return;
+        }
+        if (int res = message[batch_key].is_array(); res == false) {
             spdlog::error(
                 "message contains \"batch\" key, but it is not an array"
             );
-    } else if (int res = message.contains("data"); res == true) {
-        spdlog::debug("single msg: {}", message.dump());
-        dbmanager_->add_data(msg->get_topic(), msg->to_string());
+            return;
+        }
+        spdlog::debug("batch: {}", message.dump());
+        dbmanager_->add_batch_data(msg->get_topic(), message);
+
+    } else if (strcmp(data_type.c_str(), "msg")) {
+        // data is sent on data/<mac>/msg
+
+        // data contains data key
+        if (int res = message.contains("data"); res == true) {
+            spdlog::debug("single msg: {}", message.dump());
+            dbmanager_->add_data(msg->get_topic(), msg->to_string());
+        }
     } else {
-        spdlog::error("JSON formatted incorrectly {}", message.dump());
+        spdlog::error(
+            "data is not being sent on the corrent topic",
+            message.dump()
+        );
     }
 }
 
