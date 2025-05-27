@@ -6,12 +6,11 @@
 #ifndef MOSQUITTO_HPP
 #define MOSQUITTO_HPP
 
-#include <thread>
 #include <utils.hpp>
 
-#include "dbinterface/dbinterface_mongodb.hpp"
 #include "dbinterface/dbmanager.hpp"
-#include "mqtt/client.h"
+#include <mqtt/client.h>
+
 
 using namespace ssphere;
 
