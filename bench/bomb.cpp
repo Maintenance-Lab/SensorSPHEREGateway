@@ -53,14 +53,11 @@ int rand_int(const int min, const int max) {
 }
 
 class user_callback : public virtual mqtt::callback {
-    void connected(const mqtt::string &cause) override {
-    }
+    void connected(const mqtt::string &cause) override {}
 
-    void connection_lost(const std::string &cause) override {
-    }
+    void connection_lost(const std::string &cause) override {}
 
-    void delivery_complete(mqtt::delivery_token_ptr tok) override {
-    }
+    void delivery_complete(mqtt::delivery_token_ptr tok) override {}
 };
 
 class UnitSimulation {
@@ -96,13 +93,15 @@ private:
         spdlog::info("At f = {}, T = {}", frequency_, delay_);
 
         const duration<float> delayTime(delay_);
-        const auto delayTimeCast = duration_cast<steady_clock::duration>(delayTime);
+        const auto delayTimeCast =
+            duration_cast<steady_clock::duration>(delayTime);
         auto delay_timepoint = steady_clock::now();
 
-        std::string topic = "data/" + mac_ + "/msg";
+        std::string topic = "data/" + mac_ + "/sendBatch";
         json j;
 
-        std::shared_ptr<mqtt::client> cli_ = std::make_shared<mqtt::client>(host_, "bomb_" + mac_);
+        std::shared_ptr<mqtt::client> cli_ =
+            std::make_shared<mqtt::client>(host_, "bomb_" + mac_);
         mqtt::connect_options conn_opts;
         conn_opts.set_keep_alive_interval(20);
         conn_opts.set_clean_session(true);
@@ -138,12 +137,14 @@ private:
         }
     }
 
-    void work_single_msg() {
-    }
+    void work_single_msg() {}
 
 public:
-    explicit UnitSimulation(std::string mac, const uint32_t frequency, std::string &host)
-        : mac_{std::move(mac)}, frequency_{frequency}, host_{host} {
+    explicit UnitSimulation(
+        std::string mac,
+        const uint32_t frequency,
+        std::string &host
+    ) : mac_{std::move(mac)}, frequency_{frequency}, host_{host} {
         spdlog::info("[{}]", mac_.c_str());
         delay_ = 1.0f / frequency;
     }
@@ -161,9 +162,7 @@ public:
         // spdlog::info("Stopped\n");
     }
 
-    [[nodiscard]] uint64_t get_message_count() const {
-        return msg_count_;
-    }
+    [[nodiscard]] uint64_t get_message_count() const { return msg_count_; }
 };
 
 void sig_handler(int sig) {
@@ -188,13 +187,17 @@ int main(int argc, char **argv) {
 
     std::vector<UnitSimulation> units;
     for (int i = 0; i < cli_opts.numUnits; ++i) {
-        units.push_back(UnitSimulation{generate_random_mac(), cli_opts.frequecy, cli_opts.host});
+        units.push_back(
+            UnitSimulation{
+                generate_random_mac(),
+                cli_opts.frequecy,
+                cli_opts.host
+            }
+        );
     }
 
     // START ALL UNITS
-    for (auto &unit: units) {
-        unit.run();
-    }
+    for (auto &unit: units) { unit.run(); }
 
     // Wait for interrupt signal
     {
@@ -234,13 +237,19 @@ int getopts(int argc, char **argv, CliOpts &opts) {
                 break;
             case '?':
                 if (optopt == 'n' || optopt == 'f')
-                    fprintf(stderr, "Option -%c requires an argument.\n", optopt);
+                    fprintf(
+                        stderr,
+                        "Option -%c requires an argument.\n",
+                        optopt
+                    );
                 else if (isprint(optopt))
                     fprintf(stderr, "Unknown option `-%c'.\n", optopt);
                 else
-                    fprintf(stderr,
-                            "Unknown option character `\\x%x'.\n",
-                            optopt);
+                    fprintf(
+                        stderr,
+                        "Unknown option character `\\x%x'.\n",
+                        optopt
+                    );
                 return 1;
                 break;
             default:
