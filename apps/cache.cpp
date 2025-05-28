@@ -18,7 +18,8 @@
 
 #include "config.h"
 #include "dbinterface/dbinterface_mongodb.hpp"
-#include "mqtt_logic/mqtt_logic.hpp"
+#include "mqtt_logic/data_callback.hpp"
+#include "mqtt_logic/operation_callback.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"
 
@@ -112,7 +113,7 @@ int main(int argc, char *argv[]) {
     conn_opts.set_password("coolrobot");
     conn_opts.set_clean_session(true);
     conn_opts.set_automatic_reconnect(true);
-    callback callback{async_client, conn_opts};
+    mqtt_logic::callback callback{async_client, conn_opts};
     async_client.set_callback(callback);
     // callback.setDBInterface(db); // SHOULD BE REMOVED IN THE FUTURE
 
@@ -126,7 +127,7 @@ int main(int argc, char *argv[]) {
 
     // Initializes operations MQTT client
     mqtt::async_client operation_client(cfg.get_mosquitto_host(), OP_CLIENT_ID);
-    operation_callback op_callback{operation_client, conn_opts};
+    mqtt_logic::operation_callback op_callback{operation_client, conn_opts};
     operation_client.set_callback(op_callback);
     try {
         operation_client.connect(conn_opts, nullptr, callback)->wait();

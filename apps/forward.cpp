@@ -9,17 +9,17 @@
 
 #include "dbinterface/dbinterface.hpp"
 #include "dbinterface/dbinterface_mongodb.hpp"
-#include "mqtt/async_client.h"
+#include "mqtt_logic/forward_callback.hpp"
 #include "parseconfig.hpp"
 #include "spdlog/spdlog.h"
 #include "utils.hpp"
-#include "mqtt_logic/mqtt_logic.hpp"
 #include <atomic>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
+#include <mqtt/async_client.h>
 #include <spdlog/common.h>
 #include <thread>
 #include <vector>
@@ -127,7 +127,7 @@ int main(int argc, char *argv[]) {
     connOpts.set_password("coolrobot");
     connOpts.set_automatic_reconnect(true);
     connOpts.set_clean_session(true);
-    forward_callback callback{asyncClient, connOpts, db, ctxt};
+    mqtt_logic::forward_callback callback{asyncClient, connOpts, db, ctxt};
     asyncClient.set_callback(callback);
     try {
         asyncClient.connect(connOpts, nullptr, callback)->wait();
