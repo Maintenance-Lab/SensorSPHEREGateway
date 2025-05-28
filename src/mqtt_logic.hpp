@@ -14,7 +14,8 @@
 
 using namespace ssphere;
 
-const std::string TOPIC{"data/+/msg"};
+const std::string DATA_SINGLE_TOPIC{"data/+/msg"};
+const std::string DATA_BATCH_TOPIC{"data/+/sendBatch"};
 const std::string HANDSHAKE_HELLO_TOPIC{"op/+/handshake/hello"};
 const std::string HANDSHAKE_ACK_TOPIC{"/handshake/ack"};
 const std::string HEARTBEAT_TOPIC{"op/+/heartbeat"};
@@ -23,7 +24,9 @@ const std::string HEARTBEAT_TOPIC{"op/+/heartbeat"};
 const std::string INTERFACE_LISTUNITS{"interface/listUnits"};
 const std::string INTERFACE_LISTUNITS_RESULT{"interface/listUnitsResult"};
 const std::string INTERFACE_REQUEST_STATUS{"interface/handshake/requestStatus"};
-const std::string INTERFACE_REQUEST_STATUS_RESULT{"interface/handshake/requestStatusResult"};
+const std::string INTERFACE_REQUEST_STATUS_RESULT{
+    "interface/handshake/requestStatusResult"
+};
 const int QOS = 0;
 const std::string batch_key = "batch";
 
@@ -37,8 +40,7 @@ class action_listener : public virtual mqtt::iaction_listener {
     void on_success(const mqtt::token &asyncActionToken) override;
 
 public:
-    action_listener(const std::string &name) : name_(name) {
-    }
+    action_listener(const std::string &name) : name_(name) {}
 };
 
 /**
@@ -63,8 +65,7 @@ class callback : public virtual mqtt::callback,
 
     // (Re)connection success
     // Either this or connected() can be used for callbacks.
-    void on_success(const mqtt::token &tok) override {
-    }
+    void on_success(const mqtt::token &tok) override {}
 
     // (Re)connection success
     void connected(const std::string &cause) override;
@@ -81,10 +82,10 @@ public:
      * @param cli MQTT asynchronous client
      * @param connOpts MQTT connect options
      */
-    callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
-        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription"),
-          dbmanager_(db::dbmanager::get_instance()) {
-    }
+    callback(mqtt::async_client &cli, mqtt::connect_options &connOpts) :
+        nretry_(0), cli_(cli), connOpts_(connOpts),
+        subListener_("Subscription"),
+        dbmanager_(db::dbmanager::get_instance()) {}
 };
 
 class operation_callback : public virtual mqtt::callback,
@@ -109,8 +110,7 @@ class operation_callback : public virtual mqtt::callback,
 
     // (Re)connection success
     // Either this or connected() can be used for callbacks.
-    void on_success(const mqtt::token &tok) override {
-    }
+    void on_success(const mqtt::token &tok) override {}
 
     /**
      * @brief Callback function that handles incoming messages on Operation Topic
@@ -125,10 +125,13 @@ public:
      * @param cli MQTT asynchronous client
      * @param connOpts MQTT connect options
      */
-    operation_callback(mqtt::async_client &cli, mqtt::connect_options &connOpts)
-        : nretry_(0), cli_(cli), connOpts_(connOpts), subListener_("Subscription"),
-          dbmanager_(db::dbmanager::get_instance()) {
-    }
+    operation_callback(
+        mqtt::async_client &cli,
+        mqtt::connect_options &connOpts
+    ) :
+        nretry_(0), cli_(cli), connOpts_(connOpts),
+        subListener_("Subscription"),
+        dbmanager_(db::dbmanager::get_instance()) {}
 };
 
 class forward_callback : public virtual mqtt::callback,
@@ -152,14 +155,16 @@ class forward_callback : public virtual mqtt::callback,
     void on_failure(const mqtt::token &asyncActionToken) override;
 
 public:
-    forward_callback(mqtt::async_client &client, mqtt::connect_options &connectOptions,
-                     std::shared_ptr<db::dbinterface> dbinterface, utils::forward_context_t &forwardContext);
+    forward_callback(
+        mqtt::async_client &client,
+        mqtt::connect_options &connectOptions,
+        std::shared_ptr<db::dbinterface> dbinterface,
+        utils::forward_context_t &forwardContext
+    );
 
     ~forward_callback() = default;
 
-    void setDbEntry(db::dbentry_t *dbentry) {
-        this->entry_cursor = dbentry;
-    }
+    void setDbEntry(db::dbentry_t *dbentry) { this->entry_cursor = dbentry; }
 };
 
 #endif// MOSQUITTO_HPP
