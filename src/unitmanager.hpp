@@ -27,7 +27,7 @@ private:
     /**
 	 * @brief Create unit in database
 	 */
-    void create_unit(unit::unit *unit);
+    void create_unit(db::dbmanager *db, unit::unit *unit);
 
     /**
 	 * @brief Update battery percentage in database
@@ -49,7 +49,7 @@ public:
 
     unit::unit *add_unit(std::string &mac);
 
-    void update_unit(db::dbinterface *db, unit::unit *unit);
+    void update_unit(db::dbmanager *db, unit::unit *unit);
 };
 
 }// namespace ssphere::unitmanager

@@ -123,7 +123,6 @@ int main(int argc, char *argv[]) {
     mqtt::async_client operation_client(cfg.get_mosquitto_host(), OP_CLIENT_ID);
     operation_callback op_callback{operation_client, conn_opts};
     operation_client.set_callback(op_callback);
-    op_callback.setDBInterface(db);
     try {
         operation_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
