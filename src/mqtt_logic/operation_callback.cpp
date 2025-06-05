@@ -98,7 +98,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         }
     }
 
-    um->update_unit(dbmanager_->db.get(), unit_p);
+    um->update_unit(dbmanager_, unit_p);
 }
 
 
