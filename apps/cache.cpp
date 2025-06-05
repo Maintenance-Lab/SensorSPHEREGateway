@@ -18,7 +18,8 @@
 
 #include "config.h"
 #include "dbinterface/dbinterface_mongodb.hpp"
-#include "mqtt_logic.hpp"
+#include "mqtt_logic/data_callback.hpp"
+#include "mqtt_logic/operation_callback.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"
 
@@ -78,14 +79,19 @@ int main(int argc, char *argv[]) {
     // Initialize Database connections
     // TODO: Maybe move initialization inside dbmanager
     std::unique_ptr<db::dbinterface> db;
-    mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
+    mongocxx::instance
+        instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case config::DB_TYPE_SQLITE:
             spdlog::error("SQLite is not supported anymore as a database");
             return EXIT_FAILURE;
             break;
         case config::DB_TYPE_MONGODB:
-            db = std::make_unique<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
+            db = std::make_unique<db::dbinterface_mongodb>(
+                cfg.get_mongodb_connstr(),
+                "sensorspheresensordata",
+                "measurements"
+            );
             break;
     }
 
@@ -107,7 +113,7 @@ int main(int argc, char *argv[]) {
     conn_opts.set_password("coolrobot");
     conn_opts.set_clean_session(true);
     conn_opts.set_automatic_reconnect(true);
-    callback callback{async_client, conn_opts};
+    mqtt_logic::callback callback{async_client, conn_opts};
     async_client.set_callback(callback);
     // callback.setDBInterface(db); // SHOULD BE REMOVED IN THE FUTURE
 
@@ -121,7 +127,7 @@ int main(int argc, char *argv[]) {
 
     // Initializes operations MQTT client
     mqtt::async_client operation_client(cfg.get_mosquitto_host(), OP_CLIENT_ID);
-    operation_callback op_callback{operation_client, conn_opts};
+    mqtt_logic::operation_callback op_callback{operation_client, conn_opts};
     operation_client.set_callback(op_callback);
     try {
         operation_client.connect(conn_opts, nullptr, callback)->wait();
