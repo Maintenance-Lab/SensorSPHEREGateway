@@ -10,13 +10,16 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
+#include <memory>
 #include <thread>
 
+#include "dbinterface/dbmanager.hpp"
 #include "spdlog/spdlog.h"
 
 #include "config.h"
 #include "dbinterface/dbinterface_mongodb.hpp"
-#include "mqtt_logic.hpp"
+#include "mqtt_logic/data_callback.hpp"
+#include "mqtt_logic/operation_callback.hpp"
 #include "parseconfig.hpp"
 #include "utils.hpp"
 
@@ -74,15 +77,21 @@ int main(int argc, char *argv[]) {
     cfg.parse();
 
     // Initialize Database connections
-    std::shared_ptr<db::dbinterface> db;
-    mongocxx::instance instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
+    // TODO: Maybe move initialization inside dbmanager
+    std::unique_ptr<db::dbinterface> db;
+    mongocxx::instance
+        instance{};// HERE TO PREVENT IT GOING OUT OF SCOPE; Cause segfaults if placed anywhere else for some reason
     switch (cfg.get_db_type()) {
         case config::DB_TYPE_SQLITE:
             spdlog::error("SQLite is not supported anymore as a database");
             return EXIT_FAILURE;
             break;
         case config::DB_TYPE_MONGODB:
-            db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
+            db = std::make_unique<db::dbinterface_mongodb>(
+                cfg.get_mongodb_connstr(),
+                "sensorspheresensordata",
+                "measurements"
+            );
             break;
     }
 
@@ -90,6 +99,11 @@ int main(int argc, char *argv[]) {
         spdlog::error("Failed to initialize database");
         return EXIT_FAILURE;
     }
+
+    // Change internal logic to use unique_ptr instead and rest of the code to use dbmanager
+    db::dbmanager::set_dbinterface(std::move(db));
+    db::dbmanager *dbmanager = db::dbmanager::get_instance();
+    dbmanager->start();
 
     // Initialize MQTT connections
     mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
@@ -99,9 +113,10 @@ int main(int argc, char *argv[]) {
     conn_opts.set_password("coolrobot");
     conn_opts.set_clean_session(true);
     conn_opts.set_automatic_reconnect(true);
-    callback callback{async_client, conn_opts};
+    mqtt_logic::callback callback{async_client, conn_opts};
     async_client.set_callback(callback);
-    callback.setDBInterface(db);
+    // callback.setDBInterface(db); // SHOULD BE REMOVED IN THE FUTURE
+
     //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
         async_client.connect(conn_opts, nullptr, callback)->wait();
@@ -112,9 +127,8 @@ int main(int argc, char *argv[]) {
 
     // Initializes operations MQTT client
     mqtt::async_client operation_client(cfg.get_mosquitto_host(), OP_CLIENT_ID);
-    operation_callback op_callback{operation_client, conn_opts};
+    mqtt_logic::operation_callback op_callback{operation_client, conn_opts};
     operation_client.set_callback(op_callback);
-    op_callback.setDBInterface(db);
     try {
         operation_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
@@ -132,6 +146,7 @@ int main(int argc, char *argv[]) {
     }
     async_client.disconnect()->wait();
     operation_client.disconnect()->wait();
+    dbmanager->stop();
     spdlog::info("EXITING");
     return EXIT_SUCCESS;
 }

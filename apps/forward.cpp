@@ -8,7 +8,8 @@
  */
 
 #include "dbinterface/dbinterface.hpp"
-#include "mqtt/async_client.h"
+#include "dbinterface/dbinterface_mongodb.hpp"
+#include "mqtt_logic/forward_callback.hpp"
 #include "parseconfig.hpp"
 #include "spdlog/spdlog.h"
 #include "utils.hpp"
@@ -18,7 +19,7 @@
 #include <cstdlib>
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
-#include <mqtt_logic.hpp>
+#include <mqtt/async_client.h>
 #include <spdlog/common.h>
 #include <thread>
 #include <vector>
@@ -38,10 +39,19 @@ void sig_handler(int sig) {
     loop = false;
 }
 
-void forward_messages(mqtt::async_client &asyncClient, std::shared_ptr<db::dbinterface> db, std::vector<db::dbentry_t> &entries) {
+void forward_messages(
+    mqtt::async_client &asyncClient,
+    std::shared_ptr<db::dbinterface> db,
+    std::vector<db::dbentry_t> &entries
+) {
     for (auto &entry: entries) {
         if (!loop) break;
-        mqtt::message_ptr pubmsg = mqtt::make_message(utils::get_bridge_topic(entry.topic), entry.data, 1, false);
+        mqtt::message_ptr pubmsg = mqtt::make_message(
+            utils::get_bridge_topic(entry.topic),
+            entry.data,
+            1,
+            false
+        );
         spdlog::debug("client is connected {}", asyncClient.is_connected());
         try {
             asyncClient.publish(pubmsg)->wait();
@@ -100,7 +110,11 @@ int main(int argc, char *argv[]) {
             return EXIT_FAILURE;
             break;
         case config::DB_TYPE_MONGODB:
-            db = std::make_shared<db::dbinterface_mongodb>(cfg.get_mongodb_connstr(), "sensorspheresensordata", "measurements");
+            db = std::make_shared<db::dbinterface_mongodb>(
+                cfg.get_mongodb_connstr(),
+                "sensorspheresensordata",
+                "measurements"
+            );
             break;
     }
     db->init_db();
@@ -113,7 +127,7 @@ int main(int argc, char *argv[]) {
     connOpts.set_password("coolrobot");
     connOpts.set_automatic_reconnect(true);
     connOpts.set_clean_session(true);
-    forward_callback callback{asyncClient, connOpts, db, ctxt};
+    mqtt_logic::forward_callback callback{asyncClient, connOpts, db, ctxt};
     asyncClient.set_callback(callback);
     try {
         asyncClient.connect(connOpts, nullptr, callback)->wait();
@@ -126,7 +140,8 @@ int main(int argc, char *argv[]) {
     // Handle incoming entries
     int counter = 0;
     std::vector<db::dbentry_t> entries;
-    std::chrono::time_point<std::chrono::system_clock> delay_timepoint = std::chrono::system_clock::now();
+    std::chrono::time_point<std::chrono::system_clock> delay_timepoint =
+        std::chrono::system_clock::now();
     delay_timepoint += std::chrono::seconds(cfg.get_sync_interval());
     while (loop) {
         spdlog::debug("Starting Loop");
@@ -138,9 +153,7 @@ int main(int argc, char *argv[]) {
             }
             entries.clear();
             db->get_measurement_batch(entries, cfg.get_sync_batch_size(), true);
-            if (entries.empty()) {
-                break;
-            }
+            if (entries.empty()) { break; }
             forward_messages(asyncClient, db, entries);
             spdlog::debug("Batch received, handling now");
             entries.clear();
