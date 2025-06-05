@@ -97,7 +97,10 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::warn("not implemented yet!");
         }
     }
+
+    um->update_unit(dbmanager_->db.get(), unit_p);
 }
+
 
 void operation_callback::reconnect() {
     std::this_thread::sleep_for(std::chrono::milliseconds(2500));
@@ -116,4 +119,5 @@ void operation_callback::on_failure(const mqtt::token &tok) {
     }
     reconnect();
 }
+
 }// namespace ssphere::mqtt_logic
