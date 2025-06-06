@@ -84,17 +84,4 @@ std::vector<unit::unit> *unitmanager::get_all_units() {
     }
     return units;
 }
-
-std::vector<unit::unit> *unitmanager::get_all_active_units() {
-    std::vector<unit::unit> *units = new std::vector<unit::unit>();
-    for (auto &unit : _unit_map) {
-        auto now = std::chrono::system_clock::now();
-        if ((now - unit.second->last_seen) < std::chrono::minutes(5)) {
-            // unit was seen within the last 5 minutes
-            units->push_back(*unit.second);
-        }
-    }
-    return units;
-}
-
 }// namespace ssphere::unitmanager

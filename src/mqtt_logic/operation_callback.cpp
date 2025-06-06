@@ -10,6 +10,7 @@ void operation_callback::connected(const std::string &cause) {
     cli_.subscribe(HANDSHAKE_HELLO_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEAT_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(INTERFACE_REQUEST_STATUS_RESULT, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_LISTUNITS, QOS, nullptr, subListener_);
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
@@ -25,12 +26,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     std::vector<std::string> sub_topics = utils::split(topic, '/');
 
     unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
-    // FIXME: NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
-    std::string mac = sub_topics[1];
-
-    spdlog::debug("mac: {}", mac);
-    unit::unit *unit_p = um->get_unit(mac);
-    if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
 
     // Workflow:
     // 1. Get unit from unitmanager (see above)
@@ -40,7 +35,17 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
 
     // Messages from Unit
     if (sub_topics[0] == "op") {
+        // FIXME: NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
+        std::string mac = sub_topics[1];
+
+        spdlog::debug("mac: {}", mac);
+        unit::unit *unit_p = um->get_unit(mac);
+        if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
+        // NEEDED? >
+        unit_p->last_seen = std::chrono::system_clock::now();
+
         if (topic.find("/handshake/hello") != std::string::npos) {
+            spdlog::info("command: /handshake/hello received");
             // Create outgoing MQTT handshake hello message with passthrough of config payload
             mqtt::message_ptr handshake_hello_message_pointer =
                 mqtt::make_message(INTERFACE_REQUEST_STATUS, payload);
@@ -53,7 +58,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
                 payload.c_str()
             );
             cli_.publish(handshake_hello_message_pointer);
-            spdlog::info("command: /handshake/hello received");
         } else if (topic.find("/heartbeat") != std::string::npos) {
             spdlog::info("command: heartbeat received");
         } else if (topic.find("/validateConfigurationResult") !=
@@ -64,7 +68,8 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         assert(dbmanager_ != nullptr);
         assert(unit_p != nullptr);
         um->update_unit(dbmanager_, unit_p);
-        // Messages from Portal
+
+    // Messages from Portal
     } else if (sub_topics[0] == "interface") {
         if (topic.find("/handshake/requestStatusResult") != std::string::npos) {
             spdlog::info("command: /handshake/requestStatusResult");
@@ -85,7 +90,11 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             cli_.publish(handshake_hello_message_pointer);
         } else if (topic.find("/listUnits") != std::string::npos) {
             spdlog::info("command: interface/listUnits");
-            spdlog::warn("not implemented yet!");
+            spdlog::debug("listUnits received: {}", payload);
+            // Create outgoing MQTT list units result message
+            mqtt::message_ptr list_units_result_message_pointer = make_list_units_result(um);
+            // Send list units result mqtt message
+            cli_.publish(list_units_result_message_pointer);
         } else if (topic.find("/validateConfiguration") != std::string::npos) {
             spdlog::info("command: /validateConfiguration");
             spdlog::warn("not implemented yet!");
@@ -97,8 +106,8 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::warn("not implemented yet!");
         }
     }
-
-    um->update_unit(dbmanager_, unit_p);
+    // PROBABLY NOT NEEDED, BC DOUBLE >
+    // um->update_unit(dbmanager_, unit_p);
 }
 
 

@@ -9,6 +9,7 @@
 #include <utils.hpp>
 
 #include "dbinterface/dbmanager.hpp"
+#include "unitmanager.hpp"
 #include <mqtt/client.h>
 
 using namespace ssphere;
@@ -41,6 +42,9 @@ class action_listener : public virtual mqtt::iaction_listener {
 public:
     action_listener(const std::string &name) : name_(name) {}
 };
+
+
+mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um);
 
 
 #endif// MOSQUITTO_HPP
