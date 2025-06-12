@@ -26,6 +26,8 @@ const std::string INTERFACE_REQUEST_STATUS{"interface/handshake/requestStatus"};
 const std::string INTERFACE_REQUEST_STATUS_RESULT{
     "interface/handshake/requestStatusResult"
 };
+const std::string INTERFACE_STARTBATCH{"interface/startBatch"};
+
 const int QOS = 0;
 const std::string batch_key = "batch";
 

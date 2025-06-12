@@ -10,6 +10,7 @@ void operation_callback::connected(const std::string &cause) {
     cli_.subscribe(HANDSHAKE_HELLO_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEAT_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(INTERFACE_REQUEST_STATUS_RESULT, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_STARTBATCH, QOS, nullptr, subListener_);
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
