@@ -90,8 +90,11 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             spdlog::info("command: /validateConfiguration");
             spdlog::warn("not implemented yet!");
         } else if (topic.find("/startBatch") != std::string::npos) {
-            spdlog::info("command: /interface/startBatch");
-            spdlog::warn("not implemented yet!");
+            spdlog::info(
+                "command: /interface/startBatch, sending start command to units"
+            );
+            json units_json = json::parse(payload);
+            spdlog::info(units_json["units"].dump());
         } else if (topic.find("/stopBatch") != std::string::npos) {
             spdlog::info("command: /interface/stopBatch");
             spdlog::warn("not implemented yet!");
