@@ -35,6 +35,9 @@ mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um) {
         spdlog::debug("last_seen: {}", unit.last_seen.time_since_epoch().count());
         json unit_json;
         unit_json["mac"] = unit.mac;
+        // unit_json["firmware"] = unit.firmware;
+        // unit_json["battery"] = unit.battery;
+
         // Need change (chatgpt for now)->
         std::time_t last_seen_time_t = std::chrono::system_clock::to_time_t(unit.last_seen);
         std::stringstream ss;

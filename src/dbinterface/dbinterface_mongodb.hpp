@@ -98,7 +98,7 @@ public:
 
     void update_last_seen(const std::string &mac) override;
 
-    void update_config(const std::string &mac) override;
+    void update_firmware(const std::string &mac) override;
 
     void update_session(const std::string &mac) override;
 

@@ -83,7 +83,7 @@ public:
 
     virtual void update_last_seen(const std::string &mac) = 0;
 
-    virtual void update_config(const std::string &mac) = 0;
+    virtual void update_firmware(const std::string &mac) = 0;
 
     virtual void update_session(const std::string &mac) = 0;
 

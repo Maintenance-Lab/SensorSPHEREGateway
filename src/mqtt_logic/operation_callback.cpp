@@ -90,7 +90,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             cli_.publish(handshake_hello_message_pointer);
         } else if (topic.find("/listUnits") != std::string::npos) {
             spdlog::info("command: interface/listUnits");
-            spdlog::debug("listUnits received: {}", payload);
             // Create outgoing MQTT list units result message
             mqtt::message_ptr list_units_result_message_pointer = make_list_units_result(um);
             // Send list units result mqtt message
