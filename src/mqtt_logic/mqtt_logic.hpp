@@ -16,8 +16,8 @@ using namespace ssphere;
 const std::string DATA_SINGLE_TOPIC{"data/+/msg"};
 const std::string DATA_BATCH_TOPIC{"data/+/sendBatch"};
 const std::string HANDSHAKE_HELLO_TOPIC{"op/+/handshake/hello"};
-const std::string HANDSHAKE_ACK_TOPIC{"/handshake/ack"};
 const std::string HEARTBEAT_TOPIC{"op/+/heartbeat"};
+const std::string VALIDATE_CONFIG_RESULT{"op/+/validateConfigurationResult"};
 
 // NOTE: These constants are all separately defined, becausesome are subscribed on, and some are published on
 const std::string INTERFACE_LISTUNITS{"interface/listUnits"};
@@ -25,6 +25,12 @@ const std::string INTERFACE_LISTUNITS_RESULT{"interface/listUnitsResult"};
 const std::string INTERFACE_REQUEST_STATUS{"interface/handshake/requestStatus"};
 const std::string INTERFACE_REQUEST_STATUS_RESULT{
     "interface/handshake/requestStatusResult"
+};
+const std::string INTERFACE_VALIDATE_CONFIGURATION{
+    "interface/validateConfiguration"
+};
+const std::string INTERFACE_VALIDATE_CONFIGURATION_RESULT{
+    "interface/validateConfigurationResult"
 };
 const int QOS = 0;
 const std::string batch_key = "batch";
@@ -41,6 +47,11 @@ class action_listener : public virtual mqtt::iaction_listener {
 public:
     action_listener(const std::string &name) : name_(name) {}
 };
+
+mqtt::message_ptr make_message_to_unit(
+        std::string suffix_topic,
+        std::string in_payload
+);
 
 
 #endif// MOSQUITTO_HPP
