@@ -2,6 +2,7 @@
 #include "mqtt_logic.hpp"
 #include "spdlog/spdlog.h"
 #include "unitmanager.hpp"
+#include "utils.hpp"
 
 namespace ssphere::mqtt_logic {
 
@@ -96,13 +97,17 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             );
             json units_json = json::parse(payload);
             spdlog::info(units_json["units"].dump());
+            std::vector units_list =
+                units_json["units"].template get<std::vector<std::string>>();
+            spdlog::info(
+                "units: {}",
+                ssphere::utils::vec_to_string(units_list)
+            );
         } else if (topic.find("/stopBatch") != std::string::npos) {
             spdlog::info("command: /interface/stopBatch");
             spdlog::warn("not implemented yet!");
         }
     }
-
-    um->update_unit(dbmanager_, unit_p);
 }
 
 
