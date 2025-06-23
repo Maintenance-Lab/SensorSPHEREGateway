@@ -3,6 +3,7 @@
 #include "spdlog/spdlog.h"
 #include "unitmanager.hpp"
 #include "utils.hpp"
+#include <mqtt/message.h>
 
 namespace ssphere::mqtt_logic {
 
@@ -103,6 +104,11 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
                 "units: {}",
                 ssphere::utils::vec_to_string(units_list)
             );
+            for (auto mac: units_list) {
+                std::string topic = "op/" + mac + "/start";
+                mqtt::message_ptr msg = mqtt::make_message(topic, "OK");
+                cli_.publish(msg);
+            }
         } else if (topic.find("/stopBatch") != std::string::npos) {
             spdlog::info("command: /interface/stopBatch");
             spdlog::warn("not implemented yet!");
