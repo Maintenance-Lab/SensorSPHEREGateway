@@ -67,8 +67,10 @@ void unitmanager::update_unit(
     db::dbmanager* db,
     unit::unit *unit
 ) {
+    // Needed? ->
     spdlog::debug("Creating unit if not exists unit {}", unit->mac);
     create_unit(db, unit);
+    // <-
     spdlog::debug("Updating unit {}", unit->mac);
     update_battery(db, unit, unit->battery);
     // update_config(db, unit);

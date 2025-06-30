@@ -8,9 +8,12 @@
 #include "nlohmann/json.hpp"
 #include "unitmanager.hpp"
 #include "utils.hpp"
+#include "mqtt_logic/operation_callback.hpp"
+
 
 using namespace ssphere;
 using json = nlohmann::json;
+namespace ssphere::mqtt_logic {
 
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
     spdlog::info("{} failure", name_);
@@ -20,4 +23,30 @@ void action_listener::on_success(const mqtt::token &asyncActionToken) {
     spdlog::info("{} success", name_);
     auto top = asyncActionToken.get_topics();
     if (top && !top->empty()) spdlog::info("\ttoken topic: '{}'", (*top)[0]);
+}
+
+void send_batch_to_units(std::string in_payload, mqtt::async_client &cli_, std::string topic_suffix) {
+    json new_payload = {{"action", topic_suffix}};
+        std::string string_new_payload = new_payload.dump();
+    json units_json = json::parse(in_payload);
+    spdlog::info(units_json["units"].dump());
+    std::vector units_list =
+        units_json["units"].template get<std::vector<std::string>>();
+    spdlog::info(
+        "units: {}",
+        ssphere::utils::vec_to_string(units_list)
+    );
+    
+    for (auto mac: units_list) {
+        std::string parsed_topic = "op/" + mac + topic_suffix;
+        mqtt::message_ptr mqtt_message_pointer = mqtt::make_message(parsed_topic, string_new_payload);
+
+        spdlog::debug("Sending message to unit on topic: {}", 
+            parsed_topic.c_str());
+        spdlog::debug("Sending message to unit with payload: {}",
+            string_new_payload.c_str());
+
+        cli_.publish(mqtt_message_pointer);
+    }
+}
 }
