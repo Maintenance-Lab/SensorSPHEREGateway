@@ -38,6 +38,21 @@ std::string get_bridge_topic(const std::string &baseTopic);
 
 std::vector<std::string> split(const std::string &str, char delimiter);
 
+template<typename T>
+std::string vec_to_string(std::vector<T> items) {
+    if (items.size() == 0) { return "[]"; }
+
+    std::string ret = "[ ";
+    for (uint32_t i = 0; i < items.size() - 1; i++) {
+        ret += items[i];
+        ret += ", ";
+    }
+    ret += items[items.size() - 1];
+
+    ret += "]";
+    return ret;
+}
+
 }// namespace ssphere::utils
 
 #endif//UTILS_HPP

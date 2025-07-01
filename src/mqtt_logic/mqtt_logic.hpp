@@ -9,9 +9,12 @@
 #include <utils.hpp>
 
 #include "dbinterface/dbmanager.hpp"
+#include "unitmanager.hpp"
 #include <mqtt/client.h>
 
 using namespace ssphere;
+namespace ssphere::mqtt_logic {
+
 namespace ssphere::mqtt_logic {
 
 const std::string DATA_SINGLE_TOPIC{"data/+/msg"};
@@ -33,6 +36,8 @@ const std::string INTERFACE_VALIDATE_CONFIGURATION{
 const std::string INTERFACE_VALIDATE_CONFIGURATION_RESULT{
     "interface/validateConfigurationResult"
 };
+const std::string INTERFACE_START_BATCH{"interface/startBatch"};
+const std::string INTERFACE_STOP_BATCH{"interface/stopBatch"};
 const int QOS = 0;
 const std::string batch_key = "batch";
 
@@ -49,10 +54,10 @@ public:
     action_listener(const std::string &name) : name_(name) {}
 };
 
+void send_batch_to_units(std::string in_payload, mqtt::async_client &cli_, std::string topic_suffix);
 mqtt::message_ptr make_message_to_unit(
         std::string suffix_topic,
         std::string in_payload
 );
-
 }
 #endif// MOSQUITTO_HPP

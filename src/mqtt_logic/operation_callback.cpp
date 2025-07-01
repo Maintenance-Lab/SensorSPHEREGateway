@@ -2,6 +2,8 @@
 #include "mqtt_logic.hpp"
 #include "spdlog/spdlog.h"
 #include "unitmanager.hpp"
+#include "utils.hpp"
+#include <mqtt/message.h>
 
 namespace ssphere::mqtt_logic {
 
@@ -10,8 +12,11 @@ void operation_callback::connected(const std::string &cause) {
     cli_.subscribe(HANDSHAKE_HELLO_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEAT_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(INTERFACE_REQUEST_STATUS_RESULT, QOS, nullptr, subListener_);
+  
     cli_.subscribe(INTERFACE_VALIDATE_CONFIGURATION, QOS, nullptr, subListener_);
     cli_.subscribe(VALIDATE_CONFIG_RESULT, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_START_BATCH, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_STOP_BATCH, QOS, nullptr, subListener_);
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
@@ -27,12 +32,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     std::vector<std::string> sub_topics = utils::split(topic, '/');
 
     unitmanager::unitmanager *um = unitmanager::unitmanager::get_instance();
-    // FIXME: NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
-    std::string mac = sub_topics[1];
-
-    spdlog::debug("mac: {}", mac);
-    unit::unit *unit_p = um->get_unit(mac);
-    if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
 
     // Workflow:
     // 1. Get unit from unitmanager (see above)
@@ -42,6 +41,13 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
 
     // Messages from Unit
     if (sub_topics[0] == "op") {
+        std::string mac = sub_topics[1];
+
+        spdlog::debug("mac: {}", mac);
+        unit::unit *unit_p = um->get_unit(mac);
+        if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
+
+
         if (topic.find("/handshake/hello") != std::string::npos) {
             // Create outgoing MQTT handshake hello message with passthrough of config payload
             mqtt::message_ptr handshake_hello_message_pointer =
@@ -89,14 +95,12 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             cli_.publish(validate_config_message_pointer);
         } else if (topic.find("/startBatch") != std::string::npos) {
             spdlog::info("command: /interface/startBatch");
-            spdlog::warn("not implemented yet!");
+            send_batch_to_units(payload, cli_, "/start");
         } else if (topic.find("/stopBatch") != std::string::npos) {
             spdlog::info("command: /interface/stopBatch");
-            spdlog::warn("not implemented yet!");
+            send_batch_to_units(payload, cli_, "/stop");
         }
     }
-
-    um->update_unit(dbmanager_, unit_p);
 }
 
 
