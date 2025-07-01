@@ -13,6 +13,7 @@
 using namespace ssphere;
 using json = nlohmann::json;
 
+namespace ssphere::mqtt_logic {
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
     spdlog::info("{} failure", name_);
 }
@@ -22,8 +23,6 @@ void action_listener::on_success(const mqtt::token &asyncActionToken) {
     auto top = asyncActionToken.get_topics();
     if (top && !top->empty()) spdlog::info("\ttoken topic: '{}'", (*top)[0]);
 }
-
-using namespace ssphere::mqtt_logic;
 
 mqtt::message_ptr make_message_to_unit(
     std::string suffix_topic,
@@ -42,4 +41,5 @@ mqtt::message_ptr make_message_to_unit(
     spdlog::debug("Sending message to unit with payload: {}",
         in_payload.c_str());
     return mqtt_message_pointer;
+}
 }

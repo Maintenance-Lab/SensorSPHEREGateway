@@ -12,6 +12,7 @@
 #include <mqtt/client.h>
 
 using namespace ssphere;
+namespace ssphere::mqtt_logic {
 
 const std::string DATA_SINGLE_TOPIC{"data/+/msg"};
 const std::string DATA_BATCH_TOPIC{"data/+/sendBatch"};
@@ -53,5 +54,5 @@ mqtt::message_ptr make_message_to_unit(
         std::string in_payload
 );
 
-
+}
 #endif// MOSQUITTO_HPP
