@@ -35,9 +35,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
 
     // Messages from Unit
     if (sub_topics[0] == "op") {
-        // FIXME: NEEDS TO BE CHANGED, NOT ALWAYS THE CASE(IF MESSAGE IS FROM PORTAL) >
         std::string mac = sub_topics[1];
-
         spdlog::debug("mac: {}", mac);
         unit::unit *unit_p = um->get_unit(mac);
         if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
