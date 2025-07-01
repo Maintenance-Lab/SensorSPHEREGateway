@@ -48,10 +48,9 @@ mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um) {
     out_payload_json["units"] = units;
 
     // Make new mqtt message
-    mqtt::message_ptr list_units_result_message_pointer = mqtt::make_message(INTERFACE_LISTUNITS_RESULT, "");
     std::string out_payload = out_payload_json.dump();
-    list_units_result_message_pointer->set_payload(out_payload);
-    list_units_result_message_pointer->set_qos(1);
+    mqtt::message_ptr list_units_result_message_pointer = mqtt::make_message(INTERFACE_LISTUNITS_RESULT, out_payload);
+    list_units_result_message_pointer->set_qos(2);
     spdlog::debug("Sending list units result to topic: {}", INTERFACE_LISTUNITS_RESULT.c_str());
     spdlog::debug("Sending list units result payload: {}", out_payload.c_str());
     return list_units_result_message_pointer;
