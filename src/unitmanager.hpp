@@ -52,8 +52,6 @@ public:
     void update_unit(db::dbmanager *db, unit::unit *unit);
 
     std::vector<unit::unit> *get_all_units();
-
-    std::vector<unit::unit> *get_all_active_units();
 };
 
 }// namespace ssphere::unitmanager
