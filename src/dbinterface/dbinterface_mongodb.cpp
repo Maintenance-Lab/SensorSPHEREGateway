@@ -212,8 +212,8 @@ void dbinterface_mongodb::update_last_seen(const std::string &mac) {
     spdlog::error("dbinterface_mongodb: update_last_seen not implemented yet");
 }
 
-void dbinterface_mongodb::update_firmware(const std::string &mac) {
-    spdlog::error("dbinterface_mongodb: update_firmware not implemented yet");
+void dbinterface_mongodb::update_config(const std::string &mac) {
+    spdlog::error("dbinterface_mongodb: update_config not implemented yet");
 }
 
 void dbinterface_mongodb::update_session(const std::string &mac) {

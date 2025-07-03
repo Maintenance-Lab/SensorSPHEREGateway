@@ -145,7 +145,8 @@ int main(int argc, char *argv[]) {
         v.wait(lm, [] { return !loop; });
     }
     async_client.disconnect()->wait();
-    operation_client.disconnect()->wait();
+    // NEEDED?>
+    // operation_client.disconnect()->wait();
     dbmanager->stop();
     spdlog::info("EXITING");
     return EXIT_SUCCESS;
