@@ -8,18 +8,13 @@
 
 namespace ssphere::utils {
 
-unique_process::unique_process(std::string name)
-    : semName_(name) {
-}
+unique_process::unique_process(std::string name) : semName_(name) {}
 
-unique_process::~unique_process() {
-    release();
-}
+unique_process::~unique_process() { release(); }
 
 bool unique_process::get() {
     sem_ = sem_open(semName_.c_str(), O_CREAT | O_EXCL);
-    if (sem_ == nullptr)
-        return false;
+    if (sem_ == nullptr) return false;
     else
         return true;
 }
@@ -57,5 +52,6 @@ std::vector<std::string> split(const std::string &str, char delimiter) {
 
     return parts;
 }
+
 
 }// namespace ssphere::utils

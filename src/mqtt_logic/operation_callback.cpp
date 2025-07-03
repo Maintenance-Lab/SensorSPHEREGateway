@@ -2,6 +2,8 @@
 #include "mqtt_logic.hpp"
 #include "spdlog/spdlog.h"
 #include "unitmanager.hpp"
+#include "utils.hpp"
+#include <mqtt/message.h>
 
 namespace ssphere::mqtt_logic {
 
@@ -9,8 +11,13 @@ void operation_callback::connected(const std::string &cause) {
     spdlog::info("Operations client connection success");
     cli_.subscribe(HANDSHAKE_HELLO_TOPIC, QOS, nullptr, subListener_);
     cli_.subscribe(HEARTBEAT_TOPIC, QOS, nullptr, subListener_);
+    cli_.subscribe(VALIDATE_CONFIG_RESULT, QOS, nullptr, subListener_);
+
     cli_.subscribe(INTERFACE_REQUEST_STATUS_RESULT, QOS, nullptr, subListener_);
     cli_.subscribe(INTERFACE_LISTUNITS, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_VALIDATE_CONFIGURATION, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_START_BATCH, QOS, nullptr, subListener_);
+    cli_.subscribe(INTERFACE_STOP_BATCH, QOS, nullptr, subListener_);
 }
 
 void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
@@ -39,8 +46,6 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         spdlog::debug("mac: {}", mac);
         unit::unit *unit_p = um->get_unit(mac);
         if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
-        // NEEDED? >
-        unit_p->last_seen = std::chrono::system_clock::now();
 
         if (topic.find("/handshake/hello") != std::string::npos) {
             spdlog::info("command: /handshake/hello received");
@@ -61,7 +66,11 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         } else if (topic.find("/validateConfigurationResult") !=
                    std::string::npos) {
             spdlog::info("command: validateConfigurationResult received");
-            spdlog::warn("not implemented yet!");
+            // Create outgoing MQTT handshake hello message with passthrough of config payload
+            mqtt::message_ptr config_result_message_pointer = mqtt::make_message(INTERFACE_VALIDATE_CONFIGURATION_RESULT, payload);
+            spdlog::debug("Sending validate config result to topic: {}", INTERFACE_VALIDATE_CONFIGURATION_RESULT.c_str());
+            spdlog::debug("Sending validate config result payload: {}", payload.c_str());
+            cli_.publish(config_result_message_pointer);
         }
         assert(dbmanager_ != nullptr);
         assert(unit_p != nullptr);
@@ -71,20 +80,9 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     } else if (sub_topics[0] == "interface") {
         if (topic.find("/handshake/requestStatusResult") != std::string::npos) {
             spdlog::info("command: /handshake/requestStatusResult");
-            // Create outgoing MQTT handshake hello ack message,
-            // with passthrough of status from the portal
-            json incomingJson = json::parse(payload);
-            std::string unit_id = incomingJson["mac"];
-            // Add unit MAC to Handshakeack topic
-            std::string parsed_handshake_ack_topic =
-                "op/" + unit_id + HANDSHAKE_ACK_TOPIC;
-            mqtt::message_ptr handshake_hello_message_pointer =
-                mqtt::make_message(parsed_handshake_ack_topic, payload);
-            spdlog::debug(
-                "Sending handshake ack to topic: {}",
-                parsed_handshake_ack_topic.c_str()
-            );
-            spdlog::debug("Sending handshake ack payload: {}", payload.c_str());
+            // Create outgoing MQTT handshake hello message with passthrough of config payload
+            mqtt::message_ptr handshake_hello_message_pointer = make_message_to_unit("/handshake/ack", payload);
+            spdlog::debug("Sending: /handshake/ack", payload.c_str());
             cli_.publish(handshake_hello_message_pointer);
         } else if (topic.find("/listUnits") != std::string::npos) {
             spdlog::info("command: interface/listUnits");
@@ -94,17 +92,18 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             cli_.publish(list_units_result_message_pointer);
         } else if (topic.find("/validateConfiguration") != std::string::npos) {
             spdlog::info("command: /validateConfiguration");
-            spdlog::warn("not implemented yet!");
+            // Create outgoing MQTT handshake hello message with passthrough of config payload
+            mqtt::message_ptr validate_config_message_pointer = make_message_to_unit("/validateConfiguration", payload);
+            spdlog::debug("Sending on: op/+/validateConfiguration", payload.c_str());
+            cli_.publish(validate_config_message_pointer);
         } else if (topic.find("/startBatch") != std::string::npos) {
             spdlog::info("command: /interface/startBatch");
-            spdlog::warn("not implemented yet!");
+            send_batch_to_units(payload, cli_, "/start");
         } else if (topic.find("/stopBatch") != std::string::npos) {
             spdlog::info("command: /interface/stopBatch");
-            spdlog::warn("not implemented yet!");
+            send_batch_to_units(payload, cli_, "/stop");
         }
     }
-    // PROBABLY NOT NEEDED, BC DOUBLE >
-    // um->update_unit(dbmanager_, unit_p);
 }
 
 
