@@ -58,5 +58,7 @@ mqtt::message_ptr make_message_to_unit(
         std::string suffix_topic,
         std::string in_payload
 );
+
+mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um);
 }
 #endif// MOSQUITTO_HPP

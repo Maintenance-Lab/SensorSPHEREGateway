@@ -67,4 +67,38 @@ mqtt::message_ptr make_message_to_unit(
         in_payload.c_str());
     return mqtt_message_pointer;
 }
+
+mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um) {
+    // Make json from incoming units
+    json out_payload_json;
+    json units = json::array();
+    std::vector<unit::unit> *units_p;
+    units_p = um->get_all_units();
+
+    // Parse units to outgoing json
+    for (const auto &unit : *units_p) {
+        spdlog::debug("unit: {}", unit.mac);
+        spdlog::debug("last_seen: {}", unit.last_seen.time_since_epoch().count());
+        json unit_json;
+        unit_json["mac"] = unit.mac;
+        // unit_json["firmware"] = unit.firmware;
+        // unit_json["battery"] = unit.battery;
+
+        // Need change (chatgpt for now)->
+        std::time_t last_seen_time_t = std::chrono::system_clock::to_time_t(unit.last_seen);
+        std::stringstream ss;
+        ss << std::put_time(std::gmtime(&last_seen_time_t), "%FT%TZ"); // ISO 8600 in UTC
+        unit_json["last_seen"] = ss.str();
+        units.push_back(unit_json);
+    }
+    out_payload_json["units"] = units;
+
+    // Make new mqtt message
+    std::string out_payload = out_payload_json.dump();
+    mqtt::message_ptr list_units_result_message_pointer = mqtt::make_message(INTERFACE_LISTUNITS_RESULT, out_payload);
+    list_units_result_message_pointer->set_qos(2);
+    spdlog::debug("Sending list units result to topic: {}", INTERFACE_LISTUNITS_RESULT.c_str());
+    spdlog::debug("Sending list units result payload: {}", out_payload.c_str());
+    return list_units_result_message_pointer;
+}
 }

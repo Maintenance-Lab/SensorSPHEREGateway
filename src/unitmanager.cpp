@@ -78,4 +78,12 @@ void unitmanager::update_unit(
     // update_session(db, unit);
 }
 
+std::vector<unit::unit> *unitmanager::get_all_units() {
+    std::vector<unit::unit> *units = new std::vector<unit::unit>();
+    for (auto &unit : _unit_map) {
+        // Add the unique unit pointer
+        units->push_back(*unit.second);
+    }
+    return units;
+}
 }// namespace ssphere::unitmanager
