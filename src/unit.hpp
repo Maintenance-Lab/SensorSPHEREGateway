@@ -23,7 +23,7 @@ class unit {
 public:
     std::string mac;
     uint32_t battery;
-    json config; 
+    json config;
     std::chrono::time_point<std::chrono::system_clock> last_seen;
 
     /**
