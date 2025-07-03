@@ -36,7 +36,7 @@ private:
 
     void update_last_seen(db::dbmanager *db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
 
-    void update_firmware(db::dbmanager *db, unit::unit *unit);
+    void update_config(db::dbmanager *db, unit::unit *unit);
 
     void update_session(db::dbmanager *db, unit::unit *unit);
 

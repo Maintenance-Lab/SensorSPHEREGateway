@@ -32,7 +32,7 @@ void unitmanager::update_last_seen(
     chrono::time_point<chrono::system_clock>
 ) {}
 
-void unitmanager::update_firmware(
+void unitmanager::update_config(
     db::dbmanager* db,
     unit::unit *unit
 ) {}
