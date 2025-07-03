@@ -14,7 +14,6 @@ using namespace ssphere;
 using json = nlohmann::json;
 namespace ssphere::mqtt_logic {
 
-namespace ssphere::mqtt_logic {
 void action_listener::on_failure(const mqtt::token &asyncActionToken) {
     spdlog::info("{} failure", name_);
 }
@@ -48,8 +47,9 @@ void send_batch_to_units(std::string in_payload, mqtt::async_client &cli_, std::
 
         cli_.publish(mqtt_message_pointer);
     }
+}
 
-  mqtt::message_ptr make_message_to_unit(
+mqtt::message_ptr make_message_to_unit(
     std::string suffix_topic,
     std::string in_payload) {
     // Create outgoing MQTT message to portal,

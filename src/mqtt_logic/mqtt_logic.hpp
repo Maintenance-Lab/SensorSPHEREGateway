@@ -15,8 +15,6 @@
 using namespace ssphere;
 namespace ssphere::mqtt_logic {
 
-namespace ssphere::mqtt_logic {
-
 const std::string DATA_SINGLE_TOPIC{"data/+/msg"};
 const std::string DATA_BATCH_TOPIC{"data/+/sendBatch"};
 const std::string HANDSHAKE_HELLO_TOPIC{"op/+/handshake/hello"};
@@ -55,6 +53,7 @@ public:
 };
 
 void send_batch_to_units(std::string in_payload, mqtt::async_client &cli_, std::string topic_suffix);
+
 mqtt::message_ptr make_message_to_unit(
         std::string suffix_topic,
         std::string in_payload
