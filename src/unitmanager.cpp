@@ -17,20 +17,15 @@ void unitmanager::create_unit(
     db->db->create_unit(unit->mac);
 }
 
-void unitmanager::update_battery(
+void unitmanager::update_unit_data(
     db::dbmanager* db,
     unit::unit *unit,
-    const uint32_t percentage
+    const uint32_t percentage,
+    const std::chrono::system_clock::time_point last_seen
 ) {
     unit->battery = percentage;
-    db->db->update_battery(unit->mac, percentage);
+    db->db->update_unit_data(unit->mac, percentage, last_seen);
 }
-
-void unitmanager::update_last_seen(
-    db::dbmanager* db,
-    unit::unit *unit,
-    chrono::time_point<chrono::system_clock>
-) {}
 
 void unitmanager::update_config(
     db::dbmanager* db,
@@ -67,14 +62,9 @@ void unitmanager::update_unit(
     db::dbmanager* db,
     unit::unit *unit
 ) {
-    // Needed? ->
-    spdlog::debug("Creating unit if not exists unit {}", unit->mac);
-    create_unit(db, unit);
-    // <-
     spdlog::debug("Updating unit {}", unit->mac);
-    update_battery(db, unit, unit->battery);
+    update_unit_data(db, unit, unit->battery, chrono::system_clock::now());
     // update_config(db, unit);
-    // update_last_seen(db, unit, chrono::system_clock::now());
     // update_session(db, unit);
 }
 

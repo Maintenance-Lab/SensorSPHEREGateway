@@ -10,6 +10,7 @@
 #include "dbinterface/dbinterface.hpp"
 #include "dbinterface/dbmanager.hpp"
 #include "unit.hpp"
+#include <chrono>
 #include <vector>
 
 namespace ssphere::unitmanager {
@@ -32,9 +33,7 @@ private:
     /**
 	 * @brief Update battery percentage in database
 	 */
-    void update_battery(db::dbmanager *db, unit::unit *unit, const uint32_t percentage);
-
-    void update_last_seen(db::dbmanager *db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
+    void update_unit_data(db::dbmanager *db, unit::unit *unit, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen);
 
     void update_config(db::dbmanager *db, unit::unit *unit);
 

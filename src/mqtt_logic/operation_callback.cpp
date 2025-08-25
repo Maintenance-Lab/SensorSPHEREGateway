@@ -45,6 +45,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         std::string mac = sub_topics[1];
         spdlog::debug("mac: {}", mac);
         unit::unit *unit_p = um->get_unit(mac);
+        // Create unit if it does not exist
         if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
 
         if (topic.find("/handshake/hello") != std::string::npos) {
@@ -74,6 +75,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         }
         assert(dbmanager_ != nullptr);
         assert(unit_p != nullptr);
+        // Update unit with new timestamp and battery percentage
         um->update_unit(dbmanager_, unit_p);
 
     // Messages from Portal

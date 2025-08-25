@@ -9,6 +9,7 @@
 
 #include "bsoncxx/stdx/optional.hpp"
 #include "dbinterface.hpp"
+#include <chrono>
 
 #include <mongocxx/client.hpp>
 #include <mongocxx/instance.hpp>
@@ -53,11 +54,12 @@ private:
         collection &collection,
         options::update &opts,
         const std::string &key,
+        const std::string &field,
         const T value
     ) {
         auto update_result = collection.update_one(
             make_document(kvp("_id", key)),
-            make_document(kvp("$set", make_document(kvp("battery", value)))),
+            make_document(kvp("$set", make_document(kvp(field, value)))),
             opts
         );
         return update_result;
@@ -93,10 +95,7 @@ public:
 
     void create_unit(const std::string &mac) override;
 
-    void
-    update_battery(const std::string &mac, const uint32_t percentage) override;
-
-    void update_last_seen(const std::string &mac) override;
+    void update_unit_data(const std::string &mac, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen) override;
 
     void update_config(const std::string &mac) override;
 

@@ -3,6 +3,7 @@
 #include "bsoncxx/builder/basic/document.hpp"
 #include "mongocxx/exception/exception-fwd.hpp"
 #include "spdlog/spdlog.h"
+#include <chrono>
 #include <cassert>
 
 
@@ -190,26 +191,25 @@ void dbinterface_mongodb::create_unit(const std::string &mac) {
     }
 }
 
-void dbinterface_mongodb::update_battery(
+void dbinterface_mongodb::update_unit_data(
     const std::string &mac,
-    const uint32_t percentage
+    const uint32_t percentage,
+    const std::chrono::system_clock::time_point last_seen
 ) {
     auto collection = database1.collection(unit_collection);
     try {
         mongocxx::options::update opts;
         opts.upsert(true);
+        bsoncxx::types::b_date bson_last_seen{last_seen};
         auto update_result =
-            update_one(collection, opts, "battery", (int) percentage);
+            update_one(collection, opts, mac, "battery", (int) percentage);
+            update_one(collection, opts, mac, "last_seen", bson_last_seen);
     } catch (const mongocxx::exception &e) {
         spdlog::error(
             "dbinterface_mongodb::update_battery | A Mongodb Error ocurred: {}",
             e.what()
         );
     }
-}
-
-void dbinterface_mongodb::update_last_seen(const std::string &mac) {
-    spdlog::error("dbinterface_mongodb: update_last_seen not implemented yet");
 }
 
 void dbinterface_mongodb::update_config(const std::string &mac) {
