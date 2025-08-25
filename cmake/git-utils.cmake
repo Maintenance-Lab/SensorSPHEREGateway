@@ -14,3 +14,16 @@ function(git_get_submodules)
 		)
 	endif()
 endfunction()
+
+function(git_get_branch branch_name)
+	if (GIT_EXECUTABLE)
+		execute_process(
+			COMMAND ${GIT_EXECUTABLE} branch --show-current
+			OUTPUT_VARIABLE GIT_BRANCH
+			OUTPUT_STRIP_TRAILING_WHITESPACE
+			ERROR_QUIET
+		)
+	endif()
+	set(${branch_name} ${GIT_BRANCH} PARENT_SCOPE)
+endfunction()
+
