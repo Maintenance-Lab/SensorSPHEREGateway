@@ -76,7 +76,8 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         assert(dbmanager_ != nullptr);
         assert(unit_p != nullptr);
         // Update unit with new timestamp and battery percentage
-        um->update_unit(dbmanager_, unit_p);
+        int battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
+        um->update_unit(dbmanager_, unit_p, battery_percentage);
 
     // Messages from Portal
     } else if (sub_topics[0] == "interface") {

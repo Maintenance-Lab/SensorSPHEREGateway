@@ -27,16 +27,6 @@ void unitmanager::update_unit_data(
     db->db->update_unit_data(unit->mac, percentage, last_seen);
 }
 
-void unitmanager::update_config(
-    db::dbmanager* db,
-    unit::unit *unit
-) {}
-
-void unitmanager::update_session(
-    db::dbmanager* db,
-    unit::unit *unit
-) {}
-
 unitmanager *unitmanager::get_instance() {
     if (_instance == nullptr) _instance = new unitmanager();
     return _instance;
@@ -60,10 +50,11 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
 
 void unitmanager::update_unit(
     db::dbmanager* db,
-    unit::unit *unit
+    unit::unit *unit,
+    const uint32_t battery_percentage
 ) {
     spdlog::debug("Updating unit {}", unit->mac);
-    update_unit_data(db, unit, unit->battery, chrono::system_clock::now());
+    update_unit_data(db, unit, battery_percentage, chrono::system_clock::now());
     // update_config(db, unit);
     // update_session(db, unit);
 }

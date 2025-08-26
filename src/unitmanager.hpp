@@ -48,7 +48,7 @@ public:
 
     unit::unit *add_unit(std::string &mac);
 
-    void update_unit(db::dbmanager *db, unit::unit *unit);
+    void update_unit(db::dbmanager *db, unit::unit *unit, const uint32_t battery_percentage);
 
     std::vector<unit::unit> *get_all_units();
 };
