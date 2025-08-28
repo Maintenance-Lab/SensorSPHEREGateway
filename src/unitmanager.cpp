@@ -21,10 +21,11 @@ void unitmanager::update_unit_data(
     db::dbmanager* db,
     unit::unit *unit,
     const uint32_t percentage,
-    const std::chrono::system_clock::time_point last_seen
+    const std::chrono::system_clock::time_point last_seen,
+    const std::string firmware
 ) {
     unit->battery = percentage;
-    db->db->update_unit_data(unit->mac, percentage, last_seen);
+    db->db->update_unit_data(unit->mac, percentage, last_seen, firmware);
 }
 
 unitmanager *unitmanager::get_instance() {
@@ -51,10 +52,11 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
 void unitmanager::update_unit(
     db::dbmanager* db,
     unit::unit *unit,
-    const uint32_t battery_percentage
+    const uint32_t battery_percentage,
+    const std::string firmware
 ) {
     spdlog::debug("Updating unit {}", unit->mac);
-    update_unit_data(db, unit, battery_percentage, chrono::system_clock::now());
+    update_unit_data(db, unit, battery_percentage, chrono::system_clock::now(), firmware);
     // update_config(db, unit);
     // update_session(db, unit);
 }

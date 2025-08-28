@@ -95,7 +95,7 @@ public:
 
     void create_unit(const std::string &mac) override;
 
-    void update_unit_data(const std::string &mac, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen) override;
+    void update_unit_data(const std::string &mac, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen, const std::string firmware) override;
 
     void update_config(const std::string &mac) override;
 

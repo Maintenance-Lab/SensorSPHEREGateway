@@ -76,8 +76,17 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         assert(dbmanager_ != nullptr);
         assert(unit_p != nullptr);
         // Update unit with new timestamp and battery percentage
-        int battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
-        um->update_unit(dbmanager_, unit_p, battery_percentage);
+        int battery_percentage;
+        std::string firmware;
+        try {
+            battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
+            firmware = payload.find("firmware") != std::string::npos ? json::parse(payload)["firmware"].get<std::string>() : "unknown";
+            spdlog::debug("Parsed battery percentage: {}", battery_percentage);
+            spdlog::debug("Parsed firmware: {}", firmware);
+        } catch (const json::exception &e) {
+            spdlog::error("JSON parsing error: {}", e.what());
+        }
+        um->update_unit(dbmanager_, unit_p, battery_percentage, firmware);
 
     // Messages from Portal
     } else if (sub_topics[0] == "interface") {

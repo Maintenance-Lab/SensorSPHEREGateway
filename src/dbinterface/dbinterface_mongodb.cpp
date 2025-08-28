@@ -178,6 +178,7 @@ void dbinterface_mongodb::create_unit(const std::string &mac) {
     auto collection = database1.collection(unit_collection);
     try {
         bsoncxx::types::b_date date(std::chrono::system_clock::now());
+        // "last_seen" not needed? -> already done in "update_unit_data"
         auto unit_doc = make_document(kvp("_id", mac), kvp("last_seen", date));
         auto result = collection.insert_one(unit_doc.view());
         assert(result);
@@ -194,7 +195,8 @@ void dbinterface_mongodb::create_unit(const std::string &mac) {
 void dbinterface_mongodb::update_unit_data(
     const std::string &mac,
     const uint32_t percentage,
-    const std::chrono::system_clock::time_point last_seen
+    const std::chrono::system_clock::time_point last_seen,
+    const std::string firmware
 ) {
     auto collection = database1.collection(unit_collection);
     try {
@@ -204,6 +206,7 @@ void dbinterface_mongodb::update_unit_data(
         auto update_result =
             update_one(collection, opts, mac, "battery", (int) percentage);
             update_one(collection, opts, mac, "last_seen", bson_last_seen);
+            update_one(collection, opts, mac, "firmware", firmware);
     } catch (const mongocxx::exception &e) {
         spdlog::error(
             "dbinterface_mongodb::update_battery | A Mongodb Error ocurred: {}",

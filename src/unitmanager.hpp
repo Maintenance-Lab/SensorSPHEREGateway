@@ -33,7 +33,7 @@ private:
     /**
 	 * @brief Update battery percentage in database
 	 */
-    void update_unit_data(db::dbmanager *db, unit::unit *unit, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen);
+    void update_unit_data(db::dbmanager *db, unit::unit *unit, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen, std::string firmware);
 
     void update_config(db::dbmanager *db, unit::unit *unit);
 
@@ -48,7 +48,7 @@ public:
 
     unit::unit *add_unit(std::string &mac);
 
-    void update_unit(db::dbmanager *db, unit::unit *unit, const uint32_t battery_percentage);
+    void update_unit(db::dbmanager *db, unit::unit *unit, const uint32_t battery_percentage, std::string firmware);
 
     std::vector<unit::unit> *get_all_units();
 };
