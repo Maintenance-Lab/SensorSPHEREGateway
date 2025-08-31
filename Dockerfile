@@ -24,6 +24,8 @@ COPY external external
 COPY src src
 COPY apps apps
 COPY test test
+COPY cmake cmake 
+COPY .git .git 
 
 # Compile the project
 RUN cmake -S . -B build-docker -DENABLE_TESTS=OFF -DENABLE_BENCHMARKS=OFF

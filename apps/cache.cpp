@@ -59,7 +59,8 @@ int main(int argc, char *argv[]) {
 
     spdlog::info("Version: {}", PROJECT_VER);
 
-    // Parse CLI arguments
+	spdlog::info("Branch: {}", GIT_BRANCH);
+	//    // Parse CLI arguments
     std::string cfg_filepath;
     if (argc == 1) {
         cfg_filepath = std::string{"/etc/sensorsphere/sensorsphere.conf"};
