@@ -2,8 +2,12 @@ services:
   cache:
     build: .
     depends_on:
-      - mongodb
-      - mosquitto
+      mongodb:
+        condition: service_healthy
+        restart: true
+      mosquitto:
+        condition: service_started
+        restart: true
     restart:
       always
     networks:
@@ -16,8 +20,12 @@ services:
   forward:
     build: .
     depends_on:
-      - mongodb
-      - mosquitto
+      mongodb:
+        condition: service_healthy
+        restart: true
+      mosquitto:
+        condition: service_healthy
+        restart: true
     restart:
       always
     networks:
@@ -51,6 +59,12 @@ services:
     volumes:
       - ./config/docker/mongod.conf:/etc/mongo/mongod.conf
       - ./db/mongodb/:/db/mongodb/
+    healthcheck:
+      test: [ "CMD-SHELL", "mongo", "--eval", "db.runCommand(\"ping\").ok", "localhost:27017/test", "--quiet", "1", "&&", "true" ]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
 #    command: ["mongod", "--repair", "--dbpath", "/db/data"]
 
 networks:
