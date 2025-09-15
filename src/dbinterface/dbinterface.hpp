@@ -81,9 +81,7 @@ public:
 
     virtual void update_unit_data(const std::string &mac, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen, const std::string firmware) = 0;
 
-    virtual void update_config(const std::string &mac) = 0;
-
-    virtual void update_session(const std::string &mac) = 0;
+    virtual std::tuple<std::chrono::time_point<std::chrono::system_clock>, int, std::string> get_unit_data(const std::string &mac) = 0;
 
     virtual void clear_measurements() = 0;
 

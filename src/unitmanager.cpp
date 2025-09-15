@@ -17,23 +17,12 @@ void unitmanager::create_unit(
     db->db->create_unit(unit->mac);
 }
 
-void unitmanager::update_unit_data(
-    db::dbmanager* db,
-    unit::unit *unit,
-    const uint32_t percentage,
-    const std::chrono::system_clock::time_point last_seen,
-    const std::string firmware
-) {
-    unit->battery = percentage;
-    db->db->update_unit_data(unit->mac, percentage, last_seen, firmware);
-}
-
 unitmanager *unitmanager::get_instance() {
     if (_instance == nullptr) _instance = new unitmanager();
     return _instance;
 }
 
-unit::unit *unitmanager::get_unit(std::string &mac) {
+unit::unit *unitmanager::get_unit_from_mapping(std::string &mac) {
     unit::unit *unit = _unit_map[mac].get();
     return unit;
 }
@@ -55,10 +44,21 @@ void unitmanager::update_unit(
     const uint32_t battery_percentage,
     const std::string firmware
 ) {
+    unit->battery = battery_percentage;
     spdlog::debug("Updating unit {}", unit->mac);
-    update_unit_data(db, unit, battery_percentage, chrono::system_clock::now(), firmware);
-    // update_config(db, unit);
-    // update_session(db, unit);
+    db->db->update_unit_data(unit->mac, battery_percentage, chrono::system_clock::now(), firmware);
+}
+
+unit::unit unitmanager::get_data(db::dbmanager* db, std::string &mac) {
+    unit::unit *unit = get_unit_from_mapping(mac);
+    if (unit != nullptr) {
+        spdlog::debug("unitmanager::get_unit_data | unit with mac {} found", mac);
+        db->db->get_unit_data(unit->mac);
+    } else {
+        spdlog::warn("unitmanager::get_unit_data | unit with mac {} not found", mac);
+        db->db->get_unit_data(mac);
+    }
+    return *unit;
 }
 
 std::vector<unit::unit> *unitmanager::get_all_units() {

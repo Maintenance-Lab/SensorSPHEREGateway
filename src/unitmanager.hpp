@@ -30,25 +30,21 @@ private:
 	 */
     void create_unit(db::dbmanager *db, unit::unit *unit);
 
-    /**
-	 * @brief Update battery percentage in database
-	 */
-    void update_unit_data(db::dbmanager *db, unit::unit *unit, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen, std::string firmware);
-
-    void update_config(db::dbmanager *db, unit::unit *unit);
-
-    void update_session(db::dbmanager *db, unit::unit *unit);
-
 public:
     ~unitmanager();
 
     static unitmanager *get_instance();
 
-    unit::unit *get_unit(std::string &mac);
+    unit::unit *get_unit_from_mapping(std::string &mac);
 
     unit::unit *add_unit(std::string &mac);
 
+    /**
+	 * @brief Update unit information in database
+	 */
     void update_unit(db::dbmanager *db, unit::unit *unit, const uint32_t battery_percentage, std::string firmware);
+
+    unit::unit get_data(db::dbmanager *db, std::string &mac);
 
     std::vector<unit::unit> *get_all_units();
 };

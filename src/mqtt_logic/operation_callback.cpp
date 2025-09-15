@@ -44,7 +44,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
     if (sub_topics[0] == "op") {
         std::string mac = sub_topics[1];
         spdlog::debug("mac: {}", mac);
-        unit::unit *unit_p = um->get_unit(mac);
+        unit::unit *unit_p = um->get_unit_from_mapping(mac);
         // Create unit if it does not exist
         if (unit_p == nullptr) { unit_p = um->add_unit(mac); }
 
@@ -66,34 +66,26 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
             assert(dbmanager_ != nullptr);
             assert(unit_p != nullptr);
             // Update unit with new timestamp and battery percentage
-            int battery_percentage;
-            std::string firmware;
             try {
-                battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
-                firmware = payload.find("firmware") != std::string::npos ? json::parse(payload)["firmware"].get<std::string>() : "unknown";
-                spdlog::debug("Parsed battery percentage: {}", battery_percentage);
-                spdlog::debug("Parsed firmware: {}", firmware);
+                int battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
+                std::string firmware = payload.find("firmware") != std::string::npos ? json::parse(payload)["firmware"].get<std::string>() : "unknown";
+                um->update_unit(dbmanager_, unit_p, battery_percentage, firmware);
             } catch (const json::exception &e) {
                 spdlog::error("JSON parsing error: {}", e.what());
             }
-            um->update_unit(dbmanager_, unit_p, battery_percentage, firmware);
         } else if (topic.find("/heartbeat") != std::string::npos) {
             spdlog::info("command: heartbeat received");
 
             assert(dbmanager_ != nullptr);
             assert(unit_p != nullptr);
             // Update unit with new timestamp and battery percentage
-            int battery_percentage;
-            std::string firmware;
             try {
-                battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
-                firmware = payload.find("firmware") != std::string::npos ? json::parse(payload)["firmware"].get<std::string>() : "unknown";
-                spdlog::debug("Parsed battery percentage: {}", battery_percentage);
-                spdlog::debug("Parsed firmware: {}", firmware);
+                int battery_percentage = payload.find("batteryLevel") != std::string::npos ? json::parse(payload)["batteryLevel"].get<int>() : -1;
+                std::string firmware = payload.find("firmware") != std::string::npos ? json::parse(payload)["firmware"].get<std::string>() : "unknown";
+                um->update_unit(dbmanager_, unit_p, battery_percentage, firmware);
             } catch (const json::exception &e) {
                 spdlog::error("JSON parsing error: {}", e.what());
             }
-            um->update_unit(dbmanager_, unit_p, battery_percentage, firmware);
         } else if (topic.find("/validateConfigurationResult") !=
                    std::string::npos) {
             spdlog::info("command: validateConfigurationResult received");
@@ -115,7 +107,7 @@ void operation_callback::message_arrived(mqtt::const_message_ptr msg) {
         } else if (topic.find("/listUnits") != std::string::npos) {
             spdlog::info("command: interface/listUnits");
             // Create outgoing MQTT list units result message
-            mqtt::message_ptr list_units_result_message_pointer = make_list_units_result(um);
+            mqtt::message_ptr list_units_result_message_pointer = make_list_units_result(dbmanager_, um);
             // Send list units result mqtt message
             cli_.publish(list_units_result_message_pointer);
         } else if (topic.find("/validateConfiguration") != std::string::npos) {

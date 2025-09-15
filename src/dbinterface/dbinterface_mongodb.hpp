@@ -33,6 +33,7 @@
 #include <mongocxx/client.hpp>
 #include <mongocxx/exception/exception.hpp>
 #include <string>
+#include <tuple>
 namespace ssphere::db {
 
 using namespace mongocxx::v_noabi;
@@ -97,9 +98,7 @@ public:
 
     void update_unit_data(const std::string &mac, const uint32_t percentage, const std::chrono::system_clock::time_point last_seen, const std::string firmware) override;
 
-    void update_config(const std::string &mac) override;
-
-    void update_session(const std::string &mac) override;
+    std::tuple<std::chrono::time_point<std::chrono::system_clock>, int, std::string> get_unit_data(const std::string &mac) override;
 
     void close() override;
 
