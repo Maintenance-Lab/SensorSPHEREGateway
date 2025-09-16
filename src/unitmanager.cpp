@@ -49,16 +49,16 @@ void unitmanager::update_unit(
     db->db->update_unit_data(unit->mac, battery_percentage, chrono::system_clock::now(), firmware);
 }
 
-unit::unit unitmanager::get_data(db::dbmanager* db, std::string &mac) {
+std::tuple<time_point<system_clock>, int, std::string> unitmanager::get_data(db::dbmanager* dbmanager_, std::string &mac) {
     unit::unit *unit = get_unit_from_mapping(mac);
     if (unit != nullptr) {
         spdlog::debug("unitmanager::get_unit_data | unit with mac {} found", mac);
-        db->db->get_unit_data(unit->mac);
+        auto [last_seen, battery, firmware] = dbmanager_->db->get_unit_data(mac);
+        return {last_seen, battery, firmware};
     } else {
         spdlog::warn("unitmanager::get_unit_data | unit with mac {} not found", mac);
-        db->db->get_unit_data(mac);
+        return {std::chrono::system_clock::time_point(), -1, "unknown"};
     }
-    return *unit;
 }
 
 std::vector<unit::unit> *unitmanager::get_all_units() {

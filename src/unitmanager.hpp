@@ -44,7 +44,7 @@ public:
 	 */
     void update_unit(db::dbmanager *db, unit::unit *unit, const uint32_t battery_percentage, std::string firmware);
 
-    unit::unit get_data(db::dbmanager *db, std::string &mac);
+    std::tuple<time_point<system_clock>, int, std::string> get_data(db::dbmanager *db, std::string &mac);
 
     std::vector<unit::unit> *get_all_units();
 };

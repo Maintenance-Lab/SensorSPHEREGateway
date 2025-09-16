@@ -81,10 +81,9 @@ mqtt::message_ptr make_list_units_result(db::dbmanager *dbmanager_, unitmanager:
     for (const auto &unit : *units_p) {
         // Query unit data from database
         std::string unit_mac = unit.mac;
-        
-        auto [last_seen, battery, firmware] = dbmanager_->db->get_unit_data(unit_mac);
-        // unit::unit unit_data = um->get_data(dbmanager_, unit_mac);
-        // unit::unit unit = get_data(*dbmanager_, &mac);
+
+        // [std::chrono::time_point<system_clock> last_seen, int battery, std::string firmware] = um->get_data(dbmanager_, unit_mac);
+        auto [last_seen, battery, firmware] = um->get_data(dbmanager_, unit_mac);
 
         spdlog::debug("batteryLevel: {}", battery);
         spdlog::debug("firmware: {}", firmware);
