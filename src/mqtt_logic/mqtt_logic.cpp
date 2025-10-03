@@ -92,7 +92,7 @@ mqtt::message_ptr make_list_units_result(db::dbmanager *dbmanager_, unitmanager:
         json unit_json;
         unit_json["mac"] = unit.mac;
         unit_json["firmware"] = firmware;
-        unit_json["battery"] = battery;
+        unit_json["batteryLevel"] = battery;
 
         // Convert the timepoint to time_since_epoch(can be nanoseconds on many platforms)
         // to milliseconds via duration_cast and lastly using .count (milliseconds) into a time_point.
