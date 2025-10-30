@@ -20,10 +20,6 @@ include_directories(
 		external/spdlog/include/
 )
 
-find_package(Git)
-include("cmake/git-utils.cmake")
-git_get_submodules()
-git_get_branch(GIT_BRANCH)
 # https://riptutorial.com/cmake/example/32603/using-cmake-to-define-the-version-number-for-cplusplus-usage
 # https://cmake.org/cmake/help/v3.12/command/configure_file.html#command:configure_file
 configure_file("config.h.in" "config.h")

@@ -10,10 +10,10 @@ pushd external || exit
 
 # Install paho.mqtt.cpp mqtt library
 pushd paho.mqtt.cpp || echo "Could not enter ~/paho.mqtt.cpp"
-# git checkout v1.3.x
-# git submodule update --init --recursive
-cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON || echo "PAHO.MQTT.CPP BUILD FAILED" || exit 1
-cmake --build build/ --target install -j || echo "COULD NOT INSTALL PAHO.MQTT.CPP " || exit 1
+git checkout v1.3.x
+git submodule update --init --recursive
+cmake -Bbuild -H. -DPAHO_BUILD_STATIC=ON -DPAHO_WITH_MQTT_C=ON
+cmake --build build/ --target install -j
 ldconfig
 popd || exit
 
