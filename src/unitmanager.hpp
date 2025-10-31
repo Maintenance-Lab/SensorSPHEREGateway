@@ -10,6 +10,7 @@
 #include "dbinterface/dbinterface.hpp"
 #include "dbinterface/dbmanager.hpp"
 #include "unit.hpp"
+#include <chrono>
 #include <vector>
 
 namespace ssphere::unitmanager {
@@ -29,27 +30,21 @@ private:
 	 */
     void create_unit(db::dbmanager *db, unit::unit *unit);
 
-    /**
-	 * @brief Update battery percentage in database
-	 */
-    void update_battery(db::dbmanager *db, unit::unit *unit, const uint32_t percentage);
-
-    void update_last_seen(db::dbmanager *db, unit::unit *unit, chrono::time_point<chrono::system_clock>);
-
-    void update_config(db::dbmanager *db, unit::unit *unit);
-
-    void update_session(db::dbmanager *db, unit::unit *unit);
-
 public:
     ~unitmanager();
 
     static unitmanager *get_instance();
 
-    unit::unit *get_unit(std::string &mac);
+    unit::unit *get_unit_from_mapping(std::string &mac);
 
     unit::unit *add_unit(std::string &mac);
 
-    void update_unit(db::dbmanager *db, unit::unit *unit);
+    /**
+	 * @brief Update unit information in database
+	 */
+    void update_unit(db::dbmanager *db, unit::unit *unit, const uint32_t battery_percentage, std::string firmware);
+
+    std::tuple<time_point<system_clock>, int, std::string> get_data(db::dbmanager *db, std::string &mac);
 
     std::vector<unit::unit> *get_all_units();
 };

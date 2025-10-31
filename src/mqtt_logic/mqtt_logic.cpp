@@ -10,6 +10,8 @@
 #include "utils.hpp"
 #include "mqtt_logic/operation_callback.hpp"
 
+#include "dbinterface/dbmanager.hpp"
+
 using namespace ssphere;
 using json = nlohmann::json;
 namespace ssphere::mqtt_logic {
@@ -68,7 +70,7 @@ mqtt::message_ptr make_message_to_unit(
     return mqtt_message_pointer;
 }
 
-mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um) {
+mqtt::message_ptr make_list_units_result(db::dbmanager *dbmanager_, unitmanager::unitmanager *um) {
     // Make json from incoming units
     json out_payload_json;
     json units = json::array();
@@ -77,18 +79,24 @@ mqtt::message_ptr make_list_units_result(unitmanager::unitmanager *um) {
 
     // Parse units to outgoing json
     for (const auto &unit : *units_p) {
-        spdlog::debug("unit: {}", unit.mac);
-        spdlog::debug("last_seen: {}", unit.last_seen.time_since_epoch().count());
+        // Query unit data from database
+        std::string unit_mac = unit.mac;
+
+        // [std::chrono::time_point<system_clock> last_seen, int battery, std::string firmware] = um->get_data(dbmanager_, unit_mac);
+        auto [last_seen, battery, firmware] = um->get_data(dbmanager_, unit_mac);
+
+        spdlog::debug("batteryLevel: {}", battery);
+        spdlog::debug("firmware: {}", firmware);
+        spdlog::debug("lastSeen: {}", std::chrono::duration_cast<std::chrono::milliseconds>(last_seen.time_since_epoch()).count());
+
         json unit_json;
         unit_json["mac"] = unit.mac;
-        // unit_json["firmware"] = unit.firmware;
-        // unit_json["battery"] = unit.battery;
+        unit_json["firmware"] = firmware;
+        unit_json["battery"] = battery;
 
-        // Need change (chatgpt for now)->
-        std::time_t last_seen_time_t = std::chrono::system_clock::to_time_t(unit.last_seen);
-        std::stringstream ss;
-        ss << std::put_time(std::gmtime(&last_seen_time_t), "%FT%TZ"); // ISO 8600 in UTC
-        unit_json["last_seen"] = ss.str();
+        // Convert the timepoint to time_since_epoch(can be nanoseconds on many platforms)
+        // to milliseconds via duration_cast and lastly using .count (milliseconds) into a time_point.
+        unit_json["lastSeen"] = std::chrono::duration_cast<std::chrono::milliseconds>(last_seen.time_since_epoch()).count();
         units.push_back(unit_json);
     }
     out_payload_json["units"] = units;

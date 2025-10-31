@@ -47,22 +47,6 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     // example topic: data/<mac>/sendBatch
     std::string &data_type = sub_topics[2];
     if (strcmp(data_type.c_str(), "sendBatch") == 0) {
-        // data is sent on data/<mac>/sendBatch
-
-        // Check if batch key exists
-        if (bool res = message.contains(batch_key); res == false) {
-            spdlog::error(
-                "message is sent on {}, but does not contain \"batch\" key",
-                topic
-            );
-            return;
-        }
-        if (bool res = message[batch_key].is_array(); res == false) {
-            spdlog::error(
-                "message contains \"batch\" key, but it is not an array"
-            );
-            return;
-        }
         spdlog::debug("batch: {}", message.dump());
         dbmanager_->add_batch_data(msg->get_topic(), message);
 

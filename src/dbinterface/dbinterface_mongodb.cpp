@@ -3,6 +3,7 @@
 #include "bsoncxx/builder/basic/document.hpp"
 #include "mongocxx/exception/exception-fwd.hpp"
 #include "spdlog/spdlog.h"
+#include <chrono>
 #include <cassert>
 
 
@@ -10,6 +11,7 @@ using bsoncxx::type;
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_document;
 using json = nlohmann::json;
+using namespace std::chrono;
 
 namespace ssphere::db {
 
@@ -55,7 +57,7 @@ void dbinterface_mongodb::add_data(
         document = bsoncxx::document::value(nullptr, 0, nullptr);
     try {
         auto data_document = bsoncxx::from_json(data);
-        bsoncxx::types::b_date date(std::chrono::system_clock::now());
+        bsoncxx::types::b_date date(system_clock::now());
         document = make_document(
             kvp("topic", topic),
             kvp("data", data_document),
@@ -84,14 +86,23 @@ void dbinterface_mongodb::add_batch_data(
     // https://mongocxx.org/api/mongocxx-4.0.0/topic-bsoncxx-examples-bson-documents.html
     try {
         bsoncxx::document::view doc{a, bson.size()};
-        auto batch_bson = doc[batch_key].get_array().value;
-        bsoncxx::types::b_date date(std::chrono::system_clock::now());
+        auto batch_bson = doc["data"].get_array().value;
+        // optional: read "mac" if needed
+        std::string mac;
+        auto mac_elem = doc["mac"];
+        if (mac_elem && mac_elem.type() == bsoncxx::type::k_utf8) {
+            mac = std::string(mac_elem.get_utf8().value); // convert string_view → string
+        }
+
+        bsoncxx::types::b_date date(system_clock::now());
         std::vector<bsoncxx::document::value> documents;
         for (auto &el: batch_bson) {
+            auto el_doc = el.get_document().value;
             documents.emplace_back(make_document(
                 kvp("topic", topic),
-                // TODO: Maybe insert the `&el` value instead of "data" key within it
-                kvp("data", el["data"].get_document().value),
+                kvp("mac", mac),
+                kvp("data", el_doc["measurements"].get_document().value),  // changed from "d"
+                kvp("sensorType", el_doc["sensorType"].get_utf8().value), // new key
                 kvp("synced", false),
                 kvp("timestamp", date)
             ));
@@ -176,7 +187,8 @@ void dbinterface_mongodb::create_unit(const std::string &mac) {
 	assert(!mac.empty());
     auto collection = database1.collection(unit_collection);
     try {
-        bsoncxx::types::b_date date(std::chrono::system_clock::now());
+        bsoncxx::types::b_date date(system_clock::now());
+        // "last_seen" not needed? -> already done in "update_unit_data"
         auto unit_doc = make_document(kvp("_id", mac), kvp("last_seen", date));
         auto result = collection.insert_one(unit_doc.view());
         assert(result);
@@ -190,34 +202,68 @@ void dbinterface_mongodb::create_unit(const std::string &mac) {
     }
 }
 
-void dbinterface_mongodb::update_battery(
+void dbinterface_mongodb::update_unit_data(
     const std::string &mac,
-    const uint32_t percentage
+    const uint32_t percentage,
+    const system_clock::time_point last_seen,
+    const std::string firmware
 ) {
     auto collection = database1.collection(unit_collection);
     try {
         mongocxx::options::update opts;
         opts.upsert(true);
+        bsoncxx::types::b_date bson_last_seen{last_seen};
         auto update_result =
-            update_one(collection, opts, "battery", (int) percentage);
+            update_one(collection, opts, mac, "battery", (int) percentage);
+            update_one(collection, opts, mac, "last_seen", bson_last_seen);
+            update_one(collection, opts, mac, "firmware", firmware);
     } catch (const mongocxx::exception &e) {
         spdlog::error(
-            "dbinterface_mongodb::update_battery | A Mongodb Error ocurred: {}",
+            "dbinterface_mongodb::update_unit_data | A Mongodb Error ocurred: {}",
             e.what()
         );
     }
 }
 
-void dbinterface_mongodb::update_last_seen(const std::string &mac) {
-    spdlog::error("dbinterface_mongodb: update_last_seen not implemented yet");
-}
+std::tuple<time_point<system_clock>, int, std::string> dbinterface_mongodb::get_unit_data(const std::string &mac) {
+    auto collection = database1.collection(unit_collection);
+    auto obj = collection.find_one(make_document(kvp("_id", mac)));
+    time_point<system_clock> last_seen_tp;
+    int battery_percentage = 0;
+    std::string firmware_out = "unknown";
+    try {
+        auto doc = obj.value().view();
+        bsoncxx::document::element last_seen = doc["last_seen"];
+        // std::chrono::time_point<std::chrono::system_clock> last_seen = doc["last_seen"];
+        bsoncxx::document::element battery = doc["battery"];
+        bsoncxx::document::element firmware_in = doc["firmware"];
+        if (last_seen && last_seen.type() == type::k_date) {
+            bsoncxx::types::b_date bson_last_seen = last_seen.get_date();
+            // Convert to chrono::time_point
+            milliseconds ms_since_epoch{ bson_last_seen.to_int64() };
+            last_seen_tp = time_point<system_clock>{ ms_since_epoch };
 
-void dbinterface_mongodb::update_config(const std::string &mac) {
-    spdlog::error("dbinterface_mongodb: update_config not implemented yet");
-}
+            // millis = last_seen.get_date().to_int64();
+            // spdlog::debug("last_seen (epoch ms): {}", millis);
+        }
+        if (battery && battery.type() == type::k_int32) {
+            battery_percentage = battery.get_int32().value;
+            spdlog::debug("battery: {}", battery_percentage);
+        }
+        if (firmware_in && firmware_in.type() == type::k_string) {
+            // std::string{firmware.get_string().value};
+            firmware_out = std::string{firmware_in.get_string().value};
+            spdlog::debug("firmware: {}", std::string{firmware_in.get_string().value});
+        }
+    } catch (const mongocxx::exception &e) {
+        spdlog::error(
+            "dbinterface_mongodb::get_unit_data | A Mongodb Error ocurred: {}",
+            e.what()
+        );
+    }
+    return std::make_tuple(last_seen_tp, battery_percentage, firmware_out);
+    // return std::make_tuple(millis, battery_percentage, std::string{firmware.get_string().value});
 
-void dbinterface_mongodb::update_session(const std::string &mac) {
-    spdlog::error("dbinterface_mongodb: update_session not implemented yet");
 }
 
 void dbinterface_mongodb::close() {}
