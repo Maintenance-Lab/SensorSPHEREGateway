@@ -86,14 +86,23 @@ void dbinterface_mongodb::add_batch_data(
     // https://mongocxx.org/api/mongocxx-4.0.0/topic-bsoncxx-examples-bson-documents.html
     try {
         bsoncxx::document::view doc{a, bson.size()};
-        auto batch_bson = doc[batch_key].get_array().value;
+        auto batch_bson = doc["data"].get_array().value;
+        // optional: read "mac" if needed
+        std::string mac;
+        auto mac_elem = doc["mac"];
+        if (mac_elem && mac_elem.type() == bsoncxx::type::k_utf8) {
+            mac = std::string(mac_elem.get_utf8().value); // convert string_view → string
+        }
+
         bsoncxx::types::b_date date(system_clock::now());
         std::vector<bsoncxx::document::value> documents;
         for (auto &el: batch_bson) {
+            auto el_doc = el.get_document().value;
             documents.emplace_back(make_document(
                 kvp("topic", topic),
-                // TODO: Maybe insert the `&el` value instead of "data" key within it
-                kvp("data", el["data"].get_document().value),
+                kvp("mac", mac),
+                kvp("data", el_doc["measurements"].get_document().value),  // changed from "d"
+                kvp("sensorType", el_doc["sensorType"].get_utf8().value), // new key
                 kvp("synced", false),
                 kvp("timestamp", date)
             ));

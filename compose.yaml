@@ -43,14 +43,14 @@ services:
   mongodb:
     restart: 
       always
-    image: mongo:4.0
+    image: mongo:4.4
     ports:
       - '27017:27017'
     networks:
       - help
     volumes:
       - ./config/docker/mongod.conf:/etc/mongo/mongod.conf
-      - ./db/mongodb/:/db/mongodb/
+      - ./db:/data/db
 #    command: ["mongod", "--repair", "--dbpath", "/db/data"]
 
 networks:
