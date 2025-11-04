@@ -63,25 +63,8 @@ class config {
 	 */
     std::string mosquitto_host;
 
-public:
-    explicit config(const std::string &config_filepath);
-
-    void parse();
-    DB_TYPE_E get_db_type() { return db_type; }
-    std::string get_cloud_host() {
-        if (cloud_host_opt.has_value())
-            return cloud_host_opt.value();
-        else
-            return "";
-    }
-
-    int get_sync_interval() { return sync_interval; };
-    int get_sync_batch_size() { return sync_batch_size; };
-    std::string get_mongodb_connstr() { return mongodb_conn_str; };
-    std::string get_mosquitto_host() { return mosquitto_host; };
-
     /**
-	 * @brief parse a single value
+	 * @brief parse a single value from the toml table
 	 */
     template<typename T>
     T parse(const toml::table &root, const std::string &path, T def) {
@@ -97,6 +80,30 @@ public:
         auto val = node->value<T>();
         return val ? *val : def;
     }
+
+public:
+    explicit config(const std::string &config_filepath);
+
+	/**
+	 * @brief Parse the config
+	 *
+	 * Get all of the possible values from the config file, and load them in.
+	 */
+    void parse();
+
+    DB_TYPE_E get_db_type() { return db_type; }
+    std::string get_cloud_host() {
+        if (cloud_host_opt.has_value())
+            return cloud_host_opt.value();
+        else
+            return "";
+    }
+
+    int get_sync_interval() { return sync_interval; };
+    int get_sync_batch_size() { return sync_batch_size; };
+    std::string get_mongodb_connstr() { return mongodb_conn_str; };
+    std::string get_mosquitto_host() { return mosquitto_host; };
+
 };
 }// namespace ssphere::config
 #endif
