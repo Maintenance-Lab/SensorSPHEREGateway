@@ -28,12 +28,39 @@ const int DEFAULT_BATCH_SIZE = 1000;
  * This class parses the config file according to the sensorsphere file format specification.
  */
 class config {
+	/**
+	 * @brief Filepath of the config file
+	 */
     const std::string config_filepath;
+
+	/**
+	 * @brief Database backend type (should always be mongodb)
+	 */
     DB_TYPE_E db_type = DEFAULT_DB;
+
+	/**
+	 * @brief Cloud host to which the data will be forwarded
+	 */
     std::optional<std::string> cloud_host_opt;
+
+	/**
+	 * @brief Interval at which the database is checked for new data
+	 */
     int sync_interval = DEFAULT_SYNC_INTERVAL;
+
+	/**
+	 * @brief How many values are read from the database
+	 */
     int sync_batch_size = DEFAULT_BATCH_SIZE;
+
+	/**
+	 * @brief Mongodb connection string
+	 */
     std::string mongodb_conn_str;
+
+	/**
+	 * @brief Mosquitto connection host
+	 */
     std::string mosquitto_host;
 
 public:
