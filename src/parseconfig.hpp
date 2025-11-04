@@ -21,6 +21,12 @@ const DB_TYPE_E DEFAULT_DB = DB_TYPE_MONGODB;
 const int DEFAULT_SYNC_INTERVAL = 10;
 const int DEFAULT_BATCH_SIZE = 1000;
 
+/**
+ * @brief Config options class
+ *
+ * This class contains all of the logic for parsing the config file, and its default values.
+ * This class parses the config file according to the sensorsphere file format specification.
+ */
 class config {
     const std::string config_filepath;
     DB_TYPE_E db_type = DEFAULT_DB;
