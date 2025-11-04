@@ -9,6 +9,12 @@
 
 namespace ssphere::db {
 
+/**
+ * @brief Database interface manager class for the database.
+ *
+ * This class should prevent race conditions regarding the database transacions.
+ * It puts every database command in a queue, which it executes in a separate thread.
+ */
 class dbmanager {
 
 public:
