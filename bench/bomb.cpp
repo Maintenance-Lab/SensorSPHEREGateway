@@ -76,14 +76,16 @@ private:
         json j;
         j["mac"] = mac_;
         j["data"]["sensor"] = "ENV3";
-        j["data"]["d"]["t"] = rand_int(1, 3000);
-        j["data"]["d"]["aX"] = rand_int(1, 4000);
-        j["data"]["d"]["aY"] = rand_int(1, 4000);
-        j["data"]["d"]["aZ"] = rand_int(1, 4000);
-        j["data"]["d"]["gX"] = rand_int(1, 4000);
-        j["data"]["d"]["gY"] = rand_int(1, 4000);
-        j["data"]["d"]["gZ"] = rand_int(1, 4000);
-        j["data"]["d"]["tmp"] = rand_int(1, 10000);
+        j["data"]["measurements"]["t"] = rand_int(1, 3000);
+        j["data"]["measurements"]["aX"] = rand_int(1, 4000);
+        j["data"]["measurements"]["aY"] = rand_int(1, 4000);
+        j["data"]["measurements"]["aZ"] = rand_int(1, 4000);
+        j["data"]["measurements"]["gX"] = rand_int(1, 4000);
+        j["data"]["measurements"]["gY"] = rand_int(1, 4000);
+        j["data"]["measurements"]["gZ"] = rand_int(1, 4000);
+        j["data"]["measurements"]["tmp"] = rand_int(1, 10000);
+        j["data"]["measurements"]["tmp"] = rand_int(1, 10000);
+        j["sensorType"] = "HELP";
         return j;
     }
 
