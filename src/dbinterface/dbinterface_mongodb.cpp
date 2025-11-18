@@ -103,7 +103,7 @@ void dbinterface_mongodb::add_batch_data(
             documents.emplace_back(make_document(
                 kvp("topic", topic),
                 kvp("mac", mac),
-                kvp("data", el_doc["measurements"].get_document().value),  // changed from "d"
+                kvp("data", el_doc["data"].get_document().value),  // changed from "d"
                 kvp("sensorType", el_doc["sensorType"].get_string().value), // new key
                 kvp("synced", false),
                 kvp("timestamp", date)
