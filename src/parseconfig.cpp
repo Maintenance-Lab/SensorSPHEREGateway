@@ -46,6 +46,10 @@ void config::parse() {
     // Get MQTT Config TABLE
     this->mosquitto_host = parse<std::string>(config, "mqtt.mosquitto_host", "localhost");
     spdlog::info("configuration | mosquitto host: {}", this->mosquitto_host);
+
+	// Get forward host
+	this->forward_host = parse<std::string>(config, "bridge.cloud_host", "");
+    spdlog::info("configuration | forward host: {}", this->forward_host);
 }
 
 }// namespace ssphere::config

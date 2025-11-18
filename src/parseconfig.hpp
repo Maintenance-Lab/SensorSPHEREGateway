@@ -63,6 +63,11 @@ class config {
 	 */
     std::string mosquitto_host;
 
+	/**
+	 * @brief Host for the forward app
+	 */
+	std::string forward_host;
+
     /**
 	 * @brief parse a single value from the toml table
 	 */
@@ -103,6 +108,7 @@ public:
     int get_sync_batch_size() { return sync_batch_size; };
     std::string get_mongodb_connstr() { return mongodb_conn_str; };
     std::string get_mosquitto_host() { return mosquitto_host; };
+	std::string get_forward_host() { return forward_host; }
 
 };
 }// namespace ssphere::config

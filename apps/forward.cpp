@@ -120,7 +120,7 @@ int main(int argc, char *argv[]) {
     db->init_db();
 
     // Initialize MQTT connections
-    mqtt::async_client asyncClient{cfg.get_mosquitto_host(), CLIENT_ID};
+    mqtt::async_client asyncClient{cfg.get_forward_host(), CLIENT_ID};
     mqtt::connect_options connOpts;
     connOpts.set_clean_session(true);
     connOpts.set_user_name("admin");
