@@ -86,12 +86,14 @@ void dbinterface_mongodb::add_batch_data(
     // https://mongocxx.org/api/mongocxx-4.0.0/topic-bsoncxx-examples-bson-documents.html
     try {
         bsoncxx::document::view doc{a, bson.size()};
-        auto batch_bson = doc["data"].get_array().value;
+        auto batch_bson = doc["batch"].get_array().value;
+
+		spdlog::debug("el: {}", bsoncxx::to_json(batch_bson));
         // optional: read "mac" if needed
         std::string mac;
         auto mac_elem = doc["mac"];
         if (mac_elem && mac_elem.type() == bsoncxx::type::k_utf8) {
-            mac = std::string(mac_elem.get_utf8().value); // convert string_view → string
+            mac = std::string(mac_elem.get_string().value); // convert string_view → string
         }
 
         bsoncxx::types::b_date date(system_clock::now());
@@ -102,12 +104,12 @@ void dbinterface_mongodb::add_batch_data(
                 kvp("topic", topic),
                 kvp("mac", mac),
                 kvp("data", el_doc["measurements"].get_document().value),  // changed from "d"
-                kvp("sensorType", el_doc["sensorType"].get_utf8().value), // new key
+                kvp("sensorType", el_doc["sensorType"].get_string().value), // new key
                 kvp("synced", false),
                 kvp("timestamp", date)
             ));
 
-            // spdlog::debug("el: {}", bsoncxx::to_json(document));
+            spdlog::debug("el: {}", bsoncxx::to_json(el_doc));
         }
         auto insert_result = collection.insert_many(documents);
         assert(insert_result);
