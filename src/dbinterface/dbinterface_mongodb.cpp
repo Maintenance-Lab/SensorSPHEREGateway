@@ -109,7 +109,7 @@ void dbinterface_mongodb::add_batch_data(
                 kvp("timestamp", date)
             ));
 
-            spdlog::debug("el: {}", bsoncxx::to_json(el_doc));
+            // spdlog::debug("el: {}", bsoncxx::to_json(el_doc));
         }
         auto insert_result = collection.insert_many(documents);
         assert(insert_result);
