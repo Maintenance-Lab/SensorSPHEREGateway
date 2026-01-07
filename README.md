@@ -1,17 +1,68 @@
-# SensorSPHEREGateway
+<a id="readme-top"></a>
 
-The SensorSPHEREGateway is part of the SensorSPHERE project.
-The SensorSPHERE is a project that automates data gathering, caching an synchronisation.  
-The SensorSPHERE consists of 3 main parts:
-* [SensorSPHERE Units](https://github.com/Maintenance-Lab/SensorSPHEREUnit)
-* SensorSPHERE Gateway
-* [SensorSPHERE Portal](https://github.com/Maintenance-Lab/SensorSPHEREPortal)
+<!-- Linkedin not yet implemented.
+ISsues and Contributors don't work as it can't find the repo -->
+<!-- [![Contributors][contributors-shield]][contributors-url]
+[![Open Issues][issues-shield]][issues-url]
+[![License][license-shield]][license-url] -->
+<!-- [![LinkedIn][linkedin-shield]][linkedin-url] -->
 
-The Gateway is the part of the SensorSPHERE that communicates with the SensorSPHEREUnits. 
-It gathers the sensor data from the Units, and caches it locally.
-When an internet connection is present, the data can be sent to a cloud database.
-The Gateway communicates with the Units, and tells them to start sending data.
-This way students can easily gather data for research purposes.
+<br />
+<div align="center">
+  <a>
+    <img src="images/icon.png" alt="Logo" width="180" height="180" style="border-radius: 50%" >
+  </a>
+
+  <h3 align="center">SensorSPHERE Gateway</h3>
+
+  <p align="center">
+    A gateway system that communicates with the SensorSPHEREPortal and SensorSPHEREUnits. 
+    <br /><br />
+    <a href="https://github.com/Maintenance-Lab/SensorSPHEREGateway/tree/development/docs">View Documentation</a>
+    &middot;
+    <a href="https://github.com/Maintenance-Lab/SensorSPHEREPortal">Reference SensorSPHERE Portal</a>
+    &middot;
+    <a href="https://github.com/Maintenance-Lab/SensorSPHEREUnit">Reference SensorSPHERE Unit</a>
+  </p>
+
+[![Cpp][Cpp]][Cpp-url] [![MQTT][MQTT]][MQTT-url] [![SQLite][SQLite]][SQLite-url] [![Mongodb][Mongodb]][Mongodb-url]
+</div>
+
+<details>
+  <summary>Table of Contents</summary>
+  <ul>
+    <li><a href="#about-the-gateway">About the Gateway</a></li>
+    <li><a href="#getting-started">Getting Started</a></li>
+    <ul>
+      <li><a href="#installation">Installation</a></li>
+      <li><a href="#running-with-docker">Running with Docker</a></li>
+      <li><a href="#running-on-the-system">Running on the system</a></li>
+      <li><a href="#running-the-software-without-external-network">Running the software without external network</a></li>
+    </ul>
+    <!-- <li><a href="#getting-familiar">Getting Familiar</a></li>
+    <ul>
+      <li><a href="#components">Components</a></li>
+      <li><a href="#database-structure">Database Structure</a></li>
+    </ul> -->
+    <li><a href="#technical-documentation">Technical documentation</a></li>
+    <li><a href="#future-features">Future Features</a></li>
+    <li><a href="#license">License</a></li>
+  </ul>
+</details>
+
+# About the Gateway
+The **SensorSPHERE Gateway** serves as the central management interface within the SensorSPHERE ecosystem. The Gateway is the part of the SensorSPHERE that communicates with the SensorSPHEREUnits. 
+
+It gathers the sensor data from the Units, and caches it locally. When an internet connection is present, the data can be sent to a cloud database. The Gateway communicates with the Units, and tells them to start sending data. This way students can easily gather data for research purposes.
+
+To get a better overview of the complete system and how the SensorSPHERE Gateway fits within that **please refer to our dedicated documentation page:** <a href="https://github.com/Maintenance-Lab/SensorSPHEREDocs"><strong>Explore the docs »</strong></a>
+
+_Note: The current structure and features reflect an ongoing development process, and some components may not yet represent the final implementation._
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+# Getting Started
+Follow these instructions to set up and run the SensorSPHERE Gateway on your local machine for development and testing purposes.
 
 ## Installation
 
@@ -30,7 +81,7 @@ If you already cloned the repository without `--recursive`, you need to initiali
 git submodule update --init --recursive
 ```
 
-### Running with Docker
+## Running with Docker
 
 For easy of use and development, a docker compose deployment was also created.
 As a prerequisite, Docker and docker compose need to be installed.
@@ -66,7 +117,7 @@ To stop:
 docker compose down
 ```
 
-### Running on the system
+## Running on the system
 
 Use apt (or another package manager) to install the necessary dependencies.
 ```bash
@@ -101,7 +152,7 @@ sudo apt-get update
 sudo apt-get install -y mongodb-org
 ```
 
-### Installing the project
+<!-- ### Installing the project
 
 To install and compile the project, run the following commands on the target machine:
 ```bash
@@ -129,10 +180,9 @@ To check the output logs:
 ```bash
 journalctl -u cache -f
 journalctl -u forward -f
-```
+``` -->
 
-### Running the software without external network
-
+## Running the software without external network
 The Sensorsphere Gateway can be made to run without an existing network.
 This means it can also be used by hosting a hostpot on the device the gateway is run on.
 To initialize the network, a [bash script](./scripts/hotspot.sh) exists.
@@ -146,6 +196,54 @@ chmod +x srcipts/hotspot.sh
 sudo ./scripts/hotspot.sh
 ```
 
-### Technical documentation
+# Technical documentation
 
 See the [docs](./docs) folder for technical details.
+
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+# Future Features
+
+See the [open issues](https://github.com/Maintenance-Lab/SensorSPHEREGateway/issues) for a full list of proposed features (and known issues).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+# License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+<!-- MARKDOWN LINKS & IMAGES -->
+<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+[Cpp]: https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white
+[Cpp-url]: https://cplusplus.com
+[SQLite]: https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white
+[SQLite-url]: https://www.sqlite.org/
+[MQTT]: https://img.shields.io/badge/MQTT-FF6C37?style=for-the-badge&logo=mqtt&logoColor=white
+[MQTT-url]: http://mqtt.org/
+[Mongodb]: https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white
+[Mongodb-url]: https://www.mongodb.com
+
+[contributors-shield]: https://img.shields.io/github/contributors/Maintenance-Lab/SensorSPHEREGateway.svg?style=for-the-badge
+[contributors-url]: https://github.com/Maintenance-Lab/SensorSPHEREGateway/graphs/contributors
+[issues-shield]: https://img.shields.io/github/issues/Maintenance-Lab/SensorSPHEREGateway/.svg?style=for-the-badge
+[issues-url]: https://github.com/Maintenance-Lab/SensorSPHEREGateway/issues
+[license-shield]: https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge
+[license-url]: https://github.com/Maintenance-Lab/SensorSPHEREGateway/blob/development/LICENSE
+
+
+
+
+<!-- ## Description
+This repository contains the **SensorSPHERE Gateway**, part of the broader **SensorSPHERE Project** — a system that automates data gathering, caching, and synchronization across distributed sensor environments.
+
+The SensorSPHERE is composed of three main components:
+* **[SensorSPHERE Units](https://github.com/Maintenance-Lab/SensorSPHEREUnit)** - Physical or virtual devices equipped with sensors that collect environmental or experimental data.
+* **[SensorSPHERE Gateway](https://github.com/Maintenance-Lab/SensorSPHEREGateway)** - Manages communication between the Units and the backend, handling data buffering and synchronization.
+* **SensorSPHERE Portal** - A web-based interface that allows users to create projects and sessions, configure devices, and remotely start data collection. -->
+
+
