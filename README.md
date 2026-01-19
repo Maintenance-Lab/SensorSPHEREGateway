@@ -25,7 +25,7 @@ ISsues and Contributors don't work as it can't find the repo -->
     <a href="https://github.com/Maintenance-Lab/SensorSPHEREUnit">Reference SensorSPHERE Unit</a>
   </p>
 
-[![Cpp][Cpp]][Cpp-url] [![MQTT][MQTT]][MQTT-url] [![SQLite][SQLite]][SQLite-url] [![Mongodb][Mongodb]][Mongodb-url]
+[![Cpp][Cpp]][Cpp-url] [![MQTT][MQTT]][MQTT-url] [![SQLite][SQLite]][SQLite-url] [![Mongodb][Mongodb]][Mongodb-url][![Bash][Bash]][Bash-url]
 </div>
 
 <details>
@@ -63,6 +63,9 @@ _Note: The current structure and features reflect an ongoing development process
 
 # Getting Started
 Follow these instructions to set up and run the SensorSPHERE Gateway on your local machine for development and testing purposes.
+
+## Dependencies
+The project was tested using a raspberry pi 5 8GB. The build in g++ compiler version 12.2.0 was used. During testing a WiFi adapter was used to host a more stable external network. Any adapter that supports Linux woud probably work, we specifically used [this adapter](https://www.brostrend.com/products/ac5l).
 
 ## Installation
 
@@ -227,6 +230,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 [MQTT-url]: http://mqtt.org/
 [Mongodb]: https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white
 [Mongodb-url]: https://www.mongodb.com
+[Bash]: https://img.shields.io/badge/Shell_Script-121011?style=for-the-badge&logo=gnu-bash&logoColor=white
+[Bash-url]: https://en.wikipedia.org/wiki/Bash_(Unix_shell)
 
 [contributors-shield]: https://img.shields.io/github/contributors/Maintenance-Lab/SensorSPHEREGateway.svg?style=for-the-badge
 [contributors-url]: https://github.com/Maintenance-Lab/SensorSPHEREGateway/graphs/contributors
