@@ -1,5 +1,6 @@
 #include "data_callback.hpp"
 
+#include "log_card.hpp"
 #include "mqtt_logic.hpp"
 
 namespace ssphere::mqtt_logic {
@@ -47,7 +48,11 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
     // example topic: data/<mac>/sendBatch
     std::string &data_type = sub_topics[2];
     if (strcmp(data_type.c_str(), "sendBatch") == 0) {
-        spdlog::debug("batch: {}", message.dump());
+        std::string mac = sub_topics[1];
+        int count = message.value("data", json::array()).size();
+        spdlog::info(log::card(
+            log::unit_to_gw(), "sendBatch",
+            mac + "  • " + std::to_string(count) + " measurements"));
         dbmanager_->add_batch_data(msg->get_topic(), message);
 
     } else if (strcmp(data_type.c_str(), "msg") == 0) {
@@ -55,7 +60,9 @@ void callback::message_arrived(mqtt::const_message_ptr msg) {
 
         // data contains data key
         if (int res = message.contains("data"); res == true) {
-            spdlog::debug("single msg: {}", message.dump());
+            std::string mac = sub_topics[1];
+            spdlog::info(log::card(
+                log::unit_to_gw(), "msg", mac + "  • single measurement"));
             dbmanager_->add_data(msg->get_topic(), msg->to_string());
         }
     } else {

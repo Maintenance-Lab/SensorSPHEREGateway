@@ -2,9 +2,11 @@
 
 #include <cstring>
 #include <exception>
+#include <memory>
 #include <spdlog/spdlog.h>
 #include <string>
 
+#include "log_card.hpp"
 #include "nlohmann/json.hpp"
 #include "unitmanager.hpp"
 #include "utils.hpp"
@@ -30,22 +32,17 @@ void send_batch_to_units(std::string in_payload, mqtt::async_client &cli_, std::
     json new_payload = {{"action", topic_suffix}};
         std::string string_new_payload = new_payload.dump();
     json units_json = json::parse(in_payload);
-    spdlog::info(units_json["units"].dump());
     std::vector units_list =
         units_json["units"].template get<std::vector<std::string>>();
-    spdlog::info(
-        "units: {}",
-        ssphere::utils::vec_to_string(units_list)
-    );
-    
+
+    std::string action =
+        topic_suffix == "/start" ? "start" : "stop";
     for (auto mac: units_list) {
         std::string parsed_topic = "op/" + mac + topic_suffix;
         mqtt::message_ptr mqtt_message_pointer = mqtt::make_message(parsed_topic, string_new_payload);
 
-        spdlog::debug("Sending message to unit on topic: {}", 
-            parsed_topic.c_str());
-        spdlog::debug("Sending message to unit with payload: {}",
-            string_new_payload.c_str());
+        spdlog::info(log::card(
+            log::gw_to_unit(), action, mac + "  • " + parsed_topic));
 
         cli_.publish(mqtt_message_pointer);
     }
@@ -63,10 +60,6 @@ mqtt::message_ptr make_message_to_unit(
     mqtt::message_ptr mqtt_message_pointer =
         mqtt::make_message(parsed_incoming_topic, in_payload);
 
-    spdlog::debug("Sending message to unit on topic: {}",
-        parsed_incoming_topic.c_str());
-    spdlog::debug("Sending message to unit with payload: {}",
-        in_payload.c_str());
     return mqtt_message_pointer;
 }
 

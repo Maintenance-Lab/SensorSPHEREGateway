@@ -1,6 +1,8 @@
 services:
   cache:
     build: .
+    environment:
+      - TZ=Europe/Amsterdam
     depends_on:
       - mongodb
       - mosquitto
@@ -15,6 +17,8 @@ services:
 
   forward:
     build: .
+    environment:
+      - TZ=Europe/Amsterdam
     depends_on:
       - mongodb
       - mosquitto
@@ -33,6 +37,8 @@ services:
     restart: 
       always
     image: eclipse-mosquitto
+    environment:
+      - TZ=Europe/Amsterdam
     ports:
       - '1883:1883'
     networks:
@@ -44,6 +50,8 @@ services:
     restart: 
       always
     image: mongo:4.4
+    environment:
+      - TZ=Europe/Amsterdam
     ports:
       - '27017:27017'
     networks:

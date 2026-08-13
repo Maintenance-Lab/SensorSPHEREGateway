@@ -9,6 +9,7 @@
 
 #include "dbinterface/dbinterface.hpp"
 #include "dbinterface/dbinterface_mongodb.hpp"
+#include "log_setup.hpp"
 #include "mqtt_logic/forward_callback.hpp"
 #include "parseconfig.hpp"
 #include "spdlog/spdlog.h"
@@ -75,9 +76,9 @@ int main(int argc, char *argv[]) {
     std::signal(SIGINT, sig_handler);
     std::signal(SIGTERM, sig_handler);
 
-    // Configure spdlog
+    // Configure spdlog: colored console with forced ANSI colors
     spdlog::set_level(spdlog::level::debug);
-    spdlog::set_pattern("[%H:%M:%S.%e] [%^%l%$] %v");
+    log::setup_console_logger();
 
     spdlog::info("Version: {}", PROJECT_VER);
 

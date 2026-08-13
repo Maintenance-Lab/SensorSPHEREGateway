@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 
-./build/apps/cache ./config/docker/sensorsphere.conf
+./build-docker/apps/cache ./config/docker/sensorsphere.conf
 
 

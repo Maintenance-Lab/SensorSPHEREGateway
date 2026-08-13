@@ -86,7 +86,12 @@ void dbinterface_mongodb::add_batch_data(
     // https://mongocxx.org/api/mongocxx-4.0.0/topic-bsoncxx-examples-bson-documents.html
     try {
         bsoncxx::document::view doc{a, bson.size()};
-        auto batch_bson = doc["batch"].get_array().value;
+        // Units publish {"mac":..., "data":[{...,"measurements":{...},"sensorType":"main"}]}
+        // (legacy payloads used "batch")
+        auto batch_elem = doc["data"].type() == bsoncxx::type::k_array
+                              ? doc["data"]
+                              : doc["batch"];
+        auto batch_bson = batch_elem.get_array().value;
 
 		spdlog::debug("el: {}", bsoncxx::to_json(batch_bson));
         // optional: read "mac" if needed
@@ -100,11 +105,15 @@ void dbinterface_mongodb::add_batch_data(
         std::vector<bsoncxx::document::value> documents;
         for (auto &el: batch_bson) {
             auto el_doc = el.get_document().value;
+            auto measurements_elem =
+                el_doc["measurements"].type() == bsoncxx::type::k_document
+                    ? el_doc["measurements"]
+                    : el_doc["data"];
             documents.emplace_back(make_document(
                 kvp("topic", topic),
                 kvp("mac", mac),
-                kvp("data", el_doc["data"].get_document().value),  // changed from "d"
-                kvp("sensorType", el_doc["sensorType"].get_string().value), // new key
+                kvp("data", measurements_elem.get_document().value),
+                kvp("sensorType", el_doc["sensorType"].get_string().value),
                 kvp("synced", false),
                 kvp("timestamp", date)
             ));

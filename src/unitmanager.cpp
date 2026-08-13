@@ -33,7 +33,6 @@ unit::unit *unitmanager::add_unit(std::string &mac) {
     _unit_map[mac] = std::move(new_unit);
 
     // TODO: add unit in database
-    spdlog::warn("unigmanager::add_unit() not updating database yet");
 
     return new_unit_p;
 }
@@ -45,7 +44,6 @@ void unitmanager::update_unit(
     const std::string firmware
 ) {
     unit->battery = battery_percentage;
-    spdlog::debug("Updating unit {}", unit->mac);
     db->db->update_unit_data(unit->mac, battery_percentage, chrono::system_clock::now(), firmware);
 }
 
