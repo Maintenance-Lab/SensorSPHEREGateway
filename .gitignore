@@ -3,6 +3,9 @@
 build*/
 .cache/
 passwords.txt
+.env
+config/docker/mosquitto-auth/*
+!config/docker/mosquitto-auth/.gitkeep
 *.db
 external/libs/
 doxygen-out/

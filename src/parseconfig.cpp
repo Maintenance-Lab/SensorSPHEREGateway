@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <cstdlib>
 #include <string>
 #include <toml++/impl/parse_error.hpp>
 #include <toml++/impl/table.hpp>
@@ -12,12 +13,23 @@ namespace ssphere::config {
 
 config::config(const std::string &config_filepath) : config_filepath{config_filepath} {}
 
+void config::apply_mqtt_env_overrides() {
+    if (const char *user = std::getenv("SENSORSPHERE_MQTT_USERNAME"); user && *user) {
+        this->mosquitto_username = user;
+    }
+    if (const char *pass = std::getenv("SENSORSPHERE_MQTT_PASSWORD"); pass && *pass) {
+        this->mosquitto_password = pass;
+    }
+}
+
 void config::parse() {
     toml::table config;
     try {
         config = toml::parse_file(config_filepath);
     } catch (toml::parse_error &e) {
         spdlog::error("configuration | Could not parse config: {}. Using defaults", e.what());
+        this->mosquitto_username = "gateway";
+        apply_mqtt_env_overrides();
         return;
     }
 
@@ -46,6 +58,16 @@ void config::parse() {
     // Get MQTT Config TABLE
     this->mosquitto_host = parse<std::string>(config, "mqtt.mosquitto_host", "localhost");
     spdlog::info("configuration | mosquitto host: {}", this->mosquitto_host);
+
+    // MQTT credentials of the Gateway services. Environment variables win, so
+    // the password can stay out of the (committed) config file.
+    this->mosquitto_username = parse<std::string>(config, "mqtt.username", "gateway");
+    this->mosquitto_password = parse<std::string>(config, "mqtt.password", "");
+    apply_mqtt_env_overrides();
+    spdlog::info("configuration | mosquitto username: {}", this->mosquitto_username);
+    if (this->mosquitto_password.empty()) {
+        spdlog::warn("configuration | no MQTT password set (mqtt.password / SENSORSPHERE_MQTT_PASSWORD)");
+    }
 
 	// Get forward host
 	this->forward_host = parse<std::string>(config, "bridge.cloud_host", "");
