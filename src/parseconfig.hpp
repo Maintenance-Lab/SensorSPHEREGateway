@@ -64,6 +64,22 @@ class config {
     std::string mosquitto_host;
 
 	/**
+	 * @brief Username the Gateway services use to log in on the local broker.
+	 *
+	 * Read from `mqtt.username`, overridden by the SENSORSPHERE_MQTT_USERNAME
+	 * environment variable. Defaults to "gateway".
+	 */
+    std::string mosquitto_username;
+
+	/**
+	 * @brief Password for mosquitto_username.
+	 *
+	 * Read from `mqtt.password`, overridden by the SENSORSPHERE_MQTT_PASSWORD
+	 * environment variable (preferred, so it is not stored in the repository).
+	 */
+    std::string mosquitto_password;
+
+	/**
 	 * @brief Host for the forward app
 	 */
 	std::string forward_host;
@@ -71,6 +87,11 @@ class config {
     /**
 	 * @brief parse a single value from the toml table
 	 */
+    /**
+	 * @brief Override MQTT username/password with environment variables, if set
+	 */
+    void apply_mqtt_env_overrides();
+
     template<typename T>
     T parse(const toml::table &root, const std::string &path, T def) {
         const toml::node *node = &root;
@@ -108,6 +129,8 @@ public:
     int get_sync_batch_size() { return sync_batch_size; };
     std::string get_mongodb_connstr() { return mongodb_conn_str; };
     std::string get_mosquitto_host() { return mosquitto_host; };
+    std::string get_mosquitto_username() { return mosquitto_username; };
+    std::string get_mosquitto_password() { return mosquitto_password; };
 	std::string get_forward_host() { return forward_host; }
 
 };

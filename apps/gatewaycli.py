@@ -1,3 +1,4 @@
+import os
 import sys
 import getopt
 import json
@@ -93,7 +94,10 @@ client = mqtt.Client(
     callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
     clean_session=True,
 )
-client.username_pw_set("admin", "coolrobot")
+client.username_pw_set(
+    os.environ.get("SENSORSPHERE_MQTT_USERNAME", "gateway"),
+    os.environ.get("SENSORSPHERE_MQTT_PASSWORD", ""),
+)
 client.on_connect = on_connect
 client.connect(host, 1883, 60)
 client.publish(topic=topic, payload=json_data, qos=0, retain=False)

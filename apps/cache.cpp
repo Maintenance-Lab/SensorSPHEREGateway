@@ -110,15 +110,15 @@ int main(int argc, char *argv[]) {
     mqtt::async_client async_client(cfg.get_mosquitto_host(), CLIENT_ID);
     mqtt::connect_options conn_opts;
     conn_opts.set_clean_session(true);
-    conn_opts.set_user_name("admin");
-    conn_opts.set_password("coolrobot");
+    // Credentials come from the config / environment (see docs/mqtt-credentials.md)
+    conn_opts.set_user_name(cfg.get_mosquitto_username());
+    conn_opts.set_password(cfg.get_mosquitto_password());
     conn_opts.set_clean_session(true);
     conn_opts.set_automatic_reconnect(true);
     mqtt_logic::callback callback{async_client, conn_opts};
     async_client.set_callback(callback);
     // callback.setDBInterface(db); // SHOULD BE REMOVED IN THE FUTURE
 
-    //mqtt_logic_async mqttLogicAsync("admin", "coolrobot", &dbinterface, asyncClient);
     try {
         async_client.connect(conn_opts, nullptr, callback)->wait();
     } catch (const mqtt::exception &exc) {
