@@ -95,6 +95,20 @@ After Docker is installed, start the docker engine.
 sudo systemctl restart docker
 ```
 
+The MQTT broker does not allow anonymous clients. Every client (Gateway services,
+Portal and each Unit) logs in with its own account. Before the first start, create
+the accounts once:
+
+```bash
+scripts/mqtt_credentials.sh init                 # gateway + portal accounts, writes .env
+scripts/mqtt_credentials.sh add-unit <MAC>       # one per Unit, prints its password
+```
+
+`init` prints the `MQTT_URI` for the Portal's `.env`. Enter the Unit password in
+the Unit's WiFi setup portal. On Windows, run these commands in Git Bash. See
+[docs/mqtt-credentials.md](docs/mqtt-credentials.md) for details, revoking a Unit
+and native (non-Docker) Mosquitto installs.
+
 To build and start the project:
 
 ```bash

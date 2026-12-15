@@ -84,13 +84,46 @@ scripts/mqtt_credentials.sh revoke-unit A0:4E:37:11:22:33
 This removes the account and its ACL block and **restarts** the broker, so an
 existing connection of that Unit is dropped immediately. Other clients reconnect
 automatically within a few seconds. From then on the broker refuses the Unit's
-connection (CONNACK "not authorized"), and the Unit shows **LOGIN REJECTED**.
+connection (CONNACK "not authorized"). The Unit shows **LOGIN REJECTED** on its
+Connecting screen. A Unit that was Idle when it was revoked keeps showing the
+Idle screen, but it can't send or receive anything.
 
 ### Listing accounts
 
 ```bash
 scripts/mqtt_credentials.sh list
 ```
+
+### Lost a password?
+
+Passwords can't be looked up afterwards. Mosquitto only stores a hash, on purpose.
+
+| Account | What to do |
+|---------|------------|
+| `unit-<mac>` | Run `add-unit <MAC>` again. It prints a **new** password, and the old one stops working. On the Unit, press **A (RE-ENTER)** on the LOGIN REJECTED screen, or use RESET WI-FI, and enter the new password in the setup portal. |
+| `gateway` | Stored in plain text in `.env` (`SENSORSPHERE_MQTT_PASSWORD`) in the repository root. |
+| `portal` | Stored in the Portal's own `.env` (`MQTT_URI=mqtt://portal:<password>@...`). If that is lost too, run `init --force`. This creates new `gateway` and `portal` passwords but **removes all Unit accounts**, so run `add-unit` again for every Unit afterwards. |
+
+### Running the script on Windows
+
+The script is a bash script and needs Docker Desktop to be running. Use
+**Git Bash** (installed with Git for Windows). Right-click in the repository
+folder and choose *Open Git Bash here*:
+
+```bash
+bash scripts/mqtt_credentials.sh add-unit 1C:8F:57:BC:D7:BC
+```
+
+From PowerShell, call Git's bash explicitly:
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" scripts/mqtt_credentials.sh add-unit 1C:8F:57:BC:D7:BC
+```
+
+The script detects Git Bash and converts the paths for Docker itself. Warnings
+about file owner or permissions (`world readable`, `owner is not root`) are
+expected on Windows, because NTFS folders shared with Docker don't support Linux
+file ownership. Mosquitto still loads the files.
 
 ### Native (non-Docker) Mosquitto
 
